@@ -1,0 +1,62 @@
+{
+  "bach-bwv1043-double-concerto.mid": {
+    "parts": {"1": "vn1", "2": "vn2", "3": "vn1", "4": "vn2", "5": "va", "6": "vc"},
+    "keep": [],
+    "bars": null
+  },
+  "beethoven-coriolan.mid": {
+    "parts": {"8": "vn1", "9": "vn2", "10": "va", "11": "vc", "12": "cb"},
+    "keep": ["1", "2", "3", "4", "5", "6", "7"],
+    "bars": null
+  },
+  "borodin-quartet-2.mid": {
+    "parts": {"0": "vn1", "1": "vn2", "2": "va", "3": "vc"},
+    "keep": [],
+    "bars": [614, 793]
+  },
+  "dvorak-quartet-12-american.mid": {
+    "parts": {"0": "vn1", "1": "vn2", "2": "va", "3": "vc"},
+    "keep": [],
+    "bars": [241, 337]
+  },
+  "grieg-aases-death.mid": {
+    "parts": {"1": "vn1", "2": "vn2", "3": "va", "4": "vc", "5": "cb"},
+    "keep": [],
+    "bars": null
+  },
+  "grieg-anitras-dance.mid": {
+    "parts": {"1": "vn1", "2": "vn2", "3": "va", "4": "va", "5": "vc", "6": "vc", "7": "cb"},
+    "keep": ["8"],
+    "bars": null
+  },
+  "handel-hallelujah.mid": {
+    "parts": {"5": "vn1", "6": "vn2", "7": "va", "8": "vc"},
+    "keep": ["1", "2", "3", "4", "9", "10", "11", "12"],
+    "bars": null
+  },
+  "haydn-op76-3-emperor.mid": {
+    "parts": {"0": "vn1", "1": "vn2", "2": "va", "3": "vc"},
+    "keep": [],
+    "bars": [249, 357]
+  },
+  "mozart-k525-1.mid": {
+    "parts": {"1": "vn1", "2": "vn2", "3": "va", "4": "vc"},
+    "keep": [],
+    "bars": null
+  },
+  "mozart-k525-2.mid": {
+    "parts": {"1": "vn1", "2": "vn2", "3": "va", "4": "vc"},
+    "keep": [],
+    "bars": null
+  },
+  "mozart-k581-clarinet-quintet.mid": {
+    "parts": {"2": "vn1", "3": "vn2", "4": "va", "5": "vc"},
+    "keep": ["1"],
+    "bars": null
+  },
+  "tchaikovsky-quartet-1.mid": {
+    "parts": {"0": "vn1", "1": "vn2", "2": "va", "3": "vc"},
+    "keep": [],
+    "bars": [241, 424]
+  }
+}

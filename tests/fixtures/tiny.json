@@ -1,0 +1,53 @@
+{
+ "features_version": 1,
+ "candidates": 48,
+ "window": 2048,
+ "context": 64,
+ "opset": 17,
+ "exporter": "torch.onnx.export (TorchScript), torch 2.14.1",
+ "shape": {
+  "features": 22,
+  "hidden": 8,
+  "layers": 1,
+  "cell": "lstm",
+  "link_dim": 8
+ },
+ "trained": null,
+ "calibration": null,
+ "scores": null,
+ "checked": {
+  "set": "made up",
+  "pieces": 8,
+  "notes": 8996,
+  "against": "the network in float64 on the CPU, window by window",
+  "largest_difference": {
+   "onnx_runtime": {
+    "instrument": 7.104254723389047e-08,
+    "key": 8.648540433808805e-08,
+    "link": 8.04559152633999e-08,
+    "query": 3.0637237927177985e-08,
+    "start": 8.04559152633999e-08
+   },
+   "pytorch_float32": {
+    "instrument": 5.737256503213217e-08,
+    "key": 5.8431549820880946e-08,
+    "link": 6.270498642546585e-08,
+    "query": 2.5240922421621015e-08,
+    "start": 6.270498642546585e-08
+   },
+   "onnx_runtime_and_pytorch_float32": {
+    "instrument": 8.940696716308594e-08,
+    "key": 8.940696716308594e-08,
+    "link": 8.940696716308594e-08,
+    "query": 4.470348358154297e-08,
+    "start": 8.940696716308594e-08
+   }
+  },
+  "top_differs": {
+   "instrument": 0,
+   "link": 0
+  }
+ },
+ "weights": null,
+ "centres": null
+}

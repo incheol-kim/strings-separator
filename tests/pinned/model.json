@@ -1,0 +1,146 @@
+{
+ "bach-bwv1043-double-concerto.human.mid": {
+  "notes": 2711,
+  "other": 49,
+  "placement": "8dfcda07df5881bdce5df55c7bee4bf6d84829090e9cc936167f06003e632a50",
+  "right": 1860
+ },
+ "bach-bwv1043-double-concerto.one.mid": {
+  "notes": 2711,
+  "other": 49,
+  "placement": "bdb2d574a0394af4b30053d88e58c5865fb65ac22cf293b1e6c8eb1d352518d0",
+  "right": 1872
+ },
+ "beethoven-coriolan.human.mid": {
+  "notes": 4425,
+  "other": 127,
+  "placement": "09ca72306d43829fb39a6d89d60aca7d00841ea414b73852e4ed6e1c6cae6447",
+  "right": 3807
+ },
+ "beethoven-coriolan.one.mid": {
+  "notes": 4425,
+  "other": 127,
+  "placement": "cd607349d4b9d3567f084157e80a3d56493b700a62c064c7f0fe7d4c3c7663eb",
+  "right": 3898
+ },
+ "borodin-quartet-2.human.mid": {
+  "notes": 4540,
+  "other": 182,
+  "placement": "277a61bec113a687c03593c65a58c1d24e8a8bad7da88e14762e31b214025161",
+  "right": 2745
+ },
+ "borodin-quartet-2.one.mid": {
+  "notes": 4540,
+  "other": 180,
+  "placement": "102df80dbe91e88cdd1592646509fce8e31427dd21905f8654beedf2f8a9d54a",
+  "right": 2740
+ },
+ "dvorak-quartet-12-american.human.mid": {
+  "notes": 2516,
+  "other": 65,
+  "placement": "83d79e85e01376ab3160d51f085abdfbf2979db012f8bc6c8e829351c395424e",
+  "right": 1850
+ },
+ "dvorak-quartet-12-american.one.mid": {
+  "notes": 2516,
+  "other": 62,
+  "placement": "e906d6ba5965cb6b8298479fc4ce6de6d1b8275d17ea20dbfe30266bf7b102ee",
+  "right": 1857
+ },
+ "grieg-aases-death.human.mid": {
+  "notes": 668,
+  "other": 88,
+  "placement": "6aef8b62dc83707d1ff2740041add97a20f0c32f93a7d44a1a61f62ee749dc86",
+  "right": 533
+ },
+ "grieg-aases-death.one.mid": {
+  "notes": 668,
+  "other": 87,
+  "placement": "06b3de2b5ff789295a0b4b540b19716cd97d2ce97164a6a55e0e9282db10cbce",
+  "right": 537
+ },
+ "grieg-anitras-dance.human.mid": {
+  "notes": 1226,
+  "other": 52,
+  "placement": "f2cd7fd716b5a6ac856e92e225433e148142b82785f1281619a1f0d35bd49dcf",
+  "right": 639
+ },
+ "grieg-anitras-dance.one.mid": {
+  "notes": 1226,
+  "other": 51,
+  "placement": "129988706152973f22c74c73e46b6fd55ce2c8560e0238ffc85f502477e9d6bb",
+  "right": 619
+ },
+ "handel-hallelujah.human.mid": {
+  "notes": 1904,
+  "other": 0,
+  "placement": "5a9aae3e081fefa5601bc9f4bb7515a5f351c01b648ba56cf3f50b9ae8786113",
+  "right": 1754
+ },
+ "handel-hallelujah.one.mid": {
+  "notes": 1904,
+  "other": 0,
+  "placement": "db5b161a4a81d7172f2055d5f1c61e61433e51ef32dd49f8197b04477afced59",
+  "right": 1747
+ },
+ "haydn-op76-3-emperor.human.mid": {
+  "notes": 1822,
+  "other": 18,
+  "placement": "685697ac5bc9f7b959f23b8761ec749e57f4b663257222ead11c75a3ff88459e",
+  "right": 1274
+ },
+ "haydn-op76-3-emperor.one.mid": {
+  "notes": 1822,
+  "other": 16,
+  "placement": "950f61717fb5bb2cce29f94a1fd16c4ea80c27415741ea9c5b617d3c316b188e",
+  "right": 1273
+ },
+ "mozart-k525-1.human.mid": {
+  "notes": 2717,
+  "other": 72,
+  "placement": "ae73b199038df2086f132e9f42083ebb26e5fdf160cf4841f0c60b5993fcd36e",
+  "right": 2419
+ },
+ "mozart-k525-1.one.mid": {
+  "notes": 2717,
+  "other": 72,
+  "placement": "b6ec74ee577d5f6eb5c8cc3f9843fe9bc801034f42b01800e6513083a46509f0",
+  "right": 2465
+ },
+ "mozart-k525-2.human.mid": {
+  "notes": 1650,
+  "other": 8,
+  "placement": "2ead70fe691044629b4a52c6edadbdae103fc0b977d3cdf5c2a1decbf5b19a0f",
+  "right": 1425
+ },
+ "mozart-k525-2.one.mid": {
+  "notes": 1650,
+  "other": 8,
+  "placement": "ae21ca0b478494e3ee2d6f4b86118b07fdede8ccf69e470d1c26151cb67846a5",
+  "right": 1401
+ },
+ "mozart-k581-clarinet-quintet.human.mid": {
+  "notes": 2762,
+  "other": 53,
+  "placement": "2a9571d920eef2090d0005c7f33ea5dab13d78374130f9109d946e32b7217c68",
+  "right": 2221
+ },
+ "mozart-k581-clarinet-quintet.one.mid": {
+  "notes": 2762,
+  "other": 53,
+  "placement": "09e12ef5c8194d921e041a8565eb0651671ff68767ca44007ffbfa5c08daaf02",
+  "right": 2223
+ },
+ "tchaikovsky-quartet-1.human.mid": {
+  "notes": 1469,
+  "other": 35,
+  "placement": "b58102192743a8e27811ec813825261caea61c125a114934d41e5eb95e57c374",
+  "right": 1312
+ },
+ "tchaikovsky-quartet-1.one.mid": {
+  "notes": 1469,
+  "other": 33,
+  "placement": "e982027e2d38bdf1f1a635ab531083dd54de8216ebd47a39e3667e2d5f48c1ba",
+  "right": 1324
+ }
+}

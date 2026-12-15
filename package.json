@@ -1,0 +1,9 @@
+{
+  "name": "strings-separator-page",
+  "private": true,
+  "description": "Only for testing the page's pure parts with Node: there are no dependencies and no build",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"web-tests/*.test.js\""
+  }
+}

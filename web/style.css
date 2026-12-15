@@ -1,0 +1,403 @@
+/* The Strings Separator's page: a working surface like a DAW's, dense and quiet, so that the notes
+   are what is seen. Two themes, the same in everything but their colours:
+   - dark: the ground the notes are drawn on is the darkest thing on the page;
+   - light: that ground is the brightest, a cool white like the paper of a score, and the panels
+     around it a shade greyer. Tracks have darker colours there (geometry.js), since a small note
+     in a pastel is lost on white.
+   <html data-theme="dark|light"> says which (theme.js sets it before anything is drawn).
+   Every colour of the page is one of these; the canvases are drawn with them too (draw.js, roll.js,
+   score.js).
+   The tracks' own colours are geometry.trackColor's: a row carries its colour as --track.
+   The piano roll: --roll-black the rows of the black keys, --roll-octave the line under each C,
+   --key-* the keyboard at its left, --note-pin the mark of a fixed note (light on the dark ground,
+   dark on the light one, seen against the ground and the tracks' colours alike), --note-chosen the
+   ring of a chosen note and the box being drawn, --note-differs the mark of a note the two engines place
+   differently (a corner or an end of the note, seen against every colour of the tracks and the ground), --note-out-back
+   the solid line under the dashes of a note out of range (the ground's colour, so that the gaps of the dashes
+   show on any colour of a track).
+   The score under the roll: --score-paper its ground, --score-ink its staves and notes, --score-chosen
+   the head of a chosen note (the accent, found at a glance among the ink's heads), --score-line the
+   line between two staves; its words are --dim. */
+:root {
+  color-scheme: dark;
+  --bg: #14161a;
+  --panel: #1b1e24;
+  --panel-2: #22262e;
+  --field: #101216;
+  --message: #171a1f;
+  --line: #2c313b;
+  --line-strong: #4a5160;
+  --separator: #5d6678;
+  --text: #d5d9e0;
+  --dim: #8a909c;
+  --accent: #e0a458;
+  --accent-ink: #1a1408;
+  --accent-text: #e0a458;
+  --bad: #e06c5a;
+  --good: #9fc98a;
+  --playhead: #f2f2f2;
+  --on-track: #111;
+  --balloon: #2f3644;
+  --balloon-text: #eef1f6;
+  --balloon-line: #5b6479;
+  --veil: #000a;
+  --veil-text: #fff;
+  --shadow: #0009;
+  --grid: #262a33;
+  --grid-strong: #3a414e;
+  --ruler: #1b1e24;
+  --ruler-text: #a3a9b4;
+  --note-aside: #8a909c;
+  --note-deleted: #b3b9c4;
+  --note-alpha: 0.55;
+  --roll-black: #0e1013;
+  --roll-octave: #343b48;
+  --key-white: #b9bec7;
+  --key-black: #22252b;
+  --key-text: #2a2e36;
+  --note-pin: #eef1f6;
+  --note-differs: #ff00ff;
+  --note-out-back: #101216;
+  --note-chosen: #ffffff;
+  --score-paper: #181b21;
+  --score-ink: #b0b6c1;
+  --score-chosen: #e0a458;
+  --score-line: #2c313b;
+  --left: 404px; /* (as wide as a target's own settings need in English, where they run longest) */
+  font-size: 13px;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #fbfcfe;
+  --panel: #eef1f5;
+  --panel-2: #ffffff;
+  --field: #ffffff;
+  --message: #f4f6f9;
+  --line: #d2d8e1;
+  --line-strong: #a9b2c0;
+  --separator: #9aa4b4;
+  --text: #1c2330;
+  --dim: #5b6474;
+  --accent: #e0a458;
+  --accent-ink: #1a1408;
+  --accent-text: #96580a;
+  --bad: #bf3a26;
+  --good: #2c7a32;
+  --playhead: #1c2330;
+  --on-track: #fff;
+  --balloon: #1c2330;
+  --balloon-text: #ffffff;
+  --balloon-line: #1c2330;
+  --veil: #1c233099;
+  --veil-text: #fff;
+  --shadow: #1c233040;
+  --grid: #e9edf2;
+  --grid-strong: #cfd6e0;
+  --ruler: #eef1f5;
+  --ruler-text: #4a5262;
+  --note-aside: #9aa3b2;
+  --note-deleted: #6b7383;
+  --note-alpha: 0.8;
+  --roll-black: #eef1f5;
+  --roll-octave: #cbd3de;
+  --key-white: #ffffff;
+  --key-black: #3a404b;
+  --key-text: #4a5262;
+  --note-pin: #1c2330;
+  --note-differs: #ff00ff;
+  --note-out-back: #ffffff;
+  --note-chosen: #0b0f17;
+  --score-paper: #ffffff;
+  --score-ink: #444c5a;
+  --score-chosen: #d4800f;
+  --score-line: #d2d8e1;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text);
+  font-family: "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  user-select: none; overflow: hidden;
+}
+/* Japanese in a Japanese face (in the Korean one its kana stand too far apart) */
+html[lang="ja"] body { font-family: "Segoe UI", "Yu Gothic UI", "Meiryo UI", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+button {
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px;
+  padding: 3px 9px; cursor: pointer; white-space: nowrap;
+}
+button:hover:not(:disabled) { border-color: var(--line-strong); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+button.primary:hover:not(:disabled) { filter: brightness(1.08); }
+/* A toggle (aria-pressed): a lamp before its name, hollow when off and filled when on. */
+button.toggle { display: inline-flex; align-items: center; gap: 6px; }
+button.toggle::before {
+  content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; border: 1px solid currentColor;
+}
+button.toggle[aria-pressed="true"]::before { background: var(--accent); border-color: var(--accent); }
+/* The clef button of a viola's row: the clefs themselves (Bravura) once the music font is there, else the
+   letters; no lamp, it is pressed when the staff is in treble and bass. */
+button.toggle.clef::before { display: none; }
+button.toggle.clef[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.toggle.clef .glyph { display: none; font-family: Bravura; font-size: 10px; line-height: 1; position: relative; top: 1.5px; }
+button.toggle.clef .letters { font-size: 12px; }
+html[data-music-font="ready"] button.toggle.clef .glyph { display: inline; }
+html[data-music-font="ready"] button.toggle.clef .letters { display: none; }
+input[type=text], input[type=number], select {
+  background: var(--field); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px;
+}
+input:focus, select:focus, button:focus-visible { outline: 1px solid var(--accent-text); outline-offset: 0; }
+/* What is switched off is faded, with the words that name it. It does nothing when pressed (the
+   browser sees to that), but the pointer still finds it: its balloon says what it is for and why
+   it may be off (Render: "off while nothing has changed"). */
+button:disabled, input:disabled, select:disabled { opacity: .45; cursor: default; }
+label:has(> :disabled) > span, .listen:has(:disabled) > .label { opacity: .45; } /* (the label's own control: not one entry of a select) */
+.dim { color: var(--dim); }
+
+/* The bar of controls. The groups are laid out as words are: one after the other, on to a new row
+   where the window ends, each whole. The name group (the program's name, its version, the link to its
+   repository) floats at the top right, so only the first row gives way to it. A line stands between
+   two groups, in the middle of the gap before a group; before the first group of a row it falls
+   outside the bar and is cut off, so a row never begins with a line. */
+#controls { padding: 3px 10px; background: var(--panel); border-bottom: 1px solid var(--line); overflow: hidden; } /* (holds what floats) */
+/* (Every group has the gap before it; the rows begin that much further left, so that the first group
+   of a row stands at the bar's edge. No font size here, so that the spaces between the groups in the
+   HTML take no room.) */
+#controls-main { margin-left: -24px; font-size: 0; }
+#controls .group {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 28px;
+  margin: 2px 0 2px 24px; vertical-align: middle; font-size: 1rem;
+}
+#controls .group::before {
+  content: ''; position: absolute; left: -12px; top: 50%; width: 1px; height: 20px;
+  transform: translateY(-50%); background: var(--separator);
+}
+/* (the name group stands apart at the right end of the first row: no line before it) */
+#controls #g-brand { float: right; }
+#controls #g-brand::before { display: none; }
+#brand { font-weight: 700; letter-spacing: .01em; color: var(--text); white-space: nowrap; }
+#version { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--dim); white-space: nowrap; }
+/* (the mark: as dim as the version, clearer under the pointer and with the keyboard's focus) */
+#github { display: inline-flex; align-items: center; color: var(--dim); border-radius: 50%; }
+#github:hover, #github:focus-visible { color: var(--text); }
+#github:focus-visible { outline: 1px solid var(--accent-text); outline-offset: 2px; }
+#controls label, #controls .listen, #g-right label { display: flex; align-items: center; gap: 4px; color: var(--dim); white-space: nowrap; }
+#controls .listen { gap: 6px; margin: 0 6px; }
+#file-name { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#divisi { width: 52px; }
+#auto-divisi-to { width: 44px; }
+#auto-tracks-to { width: 58px; } /* (three digits) */
+#clock { font-variant-numeric: tabular-nums; min-width: 46px; text-align: right; color: var(--dim); }
+#volume { width: 70px; accent-color: var(--accent); }
+#sound, #language, #engine { padding: 2px 4px; }
+#save-name { width: 150px; } /* (the two fields as narrow as lets the bar stand on two rows at 1600 pixels in Korean) */
+#save-folder { width: 110px; }
+#play { min-width: 34px; }
+/* What the sound has to say, beside #sound: on as many short lines as it needs, nothing when it has
+   nothing to say. A problem (the SoundFont could not be used) has its colour and a sign before it. */
+#sound-status { max-width: 260px; font-size: 12px; line-height: 15px; color: var(--dim); white-space: normal; user-select: text; }
+#sound-status:empty { display: none; }
+html[lang="ko"] #sound-status { word-break: keep-all; } /* (Korean breaks between words; Japanese anywhere) */
+#sound-status.bad { color: var(--bad); }
+#sound-status.bad::before { content: '⚠'; margin-right: 4px; }
+
+/* The message line: on as many lines as its sentence needs (the end of a render says a lot). What
+   it and #sound-status say can be selected and copied (the path of a save), unlike the rest of the page.
+   Beside it at the right, while a render or auto-arrange runs, how far it is: a bar (its track stands empty
+   while nothing is counted), the time that remains, and Cancel; then, at the row's right end, the language,
+   the help balloons, the theme and the zoom (#g-right), at the top when the message takes more lines. A line
+   of the message, the progress and #g-right are as high as one another, so that the row is as high with the
+   progress as without and nothing else on the page moves when it comes and goes. */
+#message-row { display: flex; align-items: flex-start; border-bottom: 1px solid var(--line); background: var(--message); }
+#message {
+  flex: 1; min-width: 0; min-height: 28px; padding: 6px 12px; color: var(--dim); line-height: 16px;
+  overflow-wrap: anywhere; user-select: text;
+}
+#message.bad { color: var(--bad); }
+#message.good { color: var(--good); }
+#progress { flex: none; display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px 0 4px; }
+#progress[hidden] { display: none; }
+#progress-bar { width: 180px; height: 8px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--field); overflow: hidden; }
+#progress-bar .fill { width: 0; height: 100%; background: var(--accent); }
+#progress-time { min-width: 104px; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#cancel { height: 18px; padding: 0 8px; font-size: 12px; line-height: 16px; }
+#g-right { flex: none; display: flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px 0 4px; }
+
+/* The stage: the ruler, the rows, the border, the piano roll, the scroll bar. Each is a left column
+   and a right side on the time axis; all keep room for the rows' scroll bar at their right end, so
+   that the right sides begin and end at the same place. */
+#stage { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.row { display: flex; align-items: stretch; }
+.row > .left {
+  flex: 0 0 var(--left); width: var(--left); padding: 5px 8px;
+  background: var(--panel); border-right: 1px solid var(--line); overflow: hidden;
+}
+.row > .right { position: relative; flex: 1; min-width: 0; }
+.row canvas { display: block; width: 100%; height: 100%; }
+#ruler-row, #tracks, #roll-row, #score-row, #scroll-row { scrollbar-gutter: stable; scrollbar-width: thin; }
+#ruler-row { flex: none; height: 30px; overflow: hidden; border-bottom: 1px solid var(--line); }
+#ruler-row .left { display: flex; align-items: center; color: var(--dim); }
+/* The rows have the height app.js gives them (geometry.paneHeights); below the last the left column
+   goes on down to the border. */
+#tracks {
+  flex: none; min-height: 0; overflow-x: hidden; overflow-y: auto;
+  background: linear-gradient(to right, var(--panel) calc(var(--left) - 1px), var(--line) calc(var(--left) - 1px),
+                              var(--line) var(--left), transparent var(--left));
+}
+/* The borders between the rows and the roll, and between the roll and the score, dragged up and down. */
+#split, #split-score {
+  flex: none; height: 6px; cursor: row-resize; touch-action: none;
+  background: var(--panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+#split:hover, #split.dragging, #split-score:hover, #split-score.dragging { background: var(--line-strong); }
+/* The piano roll fills what the rows leave. Its left column: the roll's view toggles, and the keys
+   at its right end, beside the notes. */
+#roll-row { flex: 1 1 0; min-height: 0; overflow: hidden; }
+#roll-row > .left, #score-row > .left { display: flex; padding: 0; }
+/* The score under the roll has the height app.js gives it (geometry.paneHeights); the roll has the rest.
+   Without staves it is not there (the border neither: it sets no display, so the hidden one is gone). */
+#score-row { flex: none; min-height: 0; overflow: hidden; }
+#score-row[hidden] { display: none; }
+#roll-view {
+  flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center;
+  gap: 4px 10px; padding: 7px 8px; color: var(--dim);
+}
+#roll-view label { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+#roll-view:has(:disabled) > .label { opacity: .45; }
+/* The kinds of result notes the roll shows, under the view toggles: the engine's on a line, the hand's
+   and the range's on the next (each on to another where the pane is narrower than its three); each
+   switch with a sample of its mark as the roll paints it (roll.js), faded with its word while off. */
+#roll-kinds { flex: 1 0 100%; display: flex; flex-direction: column; gap: 4px; }
+#roll-kinds .line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; }
+#roll-kinds label { flex: none; gap: 3px; }
+#roll-kinds input { margin: 0; }
+#roll-kinds .sample { flex: none; width: 24px; height: 14px; }
+#roll-kinds label:has(> :disabled) > .sample { opacity: .45; }
+#keys { flex: none; width: 48px; height: 100%; }
+/* Notes are chosen by pressing and dragging over the roll (choosing.js): a drag there selects no
+   text, and a finger draws a box instead of moving the page. */
+#roll { touch-action: none; user-select: none; }
+/* The menu of the chosen notes (menu.js): a small panel over the roll beside them, as small as its
+   lines allow, a line for each thing it offers. A fix line has its track's colour as a square
+   before its words (which name the track); the lines after the fix lines stand a little apart,
+   their words in line with the others. menu.js keeps it no higher than the roll: what is more
+   scrolls inside it (its lines never shrink to fit). */
+#menu {
+  position: absolute; z-index: 5; display: flex; flex-direction: column; padding: 2px;
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  background: var(--panel-2); border: 1px solid var(--line-strong); border-radius: 5px;
+  box-shadow: 0 4px 14px var(--shadow); touch-action: none;
+}
+#menu[hidden] { display: none; }
+#menu button {
+  flex: none; position: relative; display: flex; align-items: center; gap: 5px; padding: 0 7px;
+  font-size: 11px; line-height: 16px; text-align: left; background: transparent; border-color: transparent;
+}
+#menu button:hover:not(:disabled) { background: var(--panel); border-color: var(--line-strong); }
+#menu button.fix { padding-left: 5px; }
+#menu button.fix::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--track); }
+#menu button.fix ~ button:not(.fix) { padding-left: 18px; }
+#menu button.fix + button:not(.fix) { margin-top: 3px; }
+#menu button.fix + button:not(.fix)::before {
+  content: ''; position: absolute; left: 3px; right: 3px; top: -3px; height: 1px; background: var(--line);
+}
+#undo, #redo { min-width: 30px; }
+#scroll-row { flex: none; overflow: hidden; border-top: 1px solid var(--line); }
+#hscroll { overflow-x: scroll; overflow-y: hidden; scrollbar-width: thin; }
+#hscroll-inner { height: 1px; }
+#playhead {
+  position: absolute; top: 0; bottom: 0; width: 1px; background: var(--playhead); opacity: .8;
+  pointer-events: none; left: 0; display: none;
+}
+
+/* a track's row: on top its number, its name and its instrument; below them its controls, at the
+   right end so that the same controls of every row stand one under the other; then its notes */
+#tracks > .row { height: 62px; border-bottom: 1px solid var(--line); }
+#tracks > .row > .left { display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+.row .title { display: flex; align-items: center; gap: 8px; min-width: 0; height: 22px; }
+.row .number, #manage-panel .number {
+  flex: none; min-width: 32px; height: 20px; padding: 0 5px; border-radius: 4px; display: grid; place-items: center;
+  font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums;
+}
+/* (a source's number is outlined, a target's filled: told apart by shape as well as by S and T) */
+.row.source .number, #manage-panel .number { border: 2px solid var(--track); color: var(--text); }
+.row.target .number { background: var(--track); color: var(--on-track); }
+.row.deleted .number { border: 2px dashed var(--note-deleted); color: var(--dim); }
+.row .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .title button.clef { flex: none; box-sizing: border-box; width: 34px; height: 22px; padding: 0; justify-content: center; overflow: hidden; }
+.row select.instrument { flex: none; width: 104px; height: 22px; padding: 0 4px; font-size: 12px; }
+/* (the instrument was read from the track's name: a word beside it says so) */
+.tag {
+  flex: none; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: 9px;
+  font-size: 11px; line-height: 16px; color: var(--dim); white-space: nowrap;
+}
+.row .controls { display: flex; align-items: center; justify-content: flex-end; gap: 4px; height: 20px; }
+.row .controls button { height: 20px; padding: 0 6px; font-size: 12px; line-height: 18px; }
+.row .controls button.toggle { gap: 5px; }
+.row .controls .remove { min-width: 22px; padding: 0 4px; }
+.row .controls .mute { margin-left: 8px; }
+.row .controls .volume { width: 64px; margin: 0 6px; accent-color: var(--accent); }
+/* a target's own settings (not the other track's): a third line under the controls, as low as they
+   are, their names dim beside them; such a row is taller by that line, the others keep their height.
+   The selects are drawn flat, with a small caret of their text's colour in place of the browser's
+   arrow, which would take more room than the line has. */
+#tracks > .row.own { height: 76px; }
+#tracks > .row.own > .left { gap: 3px; padding-top: 4px; padding-bottom: 4px; }
+.row .settings { display: flex; align-items: center; justify-content: flex-end; gap: 7px; height: 20px; }
+.row .settings label { display: flex; align-items: center; gap: 3px; color: var(--dim); font-size: 10.5px; white-space: nowrap; }
+.row .settings .word { flex: none; }
+.row .settings select {
+  flex: none; height: 20px; padding: 0 11px 0 3px; font-size: 11px; color: var(--text); appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 7px) 55%, calc(100% - 4px) 55%; background-size: 3px 3px; background-repeat: no-repeat;
+}
+/* a source out of use: its notes faded (a muted track is not: mute is only the sound) */
+.row.unused > .right { opacity: .3; }
+.row.unused .name { color: var(--dim); }
+.add-row { width: var(--left); padding: 8px; }
+
+#manage-panel, #ranges-panel {
+  position: absolute; z-index: 20; min-width: 300px; max-height: 60vh; overflow: auto;
+  background: var(--panel-2); border: 1px solid var(--line-strong); border-radius: 6px; padding: 8px 10px;
+  box-shadow: 0 8px 30px var(--shadow);
+}
+.head { color: var(--dim); font-size: 12px; white-space: nowrap; }
+/* the source tracks: shown | number | name | key switches sifted out */
+#manage-panel .list { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 5px 10px; }
+#manage-panel .list > input { justify-self: center; margin: 0; }
+#manage-panel .about { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#manage-panel .name { min-width: 0; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#manage-panel .name.removed { color: var(--dim); }
+/* the ranges: an instrument a line, its lowest and highest */
+#ranges-panel .intro { margin: 0 0 8px; max-width: 300px; color: var(--dim); font-size: 12px; line-height: 1.5; }
+#ranges-panel .grid { display: grid; grid-template-columns: auto 64px 64px; justify-content: start; align-items: center; gap: 5px 10px; }
+#ranges-panel .head { text-align: center; }
+#ranges-panel .instrument { padding-right: 14px; }
+#ranges-panel input { width: 64px; text-align: center; }
+/* (a field that was not taken: a wavy line under it and a dashed frame, in the colour of what is wrong) */
+#ranges-panel input.bad {
+  color: var(--bad); border: 1px dashed var(--bad); box-shadow: inset 0 0 0 1px var(--bad);
+  text-decoration: underline wavy var(--bad);
+}
+#ranges-panel .default { margin-top: 10px; }
+#drop-hint {
+  position: fixed; inset: 0; z-index: 40; display: grid; place-items: center;
+  background: var(--veil); color: var(--veil-text); font-size: 22px; border: 3px dashed var(--accent);
+}
+#drop-hint[hidden], #manage-panel[hidden], #ranges-panel[hidden] { display: none; }
+
+/* a help balloon (tips.js): beside the thing it speaks of, its point showing at it */
+#balloon {
+  position: fixed; z-index: 60; max-width: 340px; padding: 7px 11px; border-radius: 8px;
+  background: var(--balloon); color: var(--balloon-text); border: 1px solid var(--balloon-line);
+  box-shadow: 0 6px 22px var(--shadow); font-size: 12px; line-height: 1.55;
+  pointer-events: none; user-select: none; white-space: normal; overflow-wrap: anywhere;
+}
+#balloon[hidden] { display: none; }
+#balloon::before {
+  content: ''; position: absolute; left: var(--arrow, 50%); top: -6px; width: 10px; height: 10px; margin-left: -5px;
+  background: inherit; border-left: 1px solid var(--balloon-line); border-top: 1px solid var(--balloon-line);
+  transform: rotate(45deg);
+}
+#balloon.above::before { top: auto; bottom: -6px; transform: rotate(225deg); }

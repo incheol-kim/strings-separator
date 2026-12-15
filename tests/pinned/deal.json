@@ -1,0 +1,146 @@
+{
+ "bach-bwv1043-double-concerto.human.mid": {
+  "notes": 2711,
+  "other": 50,
+  "placement": "a7668a0129302a66f5627cdff6901c605c51b4c66e2b283e262f013411718835",
+  "right": 1628
+ },
+ "bach-bwv1043-double-concerto.one.mid": {
+  "notes": 2711,
+  "other": 50,
+  "placement": "1a2fc9703dff5a1b5fc4d13cf728bda9d7c1dd20f7dea4b716c096600d7d0f9c",
+  "right": 1643
+ },
+ "beethoven-coriolan.human.mid": {
+  "notes": 4425,
+  "other": 138,
+  "placement": "7fef529ad4a774aca20119aedc408ed67ba749b2042a99ec402dde2c2f37de2e",
+  "right": 2904
+ },
+ "beethoven-coriolan.one.mid": {
+  "notes": 4425,
+  "other": 134,
+  "placement": "d16576b1f458c4014c2d300d3acb210b47112be38bbda4e842259bcd7d523400",
+  "right": 2974
+ },
+ "borodin-quartet-2.human.mid": {
+  "notes": 4540,
+  "other": 207,
+  "placement": "9e1c1d88319010373b364423594847657c16c733e4aaa5a513a9f2b2003e9265",
+  "right": 2143
+ },
+ "borodin-quartet-2.one.mid": {
+  "notes": 4540,
+  "other": 201,
+  "placement": "cfe234956115e8541cbd3c6c70400e88c590bb17abd970a3c665830cdcfb5503",
+  "right": 2118
+ },
+ "dvorak-quartet-12-american.human.mid": {
+  "notes": 2516,
+  "other": 83,
+  "placement": "54b3e49e93cd78087e7ca1d022aabab2e9c6c925d0045e9f0db308f65063e1a4",
+  "right": 1568
+ },
+ "dvorak-quartet-12-american.one.mid": {
+  "notes": 2516,
+  "other": 84,
+  "placement": "1302ecd7f4c4cc7663dbb3f59350e14a0fec5919538c42ac1fff79cd45a2639c",
+  "right": 1595
+ },
+ "grieg-aases-death.human.mid": {
+  "notes": 668,
+  "other": 103,
+  "placement": "c190e8210cff3c66c1e3e094f708453bae4722febefc8ced10b19f25f76284fc",
+  "right": 466
+ },
+ "grieg-aases-death.one.mid": {
+  "notes": 668,
+  "other": 103,
+  "placement": "b8c54221957d443a03cf7b7f44c8ef2a58f93c914da394b16143f518e5333c9d",
+  "right": 466
+ },
+ "grieg-anitras-dance.human.mid": {
+  "notes": 1226,
+  "other": 69,
+  "placement": "5f01d27860fec707a15c06b0217be17a2c7b56147dee35131c09b1e78f22c369",
+  "right": 544
+ },
+ "grieg-anitras-dance.one.mid": {
+  "notes": 1226,
+  "other": 66,
+  "placement": "2cfae0e3aa32dfab7bb0c9998506e9d7ac9a933e1a87f091eccb7778fa292458",
+  "right": 542
+ },
+ "handel-hallelujah.human.mid": {
+  "notes": 1904,
+  "other": 0,
+  "placement": "ea2991c9c2d66e46e3043c151e7bb96495efcf6f9d6dad21d71d34a3b4c60f00",
+  "right": 1607
+ },
+ "handel-hallelujah.one.mid": {
+  "notes": 1904,
+  "other": 0,
+  "placement": "84aff771d99607a93583af5e8f9fee28782369c5b0a54f3f8d18749ad2150670",
+  "right": 1611
+ },
+ "haydn-op76-3-emperor.human.mid": {
+  "notes": 1822,
+  "other": 17,
+  "placement": "63f927821eade43d913ee4557e7ec9cb347f9ac28326ec087f19bf21cee3168b",
+  "right": 1164
+ },
+ "haydn-op76-3-emperor.one.mid": {
+  "notes": 1822,
+  "other": 16,
+  "placement": "c17a0e1fb0625b2b24f1f3789fec0937f057a8bf42a6aa2bddbb365b23a19cba",
+  "right": 1173
+ },
+ "mozart-k525-1.human.mid": {
+  "notes": 2717,
+  "other": 145,
+  "placement": "d2560b96b21472f139807c2458dcb43259d9981a8e39e72d3928bf44b3e50894",
+  "right": 1988
+ },
+ "mozart-k525-1.one.mid": {
+  "notes": 2717,
+  "other": 137,
+  "placement": "efae8ab9e6ae1e6ecd0b8150e39d2144b8b6bc69c91a10de81fa41fe06fa1fc4",
+  "right": 2004
+ },
+ "mozart-k525-2.human.mid": {
+  "notes": 1650,
+  "other": 13,
+  "placement": "9ced590aea6975f3af4487add7efcb7b846be6183df10feddc2d4ae89bcf0840",
+  "right": 1196
+ },
+ "mozart-k525-2.one.mid": {
+  "notes": 1650,
+  "other": 12,
+  "placement": "2b5459291a732879c2cad75e83737d1310273442fa5f86b50c5c7e9e195e35fa",
+  "right": 1192
+ },
+ "mozart-k581-clarinet-quintet.human.mid": {
+  "notes": 2762,
+  "other": 62,
+  "placement": "da34dc9ae6765e7cd53b31229a2008ea91a1ce74c28738d430fda0c350f3d0b5",
+  "right": 1981
+ },
+ "mozart-k581-clarinet-quintet.one.mid": {
+  "notes": 2762,
+  "other": 61,
+  "placement": "12b6e9195c4bd0fa9eda73851764cb42822c2b2aec864ba9771873ce14797efc",
+  "right": 2010
+ },
+ "tchaikovsky-quartet-1.human.mid": {
+  "notes": 1469,
+  "other": 58,
+  "placement": "79519efdc665ca9369a6d6b8a9f412937be0115788012b57734f46a0ebbac42b",
+  "right": 1106
+ },
+ "tchaikovsky-quartet-1.one.mid": {
+  "notes": 1469,
+  "other": 56,
+  "placement": "a2514a0c17c282331ff2bdacf25d67dfe5b50d517b16c128bc6f8f582f237d05",
+  "right": 1105
+ }
+}

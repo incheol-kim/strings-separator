@@ -1,0 +1,319 @@
+{
+ "features_version": 1,
+ "candidates": 48,
+ "window": 2048,
+ "context": 64,
+ "opset": 17,
+ "exporter": "torch.onnx.export (TorchScript), torch 2.14.1",
+ "shape": {
+  "features": 22,
+  "hidden": 256,
+  "layers": 2,
+  "cell": "lstm",
+  "link_dim": 32
+ },
+ "trained": {
+  "run": "chosen",
+  "command": "uv run --group train python train.py --name chosen --hidden 256 --seed 1",
+  "seed": 1,
+  "epochs": 32,
+  "best_epoch": 27,
+  "data": [
+   {
+    "corpus": "quartets",
+    "origin": "https://github.com/OpenScore/StringQuartets",
+    "commit": "2614b0b2958dd1ce3f52e172a43e5f4d0e29570f",
+    "licence": "CC0-1.0"
+   },
+   {
+    "corpus": "orchestra",
+    "origin": "https://github.com/MarkGotham/Hauptstimme",
+    "commit": "9309b15c44b8e1e8c5ebce5b88173a16f72dd243",
+    "licence": "CC0-1.0"
+   }
+  ],
+  "works": 145,
+  "files": 212
+ },
+ "calibration": {
+  "instrument": 1.2296616326154566,
+  "link": 1.069727837647704,
+  "fitted_on": "val"
+ },
+ "scores": {
+  "val": {
+   "one": {
+    "accuracy": 85.6,
+    "link_f1": 82.5
+   },
+   "two": {
+    "accuracy": 85.0,
+    "link_f1": 82.5
+   },
+   "human": {
+    "accuracy": 85.5,
+    "link_f1": 82.2
+   },
+   "played": {
+    "accuracy": 85.3,
+    "link_f1": 81.7
+   }
+  }
+ },
+ "checked": {
+  "set": "val",
+  "pieces": 20,
+  "notes": 61749,
+  "against": "the network in float64 on the CPU, window by window",
+  "largest_difference": {
+   "onnx_runtime": {
+    "instrument": 6.380008998441156e-05,
+    "key": 0.00016991129442978092,
+    "link": 0.000815686982829078,
+    "query": 2.7364210612176995e-05,
+    "start": 7.611442894495113e-05
+   },
+   "pytorch_float32": {
+    "instrument": 0.0005365378921933228,
+    "key": 0.0014217711396522503,
+    "link": 0.00675705529110715,
+    "query": 0.00022458241096228447,
+    "start": 0.0006260282865091504
+   },
+   "onnx_runtime_and_pytorch_float32": {
+    "instrument": 0.0006003379821777344,
+    "key": 0.0015916824340820312,
+    "link": 0.007572742273936228,
+    "query": 0.00025194662157446146,
+    "start": 0.0007021427154541016
+   }
+  },
+  "top_differs": {
+   "instrument": 0,
+   "link": 0
+  }
+ },
+ "weights": {
+  "tilt": 0.01312,
+  "outside": 0.0,
+  "leap": 0.343,
+  "rest": 31.36,
+  "enter": 7.84,
+  "cross": 2.94,
+  "cross_step": 1.0,
+  "legato": 21.95,
+  "share": 2.94,
+  "split": 47.04,
+  "spill": 120.0,
+  "pull": 5.271,
+  "model": 11.2,
+  "link": 2.8
+ },
+ "centres": {
+  "vn1": 74.5,
+  "vn2": 67.9,
+  "va": 61.1,
+  "vc": 50.9,
+  "cb": 39.0
+ },
+ "fitted": {
+  "centres_on": "train",
+  "weights_on": "val",
+  "variants": [
+   "one",
+   "two",
+   "human"
+  ],
+  "notes": 496959,
+  "right": 411574,
+  "accuracy": 82.8,
+  "link_f1": 84.6,
+  "with_hints": {
+   "percent": 2,
+   "notes": 487018,
+   "right": 408383,
+   "accuracy": 83.9
+  },
+  "at_divisi_2": {
+   "notes": 496959,
+   "right": 422284,
+   "accuracy": 85.0
+  },
+  "rounds": 6,
+  "started_from": {
+   "tilt": 0.075,
+   "outside": 0.7,
+   "leap": 0.5,
+   "rest": 8.0,
+   "enter": 8.0,
+   "cross": 2.94,
+   "cross_step": 1.0,
+   "legato": 11.2,
+   "share": 16.8,
+   "split": 8.4,
+   "spill": 60.0,
+   "pull": 1.372,
+   "model": 1.0,
+   "link": 1.0
+  },
+  "crossing": {
+   "searched": {
+    "cross": 0.5145,
+    "cross_step": 0.5
+   },
+   "used": {
+    "cross": 2.94,
+    "cross_step": 1.0
+   },
+   "why": "the rules engine's (rules.json), by the owner's decision: played by hand, the notes of a chord keep the order of their pitches, where the printed scores of the validation works cross parts"
+  },
+  "spill_pass": {
+   "times": [
+    1,
+    1.5,
+    2,
+    3,
+    4,
+    6,
+    8,
+    12,
+    16
+   ],
+   "room": 1.1,
+   "guard": 0.2,
+   "rules_other_at_divisi_2": 70,
+   "chosen": 2,
+   "sweep": [
+    {
+     "times": 1,
+     "spill": 60.0,
+     "other_at_divisi_2": 349,
+     "right": 412266,
+     "accuracy": 83.0,
+     "link_f1": 84.8,
+     "at_divisi_2": {
+      "right": 422199,
+      "accuracy": 85.0,
+      "link_f1": 86.0
+     }
+    },
+    {
+     "times": 1.5,
+     "spill": 90.0,
+     "other_at_divisi_2": 108,
+     "right": 411901,
+     "accuracy": 82.9,
+     "link_f1": 84.7,
+     "at_divisi_2": {
+      "right": 422267,
+      "accuracy": 85.0,
+      "link_f1": 86.0
+     }
+    },
+    {
+     "times": 2,
+     "spill": 120.0,
+     "other_at_divisi_2": 66,
+     "right": 411574,
+     "accuracy": 82.8,
+     "link_f1": 84.6,
+     "at_divisi_2": {
+      "right": 422284,
+      "accuracy": 85.0,
+      "link_f1": 86.0
+     }
+    },
+    {
+     "times": 3,
+     "spill": 180.0,
+     "other_at_divisi_2": 63,
+     "right": 411197,
+     "accuracy": 82.7,
+     "link_f1": 84.5,
+     "at_divisi_2": {
+      "right": 422282,
+      "accuracy": 85.0,
+      "link_f1": 86.0
+     }
+    },
+    {
+     "times": 4,
+     "spill": 240.0,
+     "other_at_divisi_2": 63,
+     "right": 411115,
+     "accuracy": 82.7,
+     "link_f1": 84.5,
+     "at_divisi_2": {
+      "right": 422282,
+      "accuracy": 85.0,
+      "link_f1": 86.0
+     }
+    },
+    {
+     "times": 6,
+     "spill": 360.0,
+     "other_at_divisi_2": 63,
+     "right": 411048,
+     "accuracy": 82.7,
+     "link_f1": 84.5,
+     "at_divisi_2": {
+      "right": 422282,
+      "accuracy": 85.0,
+      "link_f1": 86.0
+     }
+    },
+    {
+     "times": 8,
+     "spill": 480.0,
+     "other_at_divisi_2": 63,
+     "right": 411045,
+     "accuracy": 82.7,
+     "link_f1": 84.5,
+     "at_divisi_2": {
+      "right": 422282,
+      "accuracy": 85.0,
+      "link_f1": 86.0
+     }
+    },
+    {
+     "times": 12,
+     "spill": 720.0,
+     "other_at_divisi_2": 63,
+     "right": 411045,
+     "accuracy": 82.7,
+     "link_f1": 84.5,
+     "at_divisi_2": {
+      "right": 422282,
+      "accuracy": 85.0,
+      "link_f1": 86.0
+     }
+    },
+    {
+     "times": 16,
+     "spill": 960.0,
+     "other_at_divisi_2": 63,
+     "right": 411045,
+     "accuracy": 82.7,
+     "link_f1": 84.5,
+     "at_divisi_2": {
+      "right": 422282,
+      "accuracy": 85.0,
+      "link_f1": 86.0
+     }
+    }
+   ]
+  }
+ },
+ "doubling": {
+  "threshold": 3.45,
+  "fitted_on": "val",
+  "variants": [
+   "one",
+   "two",
+   "human",
+   "played"
+  ],
+  "f1": 4.24,
+  "rule_f1": 4.19
+ }
+}

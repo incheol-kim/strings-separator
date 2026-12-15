@@ -1,0 +1,25 @@
+# Python: the environment is made again from pyproject.toml and uv.lock (uv sync)
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node is used only for the page's tests; there are no npm dependencies
+node_modules/
+
+# What the tools make on the way: may be deleted at any time. (These names are the folders at the
+# top of the repository only: a folder of the same name deeper down is not meant.)
+/temp/
+/dist/
+
+# What the program remembers for the person who uses it (the work state of each file): it belongs
+# to that person and that computer, never to a repository
+/user/
+
+# Research: datasets and training runs are made again by the scripts in research/, never committed
+/research/data/
+/research/runs/
+
+# editor backups
+*~
+.*.un~

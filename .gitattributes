@@ -1,0 +1,25 @@
+# Text files are stored with LF line endings whatever the editor or tool wrote,
+# so a commit never shows a whole file as changed because of line endings.
+* text=auto eol=lf
+
+# Windows command files keep CRLF, which cmd.exe wants.
+*.bat text eol=crlf
+
+# Binary material.
+*.mid binary
+*.onnx binary
+*.sf2 binary
+*.sf3 binary
+*.pt binary
+*.png binary
+*.jpg binary
+*.wav binary
+*.mp3 binary
+*.woff2 binary
+*.pdf binary
+# the manuals as they are passed on: made from docs/manual-source/, their pictures inside (no line-by-line comparison)
+docs/manual*.html -diff linguist-generated
+
+# The owner's own notes and files are kept byte for byte, whatever their line endings.
+human-review/** -text
+resources/** -text

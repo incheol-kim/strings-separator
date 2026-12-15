@@ -1,0 +1,17 @@
+{
+ "weights": {"tilt": 0.075, "outside": 0.7, "leap": 0.5, "rest": 8.0, "enter": 8.0, "cross": 2.94, "cross_step": 1.0, "legato": 11.2, "share": 16.8, "split": 8.4, "spill": 60.0, "pull": 1.372, "model": 0.0, "link": 0.0},
+ "centres": {"vn1": 74.5, "vn2": 67.9, "va": 61.1, "vc": 50.9, "cb": 39.0},
+ "fitted": {
+  "centres_on": "train",
+  "weights_on": "val",
+  "variants": ["one", "two", "human"],
+  "notes": 496959,
+  "right": 387955,
+  "accuracy": 78.1,
+  "link_f1": 80.6,
+  "with_hints": {"percent": 2, "notes": 487018, "right": 385410, "accuracy": 79.1},
+  "at_divisi_2": {"notes": 496959, "right": 399329, "accuracy": 80.4},
+  "rounds": 3,
+  "started_from": {"tilt": 0.15, "outside": 1.0, "leap": 1.0, "rest": 2.0, "enter": 8.0, "cross": 3.0, "cross_step": 0.5, "legato": 4.0, "share": 6.0, "split": 6.0, "spill": 60.0, "pull": 1.0}
+ }
+}

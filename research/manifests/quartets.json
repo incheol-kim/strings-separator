@@ -1,0 +1,1208 @@
+{
+ "source": "quartets",
+ "licence": "CC0-1.0",
+ "origin": "https://github.com/OpenScore/StringQuartets",
+ "commit": "2614b0b2958dd1ce3f52e172a43e5f4d0e29570f",
+ "files": [
+  {
+   "path": "LICENSE.txt",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/LICENSE.txt",
+   "bytes": 7048,
+   "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+  },
+  {
+   "path": "README.md",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/README.md",
+   "bytes": 4149,
+   "sha256": "34943a749e2db72928e3982a7667f4ba1401a600f879759aedcc9a4f0954cb17"
+  },
+  {
+   "path": "data/corpus.tsv",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/data/corpus.tsv",
+   "bytes": 77,
+   "sha256": "de780c45fb5159b9427eec0a5df065e032aae22f0da04d0618392e501ef28546"
+  },
+  {
+   "path": "data/scores.tsv",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/data/scores.tsv",
+   "bytes": 36300,
+   "sha256": "496bbec6bd3e09e56472a5dd3261992a97c6766f942bcbb6dcb9c8bd82b74fcb"
+  },
+  {
+   "path": "scores/Andrée,_Elfrida/String_Quartet_in_A_major/sq7313978.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Andr%C3%A9e%2C_Elfrida/String_Quartet_in_A_major/sq7313978.mxl",
+   "bytes": 192248,
+   "sha256": "1b2a1671dfd441c2ed97ab6f06bf75921c357a2f9e4d7d889e2f5eee7ba434cb"
+  },
+  {
+   "path": "scores/Arriaga,_Juan_Crisóstomo_de/String_Quartet_No.1_in_D_minor/sq13744399.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Arriaga%2C_Juan_Cris%C3%B3stomo_de/String_Quartet_No.1_in_D_minor/sq13744399.mxl",
+   "bytes": 227674,
+   "sha256": "e419ac1c3af51cd7b74b09f1bc89e09aba16565bdcf237f11eb583a9b5378d49"
+  },
+  {
+   "path": "scores/Arriaga,_Juan_Crisóstomo_de/String_Quartet_No.2_in_A_major/sq34038344.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Arriaga%2C_Juan_Cris%C3%B3stomo_de/String_Quartet_No.2_in_A_major/sq34038344.mxl",
+   "bytes": 233727,
+   "sha256": "c0da4910d9a306794b2dbfaf3026209ea789bb1c8245f52557194035e023beeb"
+  },
+  {
+   "path": "scores/Arriaga,_Juan_Crisóstomo_de/String_Quartet_No.3_in_E-flat_Major/sq7383977.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Arriaga%2C_Juan_Cris%C3%B3stomo_de/String_Quartet_No.3_in_E-flat_Major/sq7383977.mxl",
+   "bytes": 218264,
+   "sha256": "409ce0e48a481f657540d7fa835fed8004afd2f62665fe52101899ee5d213bc8"
+  },
+  {
+   "path": "scores/Bartók,_Béla/String_Quartet_No.1,_Op.7_(Sz.40)/sq7295726.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Bart%C3%B3k%2C_B%C3%A9la/String_Quartet_No.1%2C_Op.7_%28Sz.40%29/sq7295726.mxl",
+   "bytes": 279319,
+   "sha256": "d1ab452b10100efc2422aba8693b04570836cbbed7a1840a0bf67b506b32e1f2"
+  },
+  {
+   "path": "scores/Bartók,_Béla/String_Quartet_No.2,_Op.17_(Sz.67)/sq8741475.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Bart%C3%B3k%2C_B%C3%A9la/String_Quartet_No.2%2C_Op.17_%28Sz.67%29/sq8741475.mxl",
+   "bytes": 265089,
+   "sha256": "b34d20daf71133844fa87fc105416a5e80bebea8c776a112ac76111bc4b29126"
+  },
+  {
+   "path": "scores/Beach,_Amy/String_Quartet,_Op._89/sq14387632.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Beach%2C_Amy/String_Quartet%2C_Op._89/sq14387632.mxl",
+   "bytes": 108267,
+   "sha256": "456c26bff2c631d73e6722480e813dd6716d7fb9671ae48041af33f4b3d649f3"
+  },
+  {
+   "path": "scores/Beethoven,_Ludwig_van/Grosse_Fuge_in_B-flat_major,_Op.133/sq10502527.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Beethoven%2C_Ludwig_van/Grosse_Fuge_in_B-flat_major%2C_Op.133/sq10502527.mxl",
+   "bytes": 184239,
+   "sha256": "58900655a378de388b3a485d76def87a097c9a63aa94cc00bb8d9a8b62a42862"
+  },
+  {
+   "path": "scores/Beethoven,_Ludwig_van/String_Quartet_No.1,_Op.18_No.1/sq8071278.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Beethoven%2C_Ludwig_van/String_Quartet_No.1%2C_Op.18_No.1/sq8071278.mxl",
+   "bytes": 240096,
+   "sha256": "4d826dc1397e8346e164be0b4492ede834b6827fb2c087e601a247bde0ea17ac"
+  },
+  {
+   "path": "scores/Beethoven,_Ludwig_van/String_Quartet_No.12,_Op.127/sq10527526.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Beethoven%2C_Ludwig_van/String_Quartet_No.12%2C_Op.127/sq10527526.mxl",
+   "bytes": 359583,
+   "sha256": "edd72933bd43e89ce9aa8ebf396118253f82714b55a5065337946c536db3ab94"
+  },
+  {
+   "path": "scores/Beethoven,_Ludwig_van/String_Quartet_No.13_in_B♭_major,_Op.130/sq11539384.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Beethoven%2C_Ludwig_van/String_Quartet_No.13_in_B%E2%99%AD_major%2C_Op.130/sq11539384.mxl",
+   "bytes": 378084,
+   "sha256": "5be3ded9a5af7ec600595ab68cc5c546132807203643068ae55cd445ebf6861c"
+  },
+  {
+   "path": "scores/Beethoven,_Ludwig_van/String_Quartet_No.14_in_C♯_minor,_Op.131/sq20090908.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Beethoven%2C_Ludwig_van/String_Quartet_No.14_in_C%E2%99%AF_minor%2C_Op.131/sq20090908.mxl",
+   "bytes": 444394,
+   "sha256": "6ef12912e66e3ee3f869d2d4c9015d2276064df57285c024436eae0301dab5bf"
+  },
+  {
+   "path": "scores/Beethoven,_Ludwig_van/String_Quartet_No.16_in_F_major,_Op.135/sq12397213.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Beethoven%2C_Ludwig_van/String_Quartet_No.16_in_F_major%2C_Op.135/sq12397213.mxl",
+   "bytes": 235822,
+   "sha256": "36428f71b36cf604243c04b6af52cd73973e45da76c01083551f26455c5dd2ca"
+  },
+  {
+   "path": "scores/Beethoven,_Ludwig_van/String_Quartet_No.2,_Op.18_No.2/sq8853405.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Beethoven%2C_Ludwig_van/String_Quartet_No.2%2C_Op.18_No.2/sq8853405.mxl",
+   "bytes": 192188,
+   "sha256": "a535abad95ae789dda2da2fd149badb6b1837fbcefe4d488552a6af275445404"
+  },
+  {
+   "path": "scores/Beethoven,_Ludwig_van/String_Quartet_No.3,_Op.18_No.3/sq8907120.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Beethoven%2C_Ludwig_van/String_Quartet_No.3%2C_Op.18_No.3/sq8907120.mxl",
+   "bytes": 214438,
+   "sha256": "3fa44435df3efa673aa09718a4fced3a995d82ea1da03297fb685a6d39ef6144"
+  },
+  {
+   "path": "scores/Beethoven,_Ludwig_van/String_Quartet_No.4,_Op.18_No.4/sq8913219.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Beethoven%2C_Ludwig_van/String_Quartet_No.4%2C_Op.18_No.4/sq8913219.mxl",
+   "bytes": 198526,
+   "sha256": "946d8fca05ec781cba1e294367e946011be590129b21dacea2ac7e44e50e57d8"
+  },
+  {
+   "path": "scores/Beethoven,_Ludwig_van/String_Quartet_No.5,_Op.18_No.5/sq9396439.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Beethoven%2C_Ludwig_van/String_Quartet_No.5%2C_Op.18_No.5/sq9396439.mxl",
+   "bytes": 188455,
+   "sha256": "6c654a3261d9bd8fa07adb5b9491eb91fd4c5e063b1586e521e5b8ac60bf3c40"
+  },
+  {
+   "path": "scores/Beethoven,_Ludwig_van/String_Quartet_No.6,_Op.18_No.6/sq9719026.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Beethoven%2C_Ludwig_van/String_Quartet_No.6%2C_Op.18_No.6/sq9719026.mxl",
+   "bytes": 183020,
+   "sha256": "d12a42dd9538f5c90ca5c6a8254acf94eb3f8c0d8a6cc05ad6ffaaf54effb58e"
+  },
+  {
+   "path": "scores/Beethoven,_Ludwig_van/String_Quartet_No.9,_Op.59_No.3/sq7872392.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Beethoven%2C_Ludwig_van/String_Quartet_No.9%2C_Op.59_No.3/sq7872392.mxl",
+   "bytes": 262803,
+   "sha256": "c283ad3bbb73b24866a3591b7ea5147deec16e050a48a00960cba91a4ca46e76"
+  },
+  {
+   "path": "scores/Berg,_Alban/String_Quartet,_Op.3/sq8955300.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Berg%2C_Alban/String_Quartet%2C_Op.3/sq8955300.mxl",
+   "bytes": 335079,
+   "sha256": "93ed98f590e370f230627b12792f947de25c38dff0fd1fbe4d855ebe3f5bd749"
+  },
+  {
+   "path": "scores/Boccherini,_Luigi/String_Quartet_in_A_major,_G.213_(Op.39)/sq8454356.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Boccherini%2C_Luigi/String_Quartet_in_A_major%2C_G.213_%28Op.39%29/sq8454356.mxl",
+   "bytes": 131223,
+   "sha256": "e573c9ad80b25a77b69f55f70b90610605953a18680dcad3c3f80f448e6e7709"
+  },
+  {
+   "path": "scores/Borodin,_Alexander/String_Quartet_No.1/sq8811375.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Borodin%2C_Alexander/String_Quartet_No.1/sq8811375.mxl",
+   "bytes": 393321,
+   "sha256": "49fb91719cafca2a1657765f47fccfd14e419429eed40d67284769d919061872"
+  },
+  {
+   "path": "scores/Borodin,_Alexander/String_Quartet_No.2/sq10675759.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Borodin%2C_Alexander/String_Quartet_No.2/sq10675759.mxl",
+   "bytes": 276712,
+   "sha256": "4e4ed43ab0989842e62a372dd113dd5488e59f49535bb1e3a8455b790adc6826"
+  },
+  {
+   "path": "scores/Brahms,_Johannes/String_Quartet_No.1,_Op.51_No.1/sq7108150.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Brahms%2C_Johannes/String_Quartet_No.1%2C_Op.51_No.1/sq7108150.mxl",
+   "bytes": 258221,
+   "sha256": "1b8b4ad4651ade2462c7de1838e7e72b4096b69c83487f867013d40c701da4b9"
+  },
+  {
+   "path": "scores/Brahms,_Johannes/String_Quartet_No.2,_Op.51_No.2/sq7302602.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Brahms%2C_Johannes/String_Quartet_No.2%2C_Op.51_No.2/sq7302602.mxl",
+   "bytes": 290629,
+   "sha256": "0ab0ebc557cd177cfe75421b7694ec0bb52de382d17152916872a3fcd195b61e"
+  },
+  {
+   "path": "scores/Brahms,_Johannes/String_Quartet_No.3,_Op.67/sq8928855.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Brahms%2C_Johannes/String_Quartet_No.3%2C_Op.67/sq8928855.mxl",
+   "bytes": 271559,
+   "sha256": "18bef5350c3a71c54fbfcf1efb8f58382597147e9ecadfbe7198b242b11dbbf7"
+  },
+  {
+   "path": "scores/Bridge,_Frank/String_Quartet_No.1,_H.70/sq8938822.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Bridge%2C_Frank/String_Quartet_No.1%2C_H.70/sq8938822.mxl",
+   "bytes": 279601,
+   "sha256": "7e1c4fbd09910f19e09f5b7caf64b681a4ea7e51bd019eccbf5666b45d3fc232"
+  },
+  {
+   "path": "scores/Bridge,_Frank/String_Quartet_No.2,_H.115/sq9094235.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Bridge%2C_Frank/String_Quartet_No.2%2C_H.115/sq9094235.mxl",
+   "bytes": 304843,
+   "sha256": "2c9d46f33d4029e56a8bc54883f0d83b8df801811650a56783123932a9dcb505"
+  },
+  {
+   "path": "scores/Busoni,_Ferruccio/String_Quartet_No.1,_Op.19,_BV_208/sq11154985.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Busoni%2C_Ferruccio/String_Quartet_No.1%2C_Op.19%2C_BV_208/sq11154985.mxl",
+   "bytes": 254772,
+   "sha256": "08144477ddde0708068fa5189e18f687ea753d8b405d184524af348c76f19be1"
+  },
+  {
+   "path": "scores/Busoni,_Ferruccio/String_Quartet_No.2,_Op.26,_BV_225/sq22638631.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Busoni%2C_Ferruccio/String_Quartet_No.2%2C_Op.26%2C_BV_225/sq22638631.mxl",
+   "bytes": 372085,
+   "sha256": "da26fa36e0b182e7133ad358a90282204a7d3cbbe5a9ee67e356fbd42598ff4f"
+  },
+  {
+   "path": "scores/Carreño,_Teresa/String_Quartet/sq7330550.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Carre%C3%B1o%2C_Teresa/String_Quartet/sq7330550.mxl",
+   "bytes": 211049,
+   "sha256": "a76b98dda478ae0dbb6b65d65a0c06962583e8fc3f570a02f2047cdb11d963f3"
+  },
+  {
+   "path": "scores/Cherubini,_Luigi/String_Quartet_No.1/sq11164006.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Cherubini%2C_Luigi/String_Quartet_No.1/sq11164006.mxl",
+   "bytes": 291673,
+   "sha256": "527142f5b4e38ca86e3944f765b1a2af6954536cec9b0d2a53f7339d4deeb2db"
+  },
+  {
+   "path": "scores/Cras,_Jean/String_Quartet/sq25403263.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Cras%2C_Jean/String_Quartet/sq25403263.mxl",
+   "bytes": 527678,
+   "sha256": "209c20df20ef82f65c346f19b3079307cd1a703dc541e9e6ea9d6c8edce01b62"
+  },
+  {
+   "path": "scores/Debussy,_Claude/String_Quartet_in_G_minor,_Op.10/sq8661306.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Debussy%2C_Claude/String_Quartet_in_G_minor%2C_Op.10/sq8661306.mxl",
+   "bytes": 327874,
+   "sha256": "eca80ee10ce9eff1df3a4352a68a84b0f2bc408d18745b42f367ffd6f7385621"
+  },
+  {
+   "path": "scores/Delius,_Frederick/String_Quartet_in_E_minor/sq9790696.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Delius%2C_Frederick/String_Quartet_in_E_minor/sq9790696.mxl",
+   "bytes": 233349,
+   "sha256": "1e8a0917aaf37a876f49fb88d40ce00f71f2c54f1a76443e4309c01fa4736297"
+  },
+  {
+   "path": "scores/Dittersdorf,_Carl_Ditters_von/String_Quartet_in_B-flat_major,_Kr.192/sq19626475.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dittersdorf%2C_Carl_Ditters_von/String_Quartet_in_B-flat_major%2C_Kr.192/sq19626475.mxl",
+   "bytes": 131006,
+   "sha256": "721e14a9558422cee78fb3a4ff8db6d9a09698cad721950511c440ff61a20f8f"
+  },
+  {
+   "path": "scores/Dittersdorf,_Carl_Ditters_von/String_Quartet_in_D_major,_Kr.191/sq27449398.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dittersdorf%2C_Carl_Ditters_von/String_Quartet_in_D_major%2C_Kr.191/sq27449398.mxl",
+   "bytes": 115054,
+   "sha256": "70e01a6c1f4e8e5ae1d9b9b0a8771d5cf773e3c478903e0da6607199250a59e7"
+  },
+  {
+   "path": "scores/Dittersdorf,_Carl_Ditters_von/String_Quartet_in_G_major,_Kr.193/sq35678303.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dittersdorf%2C_Carl_Ditters_von/String_Quartet_in_G_major%2C_Kr.193/sq35678303.mxl",
+   "bytes": 127638,
+   "sha256": "ab33ba476db6cf64dabf50ed1356f08e28463c822a841fd1508589ecf090af55"
+  },
+  {
+   "path": "scores/Dvořák,_Antonín/Echo_of_Songs,_B.152/sq24409123.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/Echo_of_Songs%2C_B.152/sq24409123.mxl",
+   "bytes": 40409,
+   "sha256": "3cb50359d28df771b3d9fef216b06e752b8ea3a42b7f56256cb745af07db9c27"
+  },
+  {
+   "path": "scores/Dvořák,_Antonín/Echo_of_Songs,_B.152/sq24602446.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/Echo_of_Songs%2C_B.152/sq24602446.mxl",
+   "bytes": 37421,
+   "sha256": "27a9fc61d511d2a41415e0d19284ce86bd974b0741104ce8f28e6d0c42670b8d"
+  },
+  {
+   "path": "scores/Dvořák,_Antonín/Echo_of_Songs,_B.152/sq24619027.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/Echo_of_Songs%2C_B.152/sq24619027.mxl",
+   "bytes": 20458,
+   "sha256": "c7d36c23b8ffb8e77bbb949b35d058fbed21993253e5e041cdb5a34a7afeb3f7"
+  },
+  {
+   "path": "scores/Dvořák,_Antonín/Echo_of_Songs,_B.152/sq24838828.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/Echo_of_Songs%2C_B.152/sq24838828.mxl",
+   "bytes": 33348,
+   "sha256": "47edcb69a9ea025ba9e6e0f80063c10db36e09355001abef62afcf53e1cf080d"
+  },
+  {
+   "path": "scores/Dvořák,_Antonín/Echo_of_Songs,_B.152/sq24883141.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/Echo_of_Songs%2C_B.152/sq24883141.mxl",
+   "bytes": 18612,
+   "sha256": "593a05fcc0bfd519bbdb2f05effc1c47a24e8da4d62feed6c50aa701d99726a8"
+  },
+  {
+   "path": "scores/Dvořák,_Antonín/Echo_of_Songs,_B.152/sq25022848.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/Echo_of_Songs%2C_B.152/sq25022848.mxl",
+   "bytes": 29388,
+   "sha256": "adad0d09c97c770137b82f4a6ee30a0703aefb53e8129a74abfd3497f606be53"
+  },
+  {
+   "path": "scores/Dvořák,_Antonín/Echo_of_Songs,_B.152/sq25601941.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/Echo_of_Songs%2C_B.152/sq25601941.mxl",
+   "bytes": 27483,
+   "sha256": "35525159efcb57ef2187cbd372d82319a74c20323d747c82e4e8673c8d988ec2"
+  },
+  {
+   "path": "scores/Dvořák,_Antonín/Echo_of_Songs,_B.152/sq25820692.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/Echo_of_Songs%2C_B.152/sq25820692.mxl",
+   "bytes": 29469,
+   "sha256": "6dd34df971bae5056e177c78fe56dcd9425e80720b21c72e2c8bba204b69e376"
+  },
+  {
+   "path": "scores/Dvořák,_Antonín/Echo_of_Songs,_B.152/sq26037754.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/Echo_of_Songs%2C_B.152/sq26037754.mxl",
+   "bytes": 13612,
+   "sha256": "aad3c6660648e68c31b388eb00e28245997cb8143b123449a31afb2f82431377"
+  },
+  {
+   "path": "scores/Dvořák,_Antonín/Echo_of_Songs,_B.152/sq26040274.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/Echo_of_Songs%2C_B.152/sq26040274.mxl",
+   "bytes": 21804,
+   "sha256": "b6295d7fbc394d4b1e6908c6704b4f224874836f944b369680087123a03c91d3"
+  },
+  {
+   "path": "scores/Dvořák,_Antonín/Echo_of_Songs,_B.152/sq26052745.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/Echo_of_Songs%2C_B.152/sq26052745.mxl",
+   "bytes": 25280,
+   "sha256": "efd4b05df79252cdd6a3d5affa49f7d4510d822fe4fa805db9a8ff4b30a0a701"
+  },
+  {
+   "path": "scores/Dvořák,_Antonín/Echo_of_Songs,_B.152/sq26052757.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/Echo_of_Songs%2C_B.152/sq26052757.mxl",
+   "bytes": 43355,
+   "sha256": "aa9c22c8962d3ad2b6e1b47999a0ce753f4f457c951ec0029f0efc5a2a188960"
+  },
+  {
+   "path": "scores/Dvořák,_Antonín/String_Quartet_No.10,_Op.51/sq9137469.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/String_Quartet_No.10%2C_Op.51/sq9137469.mxl",
+   "bytes": 290831,
+   "sha256": "73a38a5e7e7a200d8746ff18063b196be91348c3bc9c04962d0723b3626b4ec5"
+  },
+  {
+   "path": "scores/Dvořák,_Antonín/String_Quartet_No.11,_Op.61/sq27306844.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/String_Quartet_No.11%2C_Op.61/sq27306844.mxl",
+   "bytes": 463368,
+   "sha256": "066753c7c87d717a29b6ec237b28317ee65538e02a145e6d8b85121f91d26023"
+  },
+  {
+   "path": "scores/Dvořák,_Antonín/String_Quartet_No.12,_Op.96_(“American”)/sq8885439.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/String_Quartet_No.12%2C_Op.96_%28%E2%80%9CAmerican%E2%80%9D%29/sq8885439.mxl",
+   "bytes": 246552,
+   "sha256": "43d011444059c64c1b7607d28f3ef847419cfe06ad6608b94b1e524b00173461"
+  },
+  {
+   "path": "scores/Dvořák,_Antonín/String_Quartet_No.14,_Op.105/sq23996920.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/String_Quartet_No.14%2C_Op.105/sq23996920.mxl",
+   "bytes": 417616,
+   "sha256": "b1951ff4254bd85927cb439a8adefcc29a0d64482c18ff6ec4623edcec1b36f2"
+  },
+  {
+   "path": "scores/Dvořák,_Antonín/String_Quartet_No.8,_Op.80/sq24807751.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/String_Quartet_No.8%2C_Op.80/sq24807751.mxl",
+   "bytes": 392235,
+   "sha256": "f0a2f46abf6753f9880eba2b34a4656877f50e4808b80310532ccb919579c14b"
+  },
+  {
+   "path": "scores/Dvořák,_Antonín/String_Quartet_No.9,_Op.34/sq28001095.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/String_Quartet_No.9%2C_Op.34/sq28001095.mxl",
+   "bytes": 353122,
+   "sha256": "18d070feb01f7677c686dd10a8a9b9cc93df05395c17c015257469795fea2314"
+  },
+  {
+   "path": "scores/Elgar,_Edward/String_Quartet,_Op.83/sq7362818.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Elgar%2C_Edward/String_Quartet%2C_Op.83/sq7362818.mxl",
+   "bytes": 276051,
+   "sha256": "21b061dca9cb6f3b84bbe6ff37ac64d4d6cd6dd3f4f2da88ec81e94764d8c54b"
+  },
+  {
+   "path": "scores/Fauré,_Gabriel/String_Quartet,_Op.121/sq7358708.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Faur%C3%A9%2C_Gabriel/String_Quartet%2C_Op.121/sq7358708.mxl",
+   "bytes": 165515,
+   "sha256": "808338a8cddd1c626e2e0a3e8eb7d19f488bae1b18181e756ffc838e67fc4c1e"
+  },
+  {
+   "path": "scores/Franck,_César/String_Quartet/sq26652775.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Franck%2C_C%C3%A9sar/String_Quartet/sq26652775.mxl",
+   "bytes": 512008,
+   "sha256": "380b26585eb96ae363c8a74f9148957b137d8a889b5452b7158e36758f8b89a3"
+  },
+  {
+   "path": "scores/Glazunov,_Alexander/String_Quartet_No.1,_Op.1/sq7358579.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Glazunov%2C_Alexander/String_Quartet_No.1%2C_Op.1/sq7358579.mxl",
+   "bytes": 210149,
+   "sha256": "bdaec0d1120e53423aafa21790fdc80e95a7fc10c1ab43999ca26cb4137777d4"
+  },
+  {
+   "path": "scores/Glinka,_Mikhail/String_Quartet/sq14720995.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Glinka%2C_Mikhail/String_Quartet/sq14720995.mxl",
+   "bytes": 169954,
+   "sha256": "fb68ae439f2765e92d33896a8a548f714f402c2e743c5b68bdc04b3882aab13d"
+  },
+  {
+   "path": "scores/Gossec,_François_Joseph/String_Quartet_in_C_minor,_RH_189/sq27571393.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Gossec%2C_Fran%C3%A7ois_Joseph/String_Quartet_in_C_minor%2C_RH_189/sq27571393.mxl",
+   "bytes": 83375,
+   "sha256": "a0764ad885be2179a43a8b4809c490d18228bf7e2d064bdf4306c0413f358b1e"
+  },
+  {
+   "path": "scores/Gounod,_Charles/String_Quartet_No.3_in_A_minor/sq7434431.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Gounod%2C_Charles/String_Quartet_No.3_in_A_minor/sq7434431.mxl",
+   "bytes": 134643,
+   "sha256": "5824b2d218b77ff37be0310a0eae18376d2efa0b08d563fd2bfabc97ce34304c"
+  },
+  {
+   "path": "scores/Gouvy,_Théodore/String_Quartet,_Op.16_No.1/sq10406164.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Gouvy%2C_Th%C3%A9odore/String_Quartet%2C_Op.16_No.1/sq10406164.mxl",
+   "bytes": 237383,
+   "sha256": "a8426e8a7ea2f5c41b9d51732fa71d93ae874d1c4f5fd059207a3b991f495b43"
+  },
+  {
+   "path": "scores/Grieg,_Edvard/String_Quartet_No.1,_Op.27/sq9631717.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Grieg%2C_Edvard/String_Quartet_No.1%2C_Op.27/sq9631717.mxl",
+   "bytes": 421495,
+   "sha256": "a8da00fe81dbe9bd6547983a8e46be4aa47968053e09c6d8752eec0e73d184a8"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/Die_Worte_des_Erlösers_am_Kreuze,_Hob.III50–56,_Op.51/sq19815031.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/Die_Worte_des_Erl%C3%B6sers_am_Kreuze%2C_Hob.III50%E2%80%9356%2C_Op.51/sq19815031.mxl",
+   "bytes": 370398,
+   "sha256": "99d0ce8e9500a2e5fe8f5868449a2d3e0dd8b8cd5424a204640234af9206b410"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_A_major,_Hob.III24,_Op.9_No.6/sq9146376.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_A_major%2C_Hob.III24%2C_Op.9_No.6/sq9146376.mxl",
+   "bytes": 85118,
+   "sha256": "c72f0dcf81e8de3b3176fcd58928ebf8cb74d992c1686c57fd007028d5802f7d"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_A_major,_Hob.III36,_Op.20_No.6/sq8796660.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_A_major%2C_Hob.III36%2C_Op.20_No.6/sq8796660.mxl",
+   "bytes": 116649,
+   "sha256": "0952e321d05ad7b6f19471adfa9c256a24eb119b2e67cdbcb51027beb0a6f514"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_A_major,_Hob.III7,_Op.2_No.1/sq25463992.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_A_major%2C_Hob.III7%2C_Op.2_No.1/sq25463992.mxl",
+   "bytes": 106882,
+   "sha256": "6d7c0dfbb8dd0f7b5dbe0fe214349476df49e826a37ef343b7b95bccea51656a"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_B-flat_major,_Hob.III12,_Op.2_No.6/sq34642829.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_B-flat_major%2C_Hob.III12%2C_Op.2_No.6/sq34642829.mxl",
+   "bytes": 97353,
+   "sha256": "04c2a140ac5daf5fdbbd0b7e43d979c038ab6c36e8943589ee84bc357ce581c0"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_B-flat_major,_Hob.III23,_Op.9_No.5/sq9647458.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_B-flat_major%2C_Hob.III23%2C_Op.9_No.5/sq9647458.mxl",
+   "bytes": 118257,
+   "sha256": "cd38a49f065a55cee6dd1a757544bf3ecb74930fe652508c5b3b375da9709151"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_B-flat_major,_Hob.III5,_Op.1_No.5/sq8556926.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_B-flat_major%2C_Hob.III5%2C_Op.1_No.5/sq8556926.mxl",
+   "bytes": 80595,
+   "sha256": "f035f0b3f090c6ba4f371a10f772ca79f2d6257b5efb0439bf4e335ba5dbc301"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_B-flat_major,_Hob.III67,_Op.64_No.3/sq7123582.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_B-flat_major%2C_Hob.III67%2C_Op.64_No.3/sq7123582.mxl",
+   "bytes": 152152,
+   "sha256": "b62ced6c43fcaa356fba469750f2563d23b42c8eec6ce98aa639f08b77bd2bbf"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_B-flat_major,_Hob.III78,_Op.76_No.4/sq17317312.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_B-flat_major%2C_Hob.III78%2C_Op.76_No.4/sq17317312.mxl",
+   "bytes": 189736,
+   "sha256": "ec04e6855bac1e17a73e87e3cd9555365eee377095be69ab82f23cbaf074b534"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_B-flat_major_(“La_Chasse”),_Hob._III1,_Op.1_No.1/sq8461409.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_B-flat_major_%28%E2%80%9CLa_Chasse%E2%80%9D%29%2C_Hob._III1%2C_Op.1_No.1/sq8461409.mxl",
+   "bytes": 68414,
+   "sha256": "2846b7b0880f0786882d5d330538a50b981ae887875d759d232ef19585ee2b81"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_B_minor,_Hob.III68,_Op.64_No.2/sq7114183.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_B_minor%2C_Hob.III68%2C_Op.64_No.2/sq7114183.mxl",
+   "bytes": 115836,
+   "sha256": "8c7ad6f6ab1a0aadbc3a9906cc4558cb43d0323a74ac1605eba8d47589aac0cf"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III19,_Op.9_No.1/sq9961690.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_C_major%2C_Hob.III19%2C_Op.9_No.1/sq9961690.mxl",
+   "bytes": 98634,
+   "sha256": "2aa17718c1f33037c7de9ded8e3229bdd6e9887f0603a792dfa7c0146e425ab2"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III32,_Op.20_No.2/sq8088531.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_C_major%2C_Hob.III32%2C_Op.20_No.2/sq8088531.mxl",
+   "bytes": 142515,
+   "sha256": "68058867233e28672b84c84150faf8d942712259bc6920d5a0b689d29199e47c"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III6,_Op.1_No.6/sq8806134.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_C_major%2C_Hob.III6%2C_Op.1_No.6/sq8806134.mxl",
+   "bytes": 72464,
+   "sha256": "b9cdb2626165133110ee376da511aac7d10b5b413e820fe577926c56f7fdcf2b"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III65,_Op.64_No.1/sq7127785.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_C_major%2C_Hob.III65%2C_Op.64_No.1/sq7127785.mxl",
+   "bytes": 133404,
+   "sha256": "0f9ba2fff59cb0bed154450b510caa616c00eae44e2ca406de050a47f1381abc"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III72,_Op.74_No.1/sq10372717.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_C_major%2C_Hob.III72%2C_Op.74_No.1/sq10372717.mxl",
+   "bytes": 164230,
+   "sha256": "9901f21b57d1410c56693e4436add821a5b55702d3a675cfe88e68eca5c82d8e"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III77,_Op.76_No.3/sq20428156.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_C_major%2C_Hob.III77%2C_Op.76_No.3/sq20428156.mxl",
+   "bytes": 197968,
+   "sha256": "3bd97417c8e7a5b80fba5821ec4d80d8bde19f030f169ac3cfba17f3a70492dd"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_D_major,_Hob.III3,_Op.1_No.3/sq8806746.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_D_major%2C_Hob.III3%2C_Op.1_No.3/sq8806746.mxl",
+   "bytes": 80051,
+   "sha256": "d5d32dfd9496ecb36031a607a806c532383be11a74e0988ec67262ca251587fb"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_D_major,_Hob.III34,_Op.20_No.4/sq8509238.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_D_major%2C_Hob.III34%2C_Op.20_No.4/sq8509238.mxl",
+   "bytes": 155743,
+   "sha256": "927ea4d993eb85e2db1a5702c9be9ebec6cc28d54de8511ad5031bc47aef5f6a"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_D_major,_Hob.III63,_Op.64_No.5/sq7284122.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_D_major%2C_Hob.III63%2C_Op.64_No.5/sq7284122.mxl",
+   "bytes": 120133,
+   "sha256": "a4196f61627eef924ab6d591eedd787e5fde409e3a5bd6328a34012c6859f33a"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_D_major,_Hob.III79,_Op.76_No.5/sq22641487.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_D_major%2C_Hob.III79%2C_Op.76_No.5/sq22641487.mxl",
+   "bytes": 171770,
+   "sha256": "a8590e98f83fed77b4de9c343768ca4644d0dd4ebc46e48739529eb3984d5639"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_D_minor,_Hob.III22,_Op.9_No.4/sq10414906.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_D_minor%2C_Hob.III22%2C_Op.9_No.4/sq10414906.mxl",
+   "bytes": 106420,
+   "sha256": "7360330accbf5447dd064f4d8ef2f356804c17397361ed7d5e2b27b9d92f58ff"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_D_minor,_Hob.III76,_Op.76_No.2/sq12772795.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_D_minor%2C_Hob.III76%2C_Op.76_No.2/sq12772795.mxl",
+   "bytes": 147612,
+   "sha256": "35071cd5e87c31e8186f3117d3c22a00d48a68eb9f063c1aa7e6a93ea7aac80b"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III2,_Op.1_No.2/sq8806881.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_E-flat_major%2C_Hob.III2%2C_Op.1_No.2/sq8806881.mxl",
+   "bytes": 74519,
+   "sha256": "358f6110434af403650d7fb33eb4f34c2bc1e289d9e6e44a5cd623025e043257"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III20,_Op.9_No.2/sq10328092.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_E-flat_major%2C_Hob.III20%2C_Op.9_No.2/sq10328092.mxl",
+   "bytes": 92487,
+   "sha256": "a5a215afc69df71cecc0ba8ee16c3e6ba6c3c333f2d907281cf3f1ea53eb54f5"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III31,_Op.20_No.1/sq8075304.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_E-flat_major%2C_Hob.III31%2C_Op.20_No.1/sq8075304.mxl",
+   "bytes": 98075,
+   "sha256": "9b07098224c11e5a8e946d0368305d114f430d9f61da321c9f3cb962b9a33d5c"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III64,_Op.64_No.6/sq7300376.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_E-flat_major%2C_Hob.III64%2C_Op.64_No.6/sq7300376.mxl",
+   "bytes": 120765,
+   "sha256": "100470e1d0ae26cb235aa892468e5d1e0403f6ddb6d5d93ce3d13d72bdd6e664"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III80,_Op.76_No.6/sq22779031.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_E-flat_major%2C_Hob.III80%2C_Op.76_No.6/sq22779031.mxl",
+   "bytes": 173526,
+   "sha256": "fde640916c56a15933d4bcf547b3aafdd9c19b1c44d09e6ab4e6082fa404ad34"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III9,_Op.2_No.3/sq26595778.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_E-flat_major%2C_Hob.III9%2C_Op.2_No.3/sq26595778.mxl",
+   "bytes": 98101,
+   "sha256": "211b19ae93f7e69be2539e92e26e7cdfddfa6a73bfdac03ecf575c1c2f831ea8"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_E_major,_Hob.III8,_Op.2_No.2/sq26380840.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_E_major%2C_Hob.III8%2C_Op.2_No.2/sq26380840.mxl",
+   "bytes": 111154,
+   "sha256": "9c2d879f825529517dfbc183004d908587730d85a589fd3640f434fee95159a1"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_F_major,_Hob.III73,_Op.74_No.2/sq10307350.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_F_major%2C_Hob.III73%2C_Op.74_No.2/sq10307350.mxl",
+   "bytes": 156057,
+   "sha256": "6e8a62d23c26be36da42679f33705f072a14784aac2a85c54556fa02750eb942"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_F_minor,_Hob.III35,_Op.20_No.5/sq8807040.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_F_minor%2C_Hob.III35%2C_Op.20_No.5/sq8807040.mxl",
+   "bytes": 132381,
+   "sha256": "93d9988138e3c691d73017b9d73a0132691397295b7e0d0dfec1d78650c5ea05"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_G_major,_Hob.III21,_Op.9_No.3/sq10381459.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_G_major%2C_Hob.III21%2C_Op.9_No.3/sq10381459.mxl",
+   "bytes": 99985,
+   "sha256": "08884360bc844cea88f2e0c9fcf33ba2901ec395e6dca4034c52960fe76f69c4"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_G_major,_Hob.III4,_Op.1_No.4/sq8807667.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_G_major%2C_Hob.III4%2C_Op.1_No.4/sq8807667.mxl",
+   "bytes": 92386,
+   "sha256": "e17f7563bc210c3851704f46836eacf9ac882eac6ad72d0634567eaddb7d8cb5"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_G_major,_Hob.III66,_Op.64,_No.4/sq7249986.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_G_major%2C_Hob.III66%2C_Op.64%2C_No.4/sq7249986.mxl",
+   "bytes": 126850,
+   "sha256": "7442811ca4276496a43ff867a7e2b1a7758de7edebd743c80ad3eb1026e02cf9"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_G_major,_Hob.III75,_Op.76_No.1/sq15049456.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_G_major%2C_Hob.III75%2C_Op.76_No.1/sq15049456.mxl",
+   "bytes": 161984,
+   "sha256": "b280250c1abd8fd3379a1ef5679c457f3bec291a317a1abc16dce83460e5e3d0"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_G_minor,_Hob.III33,_Op.20_No.3/sq8455808.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_G_minor%2C_Hob.III33%2C_Op.20_No.3/sq8455808.mxl",
+   "bytes": 127916,
+   "sha256": "91b3b27672258b08f6735f17e797b1b0b33b2200d8e32ef2afeb08be29f29b8a"
+  },
+  {
+   "path": "scores/Haydn,_Joseph/String_Quartet_in_G_minor,_Hob.III74,_Op.74_No.3_(The_Horseman)/sq10313029.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_G_minor%2C_Hob.III74%2C_Op.74_No.3_%28The_Horseman%29/sq10313029.mxl",
+   "bytes": 134583,
+   "sha256": "022d272111d9351f7f9153e7d52ef727760ed3e2a4bf8270954c61f245bf4b29"
+  },
+  {
+   "path": "scores/Hensel,_Fanny_(Mendelssohn)/String_Quartet_in_E-flat_major,_Op._277/sq7577795.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Hensel%2C_Fanny_%28Mendelssohn%29/String_Quartet_in_E-flat_major%2C_Op._277/sq7577795.mxl",
+   "bytes": 191378,
+   "sha256": "bef8615575a793c1f3b1d02070877d1e712bc5e260c9e83bd03aa8d91bf551c3"
+  },
+  {
+   "path": "scores/Hoffmeister,_Franz_Anton/String_Quartet_No.9_in_D_major/sq12701461.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Hoffmeister%2C_Franz_Anton/String_Quartet_No.9_in_D_major/sq12701461.mxl",
+   "bytes": 108008,
+   "sha256": "2bc12e9de92d9b2ce01b8b72538c8e2563699f8410a21d4ecd62367d6818f502"
+  },
+  {
+   "path": "scores/Indy,_Vincent_d’/String_Quartet_No.1,_Op.35/sq7354505.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Indy%2C_Vincent_d%E2%80%99/String_Quartet_No.1%2C_Op.35/sq7354505.mxl",
+   "bytes": 428969,
+   "sha256": "faadea7b73c4f654ecd341394592cd36e5aee7b0281aa2a0e36e561446cc512f"
+  },
+  {
+   "path": "scores/Janáček,_Leoš/String_Quartet_No.1_“Kreutzer_Sonata”/sq7158117.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Jan%C3%A1%C4%8Dek%2C_Leo%C5%A1/String_Quartet_No.1_%E2%80%9CKreutzer_Sonata%E2%80%9D/sq7158117.mxl",
+   "bytes": 186863,
+   "sha256": "c24529056a9f65921413990e10af5f7a6732f117aa45c062b8bfaf7cbace9cb6"
+  },
+  {
+   "path": "scores/Janáček,_Leoš/String_Quartet_No.2_“Intimate_Letters”/sq7267316.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Jan%C3%A1%C4%8Dek%2C_Leo%C5%A1/String_Quartet_No.2_%E2%80%9CIntimate_Letters%E2%80%9D/sq7267316.mxl",
+   "bytes": 239157,
+   "sha256": "7ee4c3d91051a0d54e4ceccb9514f14ad5169b273588d5ac3a8405835f27adcd"
+  },
+  {
+   "path": "scores/Kalliwoda,_Johann_Wenzel/String_Quartet_No.3,_Op.90/sq7384409.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Kalliwoda%2C_Johann_Wenzel/String_Quartet_No.3%2C_Op.90/sq7384409.mxl",
+   "bytes": 274682,
+   "sha256": "ae9b033ea9210aadb2242df8b57c7a3daeaba7ea130271fae43830fbd0ea9f73"
+  },
+  {
+   "path": "scores/Koechlin,_Charles/String_Quartet_No.1,_Op.51/sq27309583.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Koechlin%2C_Charles/String_Quartet_No.1%2C_Op.51/sq27309583.mxl",
+   "bytes": 264611,
+   "sha256": "0972ed3b3baadab4768bf1adc1aedb00d82304d2c2adab7cfafe5750ead9a824"
+  },
+  {
+   "path": "scores/Krzyżanowska,_Halina/String_Quartet,_Op.44/sq7524617.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Krzy%C5%BCanowska%2C_Halina/String_Quartet%2C_Op.44/sq7524617.mxl",
+   "bytes": 158947,
+   "sha256": "11d8c4ffd634cfae52845e88ae8202bbae75bda3a65afb9183c98a92ca2466e3"
+  },
+  {
+   "path": "scores/Lalo,_Edouard/String_Quartet,_Op.19/sq14619670.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Lalo%2C_Edouard/String_Quartet%2C_Op.19/sq14619670.mxl",
+   "bytes": 371013,
+   "sha256": "59ed15abf9bd4615aa942884df6d7bc3dcd3eb80f4bb8c5f79292d0d85aa146a"
+  },
+  {
+   "path": "scores/Maier,_Amanda/String_Quartet_in_A_major/sq7551068.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Maier%2C_Amanda/String_Quartet_in_A_major/sq7551068.mxl",
+   "bytes": 74328,
+   "sha256": "9d8bd736a40cd6969848f619bf63b7adf713d92445f271c65c391495f274c9c9"
+  },
+  {
+   "path": "scores/Mayer,_Emilie/String_Quartet_in_A_Major/sq8818128.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mayer%2C_Emilie/String_Quartet_in_A_Major/sq8818128.mxl",
+   "bytes": 212862,
+   "sha256": "2611f2062437829a90439f7c07463261ddff262c1ea2cc29f765b33223791c4c"
+  },
+  {
+   "path": "scores/Mayer,_Emilie/String_Quartet_in_D_Major/sq7588853.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mayer%2C_Emilie/String_Quartet_in_D_Major/sq7588853.mxl",
+   "bytes": 197931,
+   "sha256": "f1fd283f44c452fedb263e06129c76800ca82669cb0f0d05c5fe6a0e11b6bb18"
+  },
+  {
+   "path": "scores/Mayer,_Emilie/String_Quartet_in_D_Minor/sq7643891.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mayer%2C_Emilie/String_Quartet_in_D_Minor/sq7643891.mxl",
+   "bytes": 253927,
+   "sha256": "8ba49c9256d658ea17c0be2a46e8683c68bc9806968e22c0ee502de940438b62"
+  },
+  {
+   "path": "scores/Mayer,_Emilie/String_Quartet_in_E_minor/sq7556360.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mayer%2C_Emilie/String_Quartet_in_E_minor/sq7556360.mxl",
+   "bytes": 205308,
+   "sha256": "973e58b4e534d399eee257ec0eb934ddea46f23561d1d91c4613e6023f1fe01c"
+  },
+  {
+   "path": "scores/Mayer,_Emilie/String_Quartet_in_F_Major/sq8915514.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mayer%2C_Emilie/String_Quartet_in_F_Major/sq8915514.mxl",
+   "bytes": 269356,
+   "sha256": "783e41b73970b4ca54df18c61092da5d0fa88ca49d2bd23a9511283f03bc426e"
+  },
+  {
+   "path": "scores/Mayer,_Emilie/String_Quartet_in_G_minor,_Op.14/sq7070319.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mayer%2C_Emilie/String_Quartet_in_G_minor%2C_Op.14/sq7070319.mxl",
+   "bytes": 26535,
+   "sha256": "881ed1e646923e3f6e48f9b2c7f71f685129af32e96a455e3adfad82b48bdd93"
+  },
+  {
+   "path": "scores/Mayer,_Emilie/String_Quartet_in_G_minor,_Op.14/sq7082029.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mayer%2C_Emilie/String_Quartet_in_G_minor%2C_Op.14/sq7082029.mxl",
+   "bytes": 38422,
+   "sha256": "7f8488788506e5429217c2aa14809de0b6a678ac616e9f658cbc8e1e196427a5"
+  },
+  {
+   "path": "scores/Mayer,_Emilie/String_Quartet_in_G_minor,_Op.14/sq7095930.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mayer%2C_Emilie/String_Quartet_in_G_minor%2C_Op.14/sq7095930.mxl",
+   "bytes": 79560,
+   "sha256": "6cde6525ed6e5cf67c386b1168cf138b7de2bdf376d4330c7db24bf11fda35f4"
+  },
+  {
+   "path": "scores/Mayer,_Emilie/String_Quartet_in_G_minor,_Op.14/sq7236909.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mayer%2C_Emilie/String_Quartet_in_G_minor%2C_Op.14/sq7236909.mxl",
+   "bytes": 89270,
+   "sha256": "37981721c90e5d3dab4a52dabb534a6aca62c5e6360e600b7f540a7ae31661e2"
+  },
+  {
+   "path": "scores/Mendelssohn,_Felix/String_Quartet_No.1,_Op.12/sq7224846.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mendelssohn%2C_Felix/String_Quartet_No.1%2C_Op.12/sq7224846.mxl",
+   "bytes": 235048,
+   "sha256": "4e2b85ef35d493fa7e19ca6fe59522bd5f5914b8994b49a2851c310682333c4a"
+  },
+  {
+   "path": "scores/Mendelssohn,_Felix/String_Quartet_No.2,_Op.13/sq8885571.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mendelssohn%2C_Felix/String_Quartet_No.2%2C_Op.13/sq8885571.mxl",
+   "bytes": 268493,
+   "sha256": "6c9ce9e78bc98e750a635888eccc9d12f5c7b25c29c6c025269ab22d86ad8534"
+  },
+  {
+   "path": "scores/Mendelssohn,_Felix/String_Quartet_No.3,_Op.44_No.1/sq25717423.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mendelssohn%2C_Felix/String_Quartet_No.3%2C_Op.44_No.1/sq25717423.mxl",
+   "bytes": 355706,
+   "sha256": "6e5b0a80ea7189258e643b8e396649298a893c4cff1099217bd35df908bfdeb7"
+  },
+  {
+   "path": "scores/Mendelssohn,_Felix/String_Quartet_No.4_in_E_minor,_Op.44_No.2/sq8623643.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mendelssohn%2C_Felix/String_Quartet_No.4_in_E_minor%2C_Op.44_No.2/sq8623643.mxl",
+   "bytes": 276061,
+   "sha256": "e8e4871b5b214e94b315d8bbc33b3e0f310d510b97f134b0dc3bb6b762efefaa"
+  },
+  {
+   "path": "scores/Mendelssohn,_Felix/String_Quartet_No.6_in_F_Minor,_Op.80/sq8561633.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mendelssohn%2C_Felix/String_Quartet_No.6_in_F_Minor%2C_Op.80/sq8561633.mxl",
+   "bytes": 232486,
+   "sha256": "339ee8237a50206be34904885a5fabfe319a0e0f432cba3823f5c76c87663ce5"
+  },
+  {
+   "path": "scores/Moeran,_Ernest_John/String_Quartet_in_A_minor/sq9071492.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Moeran%2C_Ernest_John/String_Quartet_in_A_minor/sq9071492.mxl",
+   "bytes": 256321,
+   "sha256": "1f707db48b976e88fda50e4c2efb0a119c4ffb537c2b0239924e169d30e1b48d"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.14_in_G_major,_K.387_(Op._10,_No._1)/sq7103818.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.14_in_G_major%2C_K.387_%28Op._10%2C_No._1%29/sq7103818.mxl",
+   "bytes": 177409,
+   "sha256": "0061967f36eadce546c810458d1167aaf769ed8ad2ae10aa3969bf238d6a84b5"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.15_in_D_minor,_K.421417b_(Op._10,_No._2)/sq7294793.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.15_in_D_minor%2C_K.421417b_%28Op._10%2C_No._2%29/sq7294793.mxl",
+   "bytes": 146629,
+   "sha256": "a8c8ad4b515f215dff949981175c91b51b9ce44f5569ff959d072a35cf40b9e1"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.16_in_E-flat_major,_K.428421b_(Op._10,_No._4)/sq7302710.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.16_in_E-flat_major%2C_K.428421b_%28Op._10%2C_No._4%29/sq7302710.mxl",
+   "bytes": 160378,
+   "sha256": "1ac1d1ddf2b1dfb570e5bee06ca98b2c7815c321b2e3dffcbafb4b849727bf45"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.17_in_B-flat_major,_K.458_(Op._10,_No._3)/sq7353137.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.17_in_B-flat_major%2C_K.458_%28Op._10%2C_No._3%29/sq7353137.mxl",
+   "bytes": 174739,
+   "sha256": "0309aa2bae6d92d9b728b0dd304cc53ebd65f0d3cb87c56fc31ede10a4fd9e9c"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.18_in_A_major,_K.464_(Op._10,_No._5)/sq7070781.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.18_in_A_major%2C_K.464_%28Op._10%2C_No._5%29/sq7070781.mxl",
+   "bytes": 21934,
+   "sha256": "40deb66d70b8fc68cbaf9159f44e4290104f500a19fc08cf14d4eac6d516d80e"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.18_in_A_major,_K.464_(Op._10,_No._5)/sq7075297.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.18_in_A_major%2C_K.464_%28Op._10%2C_No._5%29/sq7075297.mxl",
+   "bytes": 53580,
+   "sha256": "44fbd7d2587c940b8380756d331708cbde5d8fe242ac0b63acd94b07cca11b5e"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.18_in_A_major,_K.464_(Op._10,_No._5)/sq7078259.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.18_in_A_major%2C_K.464_%28Op._10%2C_No._5%29/sq7078259.mxl",
+   "bytes": 60971,
+   "sha256": "b344a81982638487ec77df6d2c85e29b822753b39541c4d8f5b7a1bfe17d3bb1"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.18_in_A_major,_K.464_(Op._10,_No._5)/sq7093885.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.18_in_A_major%2C_K.464_%28Op._10%2C_No._5%29/sq7093885.mxl",
+   "bytes": 51455,
+   "sha256": "59624603dbb9ba35d93f8be0754906b3504098b69c39e3346f6f172666e154bc"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.19_in_C_major,_K.465_(Op._10,_No._6)/sq7471661.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.19_in_C_major%2C_K.465_%28Op._10%2C_No._6%29/sq7471661.mxl",
+   "bytes": 206291,
+   "sha256": "eacda3bc2272b5249ae10892330941dbe13ac2ca7f7123bd56bc79aa53b527bb"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.1_in_G_major,_K.8073f/sq15230467.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.1_in_G_major%2C_K.8073f/sq15230467.mxl",
+   "bytes": 68298,
+   "sha256": "29aaae3a3abd82d6158bd01c09d6903bc39559bc02caddcb7bf3b46c72247344"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.20_in_D_major,_K.499/sq15308401.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.20_in_D_major%2C_K.499/sq15308401.mxl",
+   "bytes": 283520,
+   "sha256": "8cdb60da3a4dc16c0a9f307be799a6b6c1a9bd17dd981dae3847968d632fe76b"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.21_in_D_major,_K.575/sq16138966.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.21_in_D_major%2C_K.575/sq16138966.mxl",
+   "bytes": 159284,
+   "sha256": "70049cd06e50a85a2c3639159519c722d2ebc159a35ecb5f855d53ddb5d991df"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.22_in_B-flat_major,_K.589/sq15730717.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.22_in_B-flat_major%2C_K.589/sq15730717.mxl",
+   "bytes": 149648,
+   "sha256": "52693e68b573ed36339e9aa7edd8ad8dbf2a518d2ae569e91c09a21c05491e0d"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.23_in_F_major,_K.590/sq15624112.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.23_in_F_major%2C_K.590/sq15624112.mxl",
+   "bytes": 195179,
+   "sha256": "8e222fa4831715e5101c5e5f21bbf4d514388bf5c13df44e34aeffbe95c84b29"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.2_in_D_major,_K.155134a/sq12113164.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.2_in_D_major%2C_K.155134a/sq12113164.mxl",
+   "bytes": 72117,
+   "sha256": "31ec0a96969c7819fbab88a311e8c1075ea72f60a3b24484ebef601603170fa0"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.3_in_G_major,_K.156_(K._134b)/sq22643731.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.3_in_G_major%2C_K.156_%28K._134b%29/sq22643731.mxl",
+   "bytes": 67092,
+   "sha256": "c8a6f51ae47474b1c8136caca38df84462f1b2cf3ad60bbc417abe831acd182f"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.4_in_C_major,_K.157/sq9199617.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.4_in_C_major%2C_K.157/sq9199617.mxl",
+   "bytes": 77153,
+   "sha256": "490c5bb8b330fd5c526c193feea6d33751b6fd147a581c70609d94f8dc4530dd"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.5_in_F_major,_K.158/sq22923826.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.5_in_F_major%2C_K.158/sq22923826.mxl",
+   "bytes": 83320,
+   "sha256": "8c0357046a415a2f4e9c8507499fe14d18f19041ebf0d71a8c8d5255c348189d"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.6_in_B-flat_major,_K.159/sq23655934.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.6_in_B-flat_major%2C_K.159/sq23655934.mxl",
+   "bytes": 113068,
+   "sha256": "6132445a0eb300003ba7245d505de3ac146bec7dd354b6996faee435a193b1e6"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.7_in_E-flat_major,_K.160159a/sq23739586.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.7_in_E-flat_major%2C_K.160159a/sq23739586.mxl",
+   "bytes": 98727,
+   "sha256": "a4baf00bc70cd02494697ee0b0e04518e24088ec1caec8c20aa3d78a22dc2da3"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.8_in_F_major,_K.168/sq31275512.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.8_in_F_major%2C_K.168/sq31275512.mxl",
+   "bytes": 93782,
+   "sha256": "d34ff7b73c704ea0c6facb016891e6926558d8bd79d5429a6aed00a738c43572"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.9_in_A_major,_K.169/sq26846629.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.9_in_A_major%2C_K.169/sq26846629.mxl",
+   "bytes": 108445,
+   "sha256": "ee02a01e18c737450aa50e927a7e16b04f1366fadd51c3cd870f5d32dc5749bb"
+  },
+  {
+   "path": "scores/Mozart,_Wolfgang_Amadeus/String_Quartet_in_C_major,_K.170/sq35524196.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_in_C_major%2C_K.170/sq35524196.mxl",
+   "bytes": 90399,
+   "sha256": "765b83bb7f95509d2201e72e5ab2a4f69a6cf4e632655c2bc11796cb4cd9f9b3"
+  },
+  {
+   "path": "scores/Müller-Hermann,_Johanna/String_Quartet,_Op.6/sq7541288.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/M%C3%BCller-Hermann%2C_Johanna/String_Quartet%2C_Op.6/sq7541288.mxl",
+   "bytes": 200747,
+   "sha256": "49cb347ed4eaf8581936a243e6ac164f56a41282b57ae84cf7b0e2d8cb533c05"
+  },
+  {
+   "path": "scores/Nielsen,_Carl/String_Quartet_No.1,_Op.13/sq12536479.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Nielsen%2C_Carl/String_Quartet_No.1%2C_Op.13/sq12536479.mxl",
+   "bytes": 248138,
+   "sha256": "dd5e2646953ebc0c2b07647f6a9537d6d5a7170d48d278d00f7c3ae51305df56"
+  },
+  {
+   "path": "scores/Onslow,_George/String_Quartet_No.28_in_E-flat_major,_Op.54/sq34642727.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Onslow%2C_George/String_Quartet_No.28_in_E-flat_major%2C_Op.54/sq34642727.mxl",
+   "bytes": 226505,
+   "sha256": "6c03648de19fe27523a0896c1d9a45af53765819d4a89ac19b1e90ba264bbc8b"
+  },
+  {
+   "path": "scores/Ravel,_Maurice/String_Quartet_in_F_major/sq8482283.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Ravel%2C_Maurice/String_Quartet_in_F_major/sq8482283.mxl",
+   "bytes": 293992,
+   "sha256": "3bffd57550f92adb8049971ab1a6b92a14f24c984a92f3f2ddbc32c7aa79f72e"
+  },
+  {
+   "path": "scores/Reger,_Max/String_Quartet_No.1,_Op.54_No.1/sq8940236.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Reger%2C_Max/String_Quartet_No.1%2C_Op.54_No.1/sq8940236.mxl",
+   "bytes": 364535,
+   "sha256": "bc5268c3e12cc4955f05d0816f0126b4c0805448ba45e2aa1853ba03bd0312aa"
+  },
+  {
+   "path": "scores/Reger,_Max/String_Quartet_No.2,_Op.54_No.2/sq9811948.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Reger%2C_Max/String_Quartet_No.2%2C_Op.54_No.2/sq9811948.mxl",
+   "bytes": 417435,
+   "sha256": "6216a9490084dce76811aa528882b278ae617cdedd2077c76d79d60643b2beba"
+  },
+  {
+   "path": "scores/Reger,_Max/String_Quartet_No.3,_Op.74/sq26401096.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Reger%2C_Max/String_Quartet_No.3%2C_Op.74/sq26401096.mxl",
+   "bytes": 824652,
+   "sha256": "ebbe1e50ee1d34ea9eb0e919b55283f4f4d04cceb2849c7cd0291cf6976f246b"
+  },
+  {
+   "path": "scores/Reger,_Max/String_Quartet_No.4,_Op.109/sq31320671.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Reger%2C_Max/String_Quartet_No.4%2C_Op.109/sq31320671.mxl",
+   "bytes": 496238,
+   "sha256": "6be7e6e05853a6ba3e85a645f69557e53b60cd487a461769ec63c1a18c37f5da"
+  },
+  {
+   "path": "scores/Reger,_Max/String_Quartet_No.5,_Op.121/sq26406961.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Reger%2C_Max/String_Quartet_No.5%2C_Op.121/sq26406961.mxl",
+   "bytes": 516693,
+   "sha256": "5a1e1d9e96317f54c4d2b4464cfe8adfe1228821c21584ef76c9c4a4c8a6ce8e"
+  },
+  {
+   "path": "scores/Saint-Georges,_Joseph_Bologne/String_Quartet_in_C_major,_Op.1_No.1/sq8437358.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Saint-Georges%2C_Joseph_Bologne/String_Quartet_in_C_major%2C_Op.1_No.1/sq8437358.mxl",
+   "bytes": 51364,
+   "sha256": "98f4bd338941b4e08120f1896202236116205777fb371b1a119d96a92c1c4710"
+  },
+  {
+   "path": "scores/Saint-Georges,_Joseph_Bologne/String_Quartet_in_C_minor,_Op.1_No.4/sq8437280.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Saint-Georges%2C_Joseph_Bologne/String_Quartet_in_C_minor%2C_Op.1_No.4/sq8437280.mxl",
+   "bytes": 41777,
+   "sha256": "adf701fb5001ee6b9a5db0daecce27a02845cb2c9c9ba14a50b5f76b36dab3d9"
+  },
+  {
+   "path": "scores/Saint-Georges,_Joseph_Bologne/String_Quartet_in_D_major,_Op.1_No.6/sq10490761.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Saint-Georges%2C_Joseph_Bologne/String_Quartet_in_D_major%2C_Op.1_No.6/sq10490761.mxl",
+   "bytes": 66813,
+   "sha256": "c2c58a5da839dbcefe7e69ec0aaa57bb1ee694ee1a8ffa7fa1daa25f76e16f7e"
+  },
+  {
+   "path": "scores/Saint-Georges,_Joseph_Bologne/String_Quartet_in_E-flat_major,_Op.1_No.2/sq8438840.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Saint-Georges%2C_Joseph_Bologne/String_Quartet_in_E-flat_major%2C_Op.1_No.2/sq8438840.mxl",
+   "bytes": 42737,
+   "sha256": "95cf8e1f6856f2a2433035552832cb4abf18fccd0ffb09ed4eea4e3f3055398e"
+  },
+  {
+   "path": "scores/Saint-Georges,_Joseph_Bologne/String_Quartet_in_G_minor,_Op.1_No.3/sq8438915.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Saint-Georges%2C_Joseph_Bologne/String_Quartet_in_G_minor%2C_Op.1_No.3/sq8438915.mxl",
+   "bytes": 31388,
+   "sha256": "c1b8205e64f960e62eff8333d955a66b5669f2944ffdeaf40f11952db81cdbf9"
+  },
+  {
+   "path": "scores/Saint-Georges,_Joseph_Bologne/String_Quartet_in_G_minor,_Op.1_No.5/sq8438999.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Saint-Georges%2C_Joseph_Bologne/String_Quartet_in_G_minor%2C_Op.1_No.5/sq8438999.mxl",
+   "bytes": 46102,
+   "sha256": "58b31eca28ebe890f4bd2daf5ba6955c7750f80eb21b76948c930feb77955411"
+  },
+  {
+   "path": "scores/Schubert,_Franz/String_Quartet_in_A_minor,_D.804,_No.13/sq29218964.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Schubert%2C_Franz/String_Quartet_in_A_minor%2C_D.804%2C_No.13/sq29218964.mxl",
+   "bytes": 295440,
+   "sha256": "060252ee241cb6d02eba7537f499c0dc152249636798309239247cfbcaa2cb2a"
+  },
+  {
+   "path": "scores/Schubert,_Franz/String_Quartet_in_B-flat_major,_D.36,_No.3/sq30897104.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Schubert%2C_Franz/String_Quartet_in_B-flat_major%2C_D.36%2C_No.3/sq30897104.mxl",
+   "bytes": 212452,
+   "sha256": "ec55d51c09d923a7df58f5075af672212d37408ecf07397f6d68c04d97bf246c"
+  },
+  {
+   "path": "scores/Schubert,_Franz/String_Quartet_in_C_minor,_D.703,_No.12/sq7648382.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Schubert%2C_Franz/String_Quartet_in_C_minor%2C_D.703%2C_No.12/sq7648382.mxl",
+   "bytes": 69401,
+   "sha256": "a324c9268225e3456e4af0e180ee3403dfa6cfd8b79b77229504e79024153b22"
+  },
+  {
+   "path": "scores/Schubert,_Franz/String_Quartet_in_D_minor,_D.810,_No.14_(“Death_and_the_Maiden”)/sq7397765.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Schubert%2C_Franz/String_Quartet_in_D_minor%2C_D.810%2C_No.14_%28%E2%80%9CDeath_and_the_Maiden%E2%80%9D%29/sq7397765.mxl",
+   "bytes": 380491,
+   "sha256": "c1370ff43b2272b88e04d41d3cc31ca6717a982eaa09cc5540a5952b4f3c1bd5"
+  },
+  {
+   "path": "scores/Schubert,_Franz/String_Quartet_in_E-flat_major,_D.87,_No.10/sq26745994.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Schubert%2C_Franz/String_Quartet_in_E-flat_major%2C_D.87%2C_No.10/sq26745994.mxl",
+   "bytes": 223030,
+   "sha256": "681ea109a27ecb08268fc9fda038d8c3022c9ccd6aa8e826b4af804e04ce1f84"
+  },
+  {
+   "path": "scores/Schubert,_Franz/String_Quartet_in_E_major,_D.353,_No.11/sq27306670.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Schubert%2C_Franz/String_Quartet_in_E_major%2C_D.353%2C_No.11/sq27306670.mxl",
+   "bytes": 260295,
+   "sha256": "6c6b15275db21fdf56d83f6cd1c9f3fc9bcfc616cfa0a63de8b5a75945e40253"
+  },
+  {
+   "path": "scores/Schubert,_Franz/String_Quartet_in_G_major,_D.887,_No.15/sq17329942.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Schubert%2C_Franz/String_Quartet_in_G_major%2C_D.887%2C_No.15/sq17329942.mxl",
+   "bytes": 564423,
+   "sha256": "60730c21d1cafbdaadcc05df275c6e8a78eaa5acb436e642466ac5c1939dd79b"
+  },
+  {
+   "path": "scores/Schubert,_Franz/String_Quartet_in_G_minor,_D.18,_No.1/sq26227081.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Schubert%2C_Franz/String_Quartet_in_G_minor%2C_D.18%2C_No.1/sq26227081.mxl",
+   "bytes": 97829,
+   "sha256": "c5fd3b376d3cd9e37e56a259e0ebe434429110c02618572705c315297712ed84"
+  },
+  {
+   "path": "scores/Schulhoff,_Erwin/String_Quartet_No.1/sq8630159.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Schulhoff%2C_Erwin/String_Quartet_No.1/sq8630159.mxl",
+   "bytes": 206899,
+   "sha256": "d71534558728e83526cc44c58716f5746b9b9d7aa188809de2b70daae7f476be"
+  },
+  {
+   "path": "scores/Schumann,_Robert/String_Quartet_No.1,_Op.41_No.1/sq9010547.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Schumann%2C_Robert/String_Quartet_No.1%2C_Op.41_No.1/sq9010547.mxl",
+   "bytes": 237621,
+   "sha256": "70fdb94d63512cc9e4d83ff3253b69f21ea10092cbfa755b82560626b8d015d4"
+  },
+  {
+   "path": "scores/Schumann,_Robert/String_Quartet_No.2,_Op.41_No.2/sq9160476.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Schumann%2C_Robert/String_Quartet_No.2%2C_Op.41_No.2/sq9160476.mxl",
+   "bytes": 272821,
+   "sha256": "1608abaa27e65f9a33da71bdebef23c9d8b0d7829c22664172331e350d3418c9"
+  },
+  {
+   "path": "scores/Schumann,_Robert/String_Quartet_No.3,_Op.41_No.3/sq9529900.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Schumann%2C_Robert/String_Quartet_No.3%2C_Op.41_No.3/sq9529900.mxl",
+   "bytes": 249438,
+   "sha256": "884953786be6d685906ddf63a2c169c1bae7806663388e7cbc580e56a567e7f7"
+  },
+  {
+   "path": "scores/Smetana,_Bedřich/String_Quartet_No.1/sq7483523.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Smetana%2C_Bed%C5%99ich/String_Quartet_No.1/sq7483523.mxl",
+   "bytes": 309997,
+   "sha256": "4fac212e1944c261bf74f2f170fc942b1e3c6ca32d8e22e40f2b2bdfd26bfbc8"
+  },
+  {
+   "path": "scores/Smyth,_Ethel/String_Quartet_in_E_minor/sq7555331.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Smyth%2C_Ethel/String_Quartet_in_E_minor/sq7555331.mxl",
+   "bytes": 386954,
+   "sha256": "f3baca3d9176d10b2fc67dd5197f8a0bbbeb829309a9f9e4a21a41f9954362f3"
+  },
+  {
+   "path": "scores/Spohr,_Louis/String_Quartet_No.1,_Op.4_No.1/sq27975730.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Spohr%2C_Louis/String_Quartet_No.1%2C_Op.4_No.1/sq27975730.mxl",
+   "bytes": 186564,
+   "sha256": "6aad3cb803e69d128f2ccbf93e5046512250f23f2b753ca676e23ddff4a816e0"
+  },
+  {
+   "path": "scores/Stanford,_Charles_Villiers/String_Quartet_No.1,_Op.44/sq10517302.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Stanford%2C_Charles_Villiers/String_Quartet_No.1%2C_Op.44/sq10517302.mxl",
+   "bytes": 315551,
+   "sha256": "35fb73ec987b47e3d98a01b5e5a9877006aba121ca7f102930fe284b77b344f6"
+  },
+  {
+   "path": "scores/Stenhammar,_Wilhelm/String_Quartet_No.1,_Op.2/sq9767416.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Stenhammar%2C_Wilhelm/String_Quartet_No.1%2C_Op.2/sq9767416.mxl",
+   "bytes": 419144,
+   "sha256": "ab23debac5609d25c64b78b6ff11505a84c8ff1ea1191e40a3ca049ef8051cb1"
+  },
+  {
+   "path": "scores/Stenhammar,_Wilhelm/String_Quartet_No.4/sq26531671.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Stenhammar%2C_Wilhelm/String_Quartet_No.4/sq26531671.mxl",
+   "bytes": 480164,
+   "sha256": "ec6877711603ad07b050ccd5b76f7be7c327994d5db467fa2bf8a1d02995eff7"
+  },
+  {
+   "path": "scores/Strauss,_Richard/String_Quartet_in_A_major,_Op.2/sq9608209.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Strauss%2C_Richard/String_Quartet_in_A_major%2C_Op.2/sq9608209.mxl",
+   "bytes": 268148,
+   "sha256": "0721ebffdeebb28d9888aff9e0aef8fb2dcc5fc2ca9f6785035f3adf4c81059d"
+  },
+  {
+   "path": "scores/Suk,_Josef/String_Quartet_No.1,_Op.11/sq22759075.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Suk%2C_Josef/String_Quartet_No.1%2C_Op.11/sq22759075.mxl",
+   "bytes": 460698,
+   "sha256": "493faf659e052a20291e0fdbe855605a8d2dd32af4d889388f5433cd7b9310e8"
+  },
+  {
+   "path": "scores/Tchaikovsky,_Pyotr_Ilyich/String_Quartet_No.1,_Op.11/sq11738245.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Tchaikovsky%2C_Pyotr_Ilyich/String_Quartet_No.1%2C_Op.11/sq11738245.mxl",
+   "bytes": 333129,
+   "sha256": "ce13f201b7e985e2a23fbdc10ccc84c30739cc2e88ea0eb40e5bf55223a916b5"
+  },
+  {
+   "path": "scores/Verdi,_Giuseppe/String_Quartet/sq22948888.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Verdi%2C_Giuseppe/String_Quartet/sq22948888.mxl",
+   "bytes": 308418,
+   "sha256": "88c4f0ec700804ee6c4678e0b23274bd958127f29954ee3582a8ddb2aaf99415"
+  },
+  {
+   "path": "scores/Vieuxtemps,_Henri/String_Quartet_No.1,_Op.44/sq13541194.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Vieuxtemps%2C_Henri/String_Quartet_No.1%2C_Op.44/sq13541194.mxl",
+   "bytes": 468334,
+   "sha256": "bf1356502f84155d28cda4abd02ae7dc5e4ddd4848e1ffa4c34f8b65af0c39a1"
+  },
+  {
+   "path": "scores/Viotti,_Giovanni_Battista/String_Quartet_in_E_minor,_W_2a.2/sq11246134.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Viotti%2C_Giovanni_Battista/String_Quartet_in_E_minor%2C_W_2a.2/sq11246134.mxl",
+   "bytes": 270358,
+   "sha256": "78abc71aa38e2853b1c8d9a1961dcad93892674cc211a34c3634afa824a99b98"
+  },
+  {
+   "path": "scores/Viotti,_Giovanni_Battista/String_Quartet_in_G_minor,_W_2a.1/sq11572051.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Viotti%2C_Giovanni_Battista/String_Quartet_in_G_minor%2C_W_2a.1/sq11572051.mxl",
+   "bytes": 199313,
+   "sha256": "2d5ab74bb56a7e7b89303b12831f748129c0463895d5acf784e464c957d8047a"
+  },
+  {
+   "path": "scores/Wolf,_Hugo/Italian_Serenade/sq8812200.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Wolf%2C_Hugo/Italian_Serenade/sq8812200.mxl",
+   "bytes": 116552,
+   "sha256": "d8b8aa0a69fde21920b48798e2e7d7b56d822ac0b2e056a937678a373caa5276"
+  },
+  {
+   "path": "scores/Wolf,_Hugo/String_Quartet/sq8823783.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Wolf%2C_Hugo/String_Quartet/sq8823783.mxl",
+   "bytes": 461339,
+   "sha256": "9020d3071838752e61ec3409ee0ffbba6f1061236283b8bb80f117d144678f3d"
+  },
+  {
+   "path": "scores/Zemlinsky,_Alexander_von/String_Quartet_No.1,_Op.4/sq8944152.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Zemlinsky%2C_Alexander_von/String_Quartet_No.1%2C_Op.4/sq8944152.mxl",
+   "bytes": 309894,
+   "sha256": "a120e9a478fb922c9ab474b0daaeb633c92430af5d4f487be6112cbd5d7e1a7f"
+  },
+  {
+   "path": "scores/Zemlinsky,_Alexander_von/String_Quartet_No.2,_Op.15/sq10439083.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Zemlinsky%2C_Alexander_von/String_Quartet_No.2%2C_Op.15/sq10439083.mxl",
+   "bytes": 520685,
+   "sha256": "39359bf01d73ec375cd0078717dfb592bc8fdd08ce4adb37a7ca91b08876294e"
+  },
+  {
+   "path": "scores/Zemlinsky,_Alexander_von/String_Quartet_No.3,_Op.19/sq26269501.mxl",
+   "url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Zemlinsky%2C_Alexander_von/String_Quartet_No.3%2C_Op.19/sq26269501.mxl",
+   "bytes": 311049,
+   "sha256": "4f20a8b9ddcb04f6a5c6f1b7f14cc598009a7a3cf160fd04e65d4df6e1eafb61"
+  }
+ ]
+}

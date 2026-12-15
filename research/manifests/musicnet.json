@@ -1,0 +1,20 @@
+{
+ "source": "musicnet",
+ "licence": "CC-BY-4.0",
+ "origin": "https://zenodo.org/records/5120004",
+ "record": "5120004",
+ "files": [
+  {
+   "path": "musicnet_metadata.csv",
+   "url": "https://zenodo.org/records/5120004/files/musicnet_metadata.csv?download=1",
+   "bytes": 43775,
+   "sha256": "1308d938bafb594e3b0471f2bdda3630da352f881857f265f92114cf398de7ca"
+  },
+  {
+   "path": "musicnet_midis.tar.gz",
+   "url": "https://zenodo.org/records/5120004/files/musicnet_midis.tar.gz?download=1",
+   "bytes": 2601302,
+   "sha256": "943cc47731ec5f397bd6fbab4dff78342472890cd484bd30ffb2e16047eef908"
+  }
+ ]
+}

@@ -1,0 +1,445 @@
+{
+ "parts": {
+  "mn1788": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn1789": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn1790": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn1791": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn1792": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn1793": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn1805": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn1807": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn1822": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn1824": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn1835": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn1859": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn1916": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn1918": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "va",
+   "5": "vc",
+   "6": "vc"
+  },
+  "mn1919": {
+   "1": "vn2",
+   "2": "vn2",
+   "3": "vc",
+   "4": "va",
+   "5": "vn1",
+   "6": "vc"
+  },
+  "mn1922": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "va",
+   "5": "vc",
+   "6": "vc"
+  },
+  "mn1923": {
+   "1": "vn2",
+   "2": "vn2",
+   "3": "vc",
+   "4": "va",
+   "5": "vn1",
+   "6": "vc"
+  },
+  "mn1931": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc",
+   "5": "vn1",
+   "6": "vn2",
+   "7": "va",
+   "8": "vc"
+  },
+  "mn1932": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc",
+   "8": "vc"
+  },
+  "mn1933": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc",
+   "6": "vn2",
+   "8": "vc"
+  },
+  "mn2104": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2105": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2106": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2138": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc",
+   "5": "vc"
+  },
+  "mn2140": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc",
+   "5": "vc"
+  },
+  "mn2177": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2178": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2179": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2180": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2313": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc",
+   "5": "vn1"
+  },
+  "mn2314": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2315": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc",
+   "5": "va",
+   "6": "vc"
+  },
+  "mn2365": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2366": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc",
+   "5": "vn2",
+   "6": "vc"
+  },
+  "mn2368": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2376": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2377": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2379": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2381": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2382": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc",
+   "5": "vn2"
+  },
+  "mn2383": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc",
+   "5": "vn2",
+   "6": "va",
+   "7": "vc"
+  },
+  "mn2384": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2403": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2431": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc",
+   "5": "vc"
+  },
+  "mn2432": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc",
+   "5": "va"
+  },
+  "mn2433": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2451": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc",
+   "5": "vn1",
+   "6": "vn2",
+   "7": "va",
+   "8": "vc"
+  },
+  "mn2480": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2481": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2482": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc",
+   "5": "vc"
+  },
+  "mn2483": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc",
+   "5": "va"
+  },
+  "mn2494": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2497": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2560": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2562": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2621": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc"
+  },
+  "mn2622": {
+   "1": "vn1",
+   "2": "vn2",
+   "3": "va",
+   "4": "vc",
+   "5": "vn1",
+   "6": "vn2",
+   "7": "va",
+   "8": "vc"
+  }
+ },
+ "works": {
+  "Beethoven, Ludwig van|String Quartet No 1 in F Major, OP18NO1": [
+   "sq8071278"
+  ],
+  "Beethoven, Ludwig van|String Quartet No 11 in F minor, OP95": [],
+  "Beethoven, Ludwig van|String Quartet No 12 in E-flat major, OP127": [
+   "sq10527526"
+  ],
+  "Beethoven, Ludwig van|String Quartet No 13 in B-flat major, OP130": [
+   "sq11539384"
+  ],
+  "Beethoven, Ludwig van|String Quartet No 15 in A minor, OP132": [],
+  "Beethoven, Ludwig van|String Quartet No 16 in F major, OP135": [
+   "sq12397213"
+  ],
+  "Beethoven, Ludwig van|String Quartet No 2 in G major, OP18NO2": [
+   "sq8853405"
+  ],
+  "Beethoven, Ludwig van|String Quartet No 5 in A major, OP18NO5": [
+   "sq9396439"
+  ],
+  "Beethoven, Ludwig van|String Quartet No 6 in B-flat major, OP18NO6": [
+   "sq9719026"
+  ],
+  "Beethoven, Ludwig van|String Quartet No 7 in F major, OP59NO1": [],
+  "Beethoven, Ludwig van|String Quartet No 8 in E minor, OP59NO2": [],
+  "Brahms, Johannes|String Quartet in C minor, OP51NO1": [
+   "sq7108150"
+  ],
+  "Dvořák, Antonín|String Quartet No 10 in E-flat major, OP51": [
+   "sq9137469"
+  ],
+  "Dvořák, Antonín|String Quartet No 12 in F major, OP96": [
+   "sq8885439"
+  ],
+  "Haydn, Joseph|Quartet No 53 in D major, OP64NO5": [
+   "sq7284122"
+  ],
+  "Mozart, Wolfgang Amadeus|String Quartet No 14 in G major, K387": [
+   "sq7103818"
+  ],
+  "Mozart, Wolfgang Amadeus|String Quartet No 15 in D minor, K421": [
+   "sq7294793"
+  ],
+  "Mozart, Wolfgang Amadeus|String Quartet No 18 in A major, K464": [
+   "sq7070781",
+   "sq7075297",
+   "sq7078259",
+   "sq7093885"
+  ],
+  "Mozart, Wolfgang Amadeus|String Quartet No 19 in C major, K465": [
+   "sq7471661"
+  ],
+  "Mozart, Wolfgang Amadeus|String Quartet No 23 in F major, K590": [
+   "sq15624112"
+  ],
+  "Ravel, Maurice|String Quartet in F, 35": [
+   "sq8482283"
+  ]
+ },
+ "left_out": {}
+}

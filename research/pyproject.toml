@@ -1,0 +1,48 @@
+# The research side of the Strings Separator: fetching the training scores, making the training
+# data from them, scoring an engine, and (stage 6) training. Nobody who only uses the program needs
+# this environment; it is made by `uv sync` in this folder. What is fetched goes into data/ and what
+# a run writes into runs/ (neither is in git); README.md says where each source comes from and under
+# which licence.
+[project]
+name = "strings-separator-research"
+version = "0.1.0"
+description = "Training data, evaluation and training for the Strings Separator's engine"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "strings-separator",   # the program itself: its MIDI reading and its sketch maker are what the data work uses
+    "numpy>=2,<3",
+    "mido>=1.3,<2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8,<10",   # MIT
+    "partitura",       # reads MusicXML a second way, to cross-check our own reader (Apache-2.0)
+]
+# Training only (stage 6): about 3 GB, so it is not installed unless asked for with --group train.
+train = [
+    "torch>=2.6",        # BSD-3-Clause
+    "onnx>=1.17",        # the trained model as a file the program reads (Apache-2.0)
+    "onnxruntime>=1.20", # the same runtime the program uses, to check an exported model (MIT)
+    "onnxscript>=0.2",   # what torch's exporter needs (MIT)
+]
+
+[tool.uv]
+package = false
+default-groups = ["dev"]
+
+[tool.uv.sources]
+strings-separator = { path = "..", editable = true }
+# PyTorch built for an NVIDIA graphics card (CUDA 13.0). On a computer without one, take this entry
+# out and PyPI's build is used.
+torch = { index = "pytorch-cu130" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+tmp_path_retention_policy = "none"

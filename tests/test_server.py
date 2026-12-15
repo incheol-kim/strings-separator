@@ -1,0 +1,1785 @@
+import base64
+import json
+import socket
+import threading
+import time
+import urllib.error
+import urllib.request
+from dataclasses import replace
+from pathlib import Path
+
+import mido
+import pytest
+
+from helpers import Failing, a_model_that, copy_of_tiny, make_midi
+from strings_separator import __version__
+from strings_separator.instruments import DEFAULT_RANGES
+from strings_separator.messages import say
+from strings_separator import server as server_module
+from strings_separator.midi_io import parse_midi
+from strings_separator.project import state_from_json, state_to_json
+import strings_separator.separate.auto as auto_module
+from strings_separator.separate import ENGINES, model, progress
+from strings_separator.separate.report import Overflow
+from strings_separator.server import PORTS, WEB, make_server, page_file
+
+
+def piece():
+    return make_midi([
+        {"name": "Violin 1", "notes": [(0, 4, 72, 80), (4, 4, 74, 80)], "cc": {64: [(0, 127), (2, 0)]}},
+        {"name": "Cello", "channel": 1, "program": 42, "notes": [(0, 8, 48, 80)]},
+        {"name": "Markers"},
+    ])
+
+
+def free_port():
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+def serve(**kw):
+    server = make_server(free_port(), **kw)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+def stop(server):
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.fixture
+def served(tmp_path):
+    server = serve()
+    yield f"http://127.0.0.1:{server.server_address[1]}", tmp_path
+    stop(server)
+
+
+def call(base, path, body=None, headers=None, raw=None, content_type="application/json"):
+    data = raw if raw is not None else None if body is None else json.dumps(body).encode()
+    request = urllib.request.Request(base + path, data=data, headers={"Content-Type": content_type, **(headers or {})})
+    try:
+        with urllib.request.urlopen(request) as answer:
+            body = answer.read()
+            return answer.status, (json.loads(body) if answer.headers.get_content_type() == "application/json" else body), answer.headers
+    except urllib.error.HTTPError as error:
+        return error.code, json.loads(error.read() or b"{}"), error.headers
+
+
+def b64(data):
+    return base64.b64encode(data).decode()
+
+
+def test_status_says_the_version_and_the_ranges(served):
+    base, _ = served
+    status, said, _ = call(base, "/api/status")
+    assert status == 200 and said["version"] == __version__
+    assert said["ranges"] == {key: list(pair) for key, pair in DEFAULT_RANGES.items()}
+    assert said["opened"] is None and said["path"] is None
+    assert Path(said["downloads"]).is_dir()
+
+
+def test_status_says_the_file_it_was_started_with(tmp_path):
+    source = tmp_path / "piece.mid"
+    source.write_bytes(piece())
+    server = serve(opened=source)
+    try:
+        _, said, _ = call(f"http://127.0.0.1:{server.server_address[1]}", "/api/status")
+    finally:
+        stop(server)
+    assert said["opened"] == {"name": "piece.mid", "folder": str(tmp_path.resolve())}
+    assert said["path"] == str(source.resolve())
+
+
+@pytest.mark.parametrize("ask", [
+    lambda base: call(base, "/api/status"),
+    lambda base: call(base, "/nothing.js"),
+    lambda base: call(base, "/api/status", headers={"Host": "evil.example"}),
+    lambda base: call(base, "/api/aside", raw=b"not json"),
+], ids=["status", "no such address", "other host", "bad body"])
+def test_every_answer_names_the_server(served, ask):
+    base, _ = served
+    assert ask(base)[2]["Server"].startswith(f"strings-separator/{__version__}")
+
+
+def test_open_a_dropped_file(served):
+    base, _ = served
+    status, opened, _ = call(base, "/api/open", {"name": "dropped.mid", "midi": b64(piece())})
+    assert status == 200
+    assert [t["name"] for t in opened["doc"]["tracks"]] == ["Violin 1", "Cello"]
+    assert opened["state"]["targets"] == []
+    assert opened["folder"] is None and opened["source"] is None and opened["name"] == "dropped.mid"
+    assert opened["saveName"] == "dropped_sep.mid"
+    assert opened["midi"] == b64(piece())
+
+
+def test_open_by_path(served):
+    base, folder = served
+    where = folder / "빈칸 있는 폴더"
+    where.mkdir()
+    path = where / "곡 하나.mid"
+    path.write_bytes(piece())
+    status, opened, _ = call(base, "/api/open", {"path": str(path)})
+    assert status == 200 and opened["name"] == "곡 하나.mid"
+    assert opened["folder"] == str(where.resolve()) and opened["source"] == str(path.resolve())
+    assert opened["saveName"] == "곡 하나_sep.mid"
+
+
+def test_the_document_as_the_page_gets_it(served):
+    base, _ = served
+    _, opened, _ = call(base, "/api/open", {"name": "p.mid", "midi": b64(piece())})
+    doc = opened["doc"]
+    assert (doc["ppq"], doc["length"], doc["tempo"], doc["timeSigs"], doc["keySigs"]) == (480, 3840, [[0, 500000]], [[0, 4, 4]], [])
+    assert doc["seconds"] == pytest.approx(4.0)
+    first, second = doc["tracks"]
+    assert first == {"id": "1", "number": 1, "name": "Violin 1", "program": None, "channels": [0], "madeHere": False,
+                     "notes": [[0, 1920, 72, 80], [1920, 1920, 74, 80]], "pedal": [[0, 127], [960, 0]]}
+    assert second["program"] == 42 and second["pedal"] == [] and second["notes"] == [[0, 3840, 48, 80]]
+
+
+def test_open_tells_the_notes_that_are_no_music(served):
+    base, _ = served
+    data = make_midi([{"notes": [(0, 0.1, 12, 80), (1, 0.1, 14, 80), (2, 8, 70, 80)]}])
+    _, opened, _ = call(base, "/api/open", {"name": "k.mid", "midi": b64(data)})
+    assert opened["aside"] == {"1": [0, 1]}
+
+
+def test_aside_follows_the_state(served):
+    base, _ = served
+    data = make_midi([{"notes": [(0, 0.1, 12, 80), (1, 0.1, 14, 80), (2, 8, 70, 80)]}])
+    _, opened, _ = call(base, "/api/open", {"name": "k.mid", "midi": b64(data)})
+    state = opened["state"]
+    state["sources"]["1"]["sift"] = False
+    status, said, _ = call(base, "/api/aside", {"midi": opened["midi"], "state": state})
+    assert status == 200 and said == {"aside": {"1": []}}
+
+
+def format_2():
+    file = mido.MidiFile(type=2, ticks_per_beat=480)
+    file.tracks.append(mido.MidiTrack([mido.Message("note_on", note=60, velocity=80, time=0),
+                                       mido.Message("note_off", note=60, velocity=0, time=480)]))
+    import io
+    out = io.BytesIO()
+    file.save(file=out)
+    return out.getvalue()
+
+
+@pytest.mark.parametrize("body, key", [
+    (lambda folder: {"name": "x.mid", "midi": b64(b"hello")}, "midi.unreadable"),
+    (lambda folder: {"name": "x.mid", "midi": b64(format_2())}, "midi.format2"),
+    (lambda folder: {"name": "x.mid", "midi": b64(make_midi([{"name": "Empty"}]))}, "midi.no_notes"),
+    (lambda folder: {"path": str(folder / "missing.mid")}, "file.cannot_read"),
+], ids=["rubbish", "format 2", "no notes", "no file"])
+def test_what_cannot_be_opened(served, body, key):
+    base, folder = served
+    ask = body(folder)
+    status, said, _ = call(base, "/api/open", ask)
+    assert status == 400
+    name = Path(ask["path"]).name if "path" in ask else ask["name"]
+    if key == "file.cannot_read":
+        assert said["error"].startswith(say(key, "ko", name=name, why="").split("(")[0])
+    else:
+        assert said["error"] == say(key, "ko", name=name)
+
+
+@pytest.mark.parametrize("language, expected", [("en", "en"), ("ja", "ja"), (None, "ko"), ("fr", "ko")])
+def test_errors_come_in_the_language_asked_for(served, language, expected):
+    base, _ = served
+    headers = {"X-Language": language} if language else {}
+    _, said, _ = call(base, "/api/open", {"name": "x.mid", "midi": b64(b"hello")}, headers=headers)
+    assert said["error"] == say("midi.unreadable", expected, name="x.mid")
+
+
+def test_a_state_that_is_wrong_is_refused_with_a_sentence(served):
+    base, _ = served
+    _, opened, _ = call(base, "/api/open", {"name": "p.mid", "midi": b64(piece())})
+    status, said, _ = call(base, "/api/aside", {"midi": opened["midi"], "state": {"divisi": "2"}}, headers={"X-Language": "en"})
+    assert status == 400 and said["error"] == say("state.shape", "en")
+
+
+@pytest.mark.parametrize("headers", [{"Host": "evil.example"}, {"Origin": "http://evil.example"}, {"Sec-Fetch-Site": "cross-site"}],
+                         ids=["host", "origin", "cross-site"])
+def test_requests_from_elsewhere_are_refused(served, headers):
+    base, _ = served
+    assert call(base, "/api/status", headers=headers)[0] == 403
+    assert call(base, "/api/aside", {"midi": "", "state": {}}, headers=headers)[0] == 403
+    assert call(base, "/", headers=headers)[0] == 403
+
+
+@pytest.mark.parametrize("ask", [
+    dict(raw=b"{}", content_type="text/plain"),
+    dict(raw=b"[1, 2]"),
+    dict(raw=b"{broken"),
+], ids=["content type", "a list", "broken json"])
+def test_a_post_must_be_json(served, ask):
+    base, _ = served
+    status, said, _ = call(base, "/api/aside", **ask)
+    assert status == 400 and said["error"]
+
+
+def test_a_post_that_is_too_large_is_refused(served):
+    base, _ = served
+    request = urllib.request.Request(base + "/api/aside", data=b"{}", headers={"Content-Type": "application/json", "Content-Length": str(65 * 1024 * 1024)})
+    with pytest.raises(urllib.error.HTTPError) as refused:
+        urllib.request.urlopen(request)
+    assert refused.value.code == 400
+
+
+def test_status_says_the_largest_file_the_page_may_send(served):
+    """The page refuses a larger file before reading it (a request larger than the server reads is
+    not read at all: the browser would see the connection reset). A file of that size, with the
+    longest name, is read whole: it is refused as no MIDI, not as too large."""
+    base, _ = served
+    largest = call(base, "/api/status")[1]["largestFile"]
+    assert largest > 40 * 1024 * 1024
+    name = "곡" * 255  # (the longest name, three bytes a letter as the page sends it, six as \uXXXX)
+    status, said, _ = call(base, "/api/open", {"name": name, "midi": b64(bytes(largest))})
+    assert status == 400 and said["error"] == say("midi.unreadable", "ko", name=name)
+
+
+@pytest.mark.parametrize("path, status", [
+    ("/", 200), ("/index.html", 200),
+    ("/..%2Fpyproject.toml", 404), ("/../pyproject.toml", 404), ("//host/share", 404), ("/a\\b", 404), ("/no-such.js", 404),
+])
+def test_page_files_and_nothing_else(served, path, status):
+    base, _ = served
+    code, body, _ = call(base, path)
+    assert code == status
+    if status == 200:
+        assert body == (WEB / "index.html").read_bytes()
+
+
+def test_the_page_names_the_program_and_links_to_its_repository_in_a_new_tab(served):
+    base, _ = served
+    _, body, _ = call(base, "/")
+    page = body.decode("utf-8")
+    assert '<span id="brand">Strings Separator</span>' in page
+    start = page.index('<a id="github" href="https://github.com/incheol-kim/strings-separator"')
+    link = page[start:page.index(">", start) + 1]
+    assert ' target="_blank"' in link and ' rel="noopener noreferrer"' in link
+    assert "title=" not in link
+
+
+def test_the_music_font_of_the_score_is_a_page_file_in_its_folder(served):
+    base, _ = served
+    code, body, headers = call(base, "/fonts/Bravura.woff2")
+    assert code == 200 and headers.get_content_type() == "font/woff2"
+    assert body == (WEB / "fonts" / "Bravura.woff2").read_bytes()
+    code, body, headers = call(base, "/fonts/Bravura-OFL.txt")
+    assert code == 200 and headers.get_content_type() == "text/plain"
+
+
+def test_page_file_is_only_inside_web():
+    assert page_file("index.html") == WEB / "index.html"
+    assert page_file("../pyproject.toml") is None and page_file("") is None
+
+
+def test_the_port_that_is_free():
+    held = []
+    servers = []
+    try:
+        # hold the first free ports of PORTS but one: the server steps past them
+        for port in PORTS:
+            probe = socket.socket()
+            try:
+                probe.bind(("127.0.0.1", port))
+            except OSError:
+                probe.close()
+                continue
+            held.append(probe)
+            if len(held) == 1:
+                break
+        assert held, "no port of PORTS is free here"
+        blocked = held[0].getsockname()[1]
+        first = make_server()
+        servers.append(first)
+        second = make_server()
+        servers.append(second)
+        ports = [server.server_address[1] for server in servers]
+        assert all(port in PORTS and port != blocked for port in ports) and ports[0] != ports[1]
+    finally:
+        for server in servers:
+            server.server_close()
+        for probe in held:
+            probe.close()
+
+
+def test_a_page_s_burst_of_connections_can_wait_while_the_server_is_busy():
+    # A page asks for its scripts over six connections at once, a new connection a file; while the
+    # server is busy for a moment they wait in its queue. With the usual queue of five the sixth was
+    # refused now and then, a script did not load and the page never came up.
+    server = make_server(free_port())  # listening; nobody takes the connections yet
+    waiting = []
+    try:
+        for _ in range(32):
+            one = socket.socket()
+            one.settimeout(2)
+            one.connect(("127.0.0.1", server.server_address[1]))
+            waiting.append(one)
+    finally:
+        for one in waiting:
+            one.close()
+        server.server_close()
+    assert len(waiting) == 32
+
+
+def test_a_port_that_is_taken_is_refused():
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        with pytest.raises(OSError):
+            make_server(probe.getsockname()[1])
+    server = serve()
+    try:
+        with pytest.raises(OSError):
+            make_server(server.server_address[1])
+    finally:
+        stop(server)
+
+
+# ---------------------------------------------------------------------------------------------
+# render, auto, save, soundfont
+
+def quartet():
+    """Four voices that stay in their own range: a violin, a second violin, a viola and a cello part."""
+    return make_midi([
+        {"name": "Violin 1", "notes": [(0, 2, 84, 80), (2, 2, 86, 80)]},
+        {"name": "Violin 2", "notes": [(0, 2, 76, 80), (2, 2, 77, 80)]},
+        {"name": "Viola", "notes": [(0, 2, 64, 80), (2, 2, 62, 80)]},
+        {"name": "Cello", "notes": [(0, 2, 45, 80), (2, 2, 43, 80)]},
+    ])
+
+
+def opened_state(base, data, targets=()):
+    _, opened, _ = call(base, "/api/open", {"name": "q.mid", "midi": b64(data)})
+    state = opened["state"]
+    state["targets"] = [{"id": f"t{place}", "instrument": instrument, "auto": False} for place, instrument in enumerate(targets, 1)]
+    return state
+
+
+def rendered_state(base, data, targets=("vn1", "vn2", "va", "vc")):
+    state = opened_state(base, data, targets)
+    _, answer, _ = call(base, "/api/render", {"midi": b64(data), "state": state})
+    return {**state, "targets": answer["targets"], "placement": answer["placement"]}
+
+
+# A target's own settings as the server writes them when it has none: it follows the piece's.
+NONE_OF_ITS_OWN = {"divisi": None, "doublingMain": None, "doublingSub": None}
+
+
+def test_render_gives_the_placement(served):
+    base, _ = served
+    data = quartet()
+    state = opened_state(base, data, ("vn1", "vn2", "va", "vc"))
+    status, answer, _ = call(base, "/api/render", {"midi": b64(data), "state": state})
+    assert status == 200
+    assert sorted(answer["placement"]) == sorted(f"{track}:{place}" for track in "1234" for place in (0, 1))
+    assert all(len(ids) == 1 for ids in answer["placement"].values())
+    assert set(answer["overflow"]) == {"short", "missing", "outOfRange", "pinned", "divisiHint"}
+    assert answer["engine"] == "rules"
+    # (the targets were sent without settings of their own: they come back following the piece's)
+    assert answer["targets"] == [{**target, **NONE_OF_ITS_OWN} for target in state["targets"]]
+
+
+def test_the_program_separates_with_the_rules_unless_told_otherwise(served, monkeypatch):
+    base, _ = served
+    data = quartet()
+    _, rendered, _ = call(base, "/api/render", {"midi": b64(data), "state": opened_state(base, data, ("vn1", "vn2", "va", "vc"))})
+    assert rendered["engine"] == "rules"
+    # auto-arrange chooses by the rules engine's own trials (dealing a candidate is not asked for), then renders by it
+    def dealt(*args, **kwargs):
+        raise AssertionError("auto-arrange dealt a candidate")
+
+    monkeypatch.setattr(auto_module, "_by_dealing", dealt)
+    status, arranged_now, _ = call(base, "/api/auto", {"midi": b64(data), "state": opened_state(base, data)})
+    assert status == 200 and arranged_now["engine"] == "rules"
+    assert [target["instrument"] for target in arranged_now["targets"]] == ["vn1", "vn2", "va", "vc"]
+
+
+def test_status_names_the_engine_the_program_renders_with(served):
+    base, _ = served
+    _, said, _ = call(base, "/api/status")
+    assert said["engine"] == "rules"
+    # (a server that was not asked for the model names no problem of it, whatever the model)
+    assert said["modelProblem"] is None
+
+
+@pytest.fixture
+def fresh_model():
+    """The program's model read afresh in the test, and nothing of it left behind."""
+    model.forget()
+    yield
+    model.forget()
+
+
+def asked_of(server, data, targets=("vn1", "vn2", "va", "vc")):
+    """What a server says of itself and of a piece: (its status, a render's answer, auto-arrange's answer)."""
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    _, said, _ = call(base, "/api/status")
+    _, rendered, _ = call(base, "/api/render", {"midi": b64(data), "state": opened_state(base, data, targets)})
+    status, arranged_now, _ = call(base, "/api/auto", {"midi": b64(data), "state": opened_state(base, data)})
+    assert status == 200, arranged_now
+    return said, rendered, arranged_now
+
+
+def test_a_server_renders_and_arranges_with_the_engine_it_was_started_with(tmp_path, monkeypatch, fresh_model):
+    monkeypatch.setenv(model.MODEL_ENV, str(copy_of_tiny(tmp_path / "model")))
+    for engine in ("model", "deal", "rules"):
+        server = serve(engine=engine)
+        try:
+            said, rendered, arranged_now = asked_of(server, quartet())
+        finally:
+            stop(server)
+        assert said["engine"] == rendered["engine"] == arranged_now["engine"] == engine, engine
+        assert said["modelProblem"] is rendered["modelProblem"] is arranged_now["modelProblem"] is None, engine
+    with pytest.raises(ValueError):
+        make_server(free_port(), engine="net")
+
+
+@pytest.mark.parametrize("problem", ["missing", "broken", "version", "runtime"])
+def test_a_server_asked_for_a_model_it_cannot_use_says_why_and_renders_with_the_rules(tmp_path, monkeypatch, fresh_model,
+                                                                                    problem):
+    server = serve()
+    try:
+        by_rules = asked_of(server, quartet())
+    finally:
+        stop(server)
+    a_model_that(problem, tmp_path, monkeypatch)
+    server = serve(engine="model")
+    try:
+        said, rendered, arranged_now = asked_of(server, quartet())
+    finally:
+        stop(server)
+    assert said["engine"] == rendered["engine"] == arranged_now["engine"] == "rules"
+    assert said["modelProblem"] == rendered["modelProblem"] == arranged_now["modelProblem"] == problem
+    assert {**rendered, "modelProblem": None} == by_rules[1] and {**arranged_now, "modelProblem": None} == by_rules[2]
+
+
+def test_a_render_the_model_fails_while_scoring_answers_with_the_rules_and_says_so(tmp_path, monkeypatch, fresh_model):
+    failing = replace(model.load(copy_of_tiny(tmp_path / "good")), session=Failing())
+    monkeypatch.setattr(model, "usable", lambda: failing)
+    server = serve(engine="model")
+    try:
+        said, rendered, arranged_now = asked_of(server, quartet())
+    finally:
+        stop(server)
+    # the model could be used when the server was asked; it failed while it scored the piece
+    assert said["engine"] == "model" and said["modelProblem"] is None
+    assert rendered["engine"] == arranged_now["engine"] == "rules"
+    assert rendered["modelProblem"] == arranged_now["modelProblem"] == "runtime"
+
+
+# ---------------------------------------------------------------------------------------------
+# the engine a request names (the page's select), and the engines the status offers
+
+def named(server, data, engine=None, targets=("vn1", "vn2", "va", "vc")):
+    """A render's answer and auto-arrange's, both asked with that engine (None: no `engine` in the request)."""
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    asked = {} if engine is None else {"engine": engine}
+    status, rendered, _ = call(base, "/api/render", {"midi": b64(data), "state": opened_state(base, data, targets), **asked})
+    assert status == 200, rendered
+    status, arranged_now, _ = call(base, "/api/auto", {"midi": b64(data), "state": opened_state(base, data), **asked})
+    assert status == 200, arranged_now
+    return rendered, arranged_now
+
+
+def test_a_render_and_auto_arrange_run_with_the_engine_the_request_names_whatever_the_server_was_started_with(
+        tmp_path, monkeypatch, fresh_model):
+    monkeypatch.setenv(model.MODEL_ENV, str(copy_of_tiny(tmp_path / "model")))
+    data = quartet()
+    by_own = {}
+    for own in ENGINES:
+        server = serve(engine=own)
+        try:
+            by_own[own] = named(server, data)
+        finally:
+            stop(server)
+    for own in ("rules", "model"):
+        server = serve(engine=own)
+        try:
+            for engine in ENGINES:
+                rendered, arranged_now = named(server, data, engine)
+                assert rendered["engine"] == arranged_now["engine"] == engine, (own, engine)
+                assert rendered["modelProblem"] is arranged_now["modelProblem"] is None, (own, engine)
+                # what a server started with that engine answers when the request names none
+                assert (rendered, arranged_now) == by_own[engine], (own, engine)
+            # a request that names none: the server's own
+            assert named(server, data) == by_own[own], own
+        finally:
+            stop(server)
+
+
+@pytest.mark.parametrize("engine", ["net", "", "Rules", 3, None, True, ["rules"], {"name": "rules"}],
+                         ids=["a name of no engine", "empty", "another case", "a number", "null", "true", "a list", "an object"])
+def test_an_engine_that_is_none_is_a_request_that_cannot_be_handled_said_before_anything_is_computed(served, monkeypatch, engine):
+    base, _ = served
+    data = quartet()
+    state = opened_state(base, data, ("vn1", "vn2", "va", "vc"))
+
+    def computed(*args, **kwargs):
+        raise AssertionError("something was computed")
+
+    for name in ("parse_midi", "state_from_json", "separate", "auto_targets"):
+        monkeypatch.setattr(server_module, name, computed)
+    for path in ("/api/render", "/api/auto"):
+        status, said, _ = call(base, path, {"midi": b64(data), "state": state, "engine": engine}, headers={"X-Language": "en"})
+        assert (status, said) == (400, {"error": say("request.bad", "en")}), path
+
+
+def test_a_request_for_the_model_on_a_server_of_the_rules_whose_model_is_missing_is_answered_by_the_rules_and_says_why(
+        tmp_path, monkeypatch, fresh_model):
+    a_model_that("missing", tmp_path, monkeypatch)
+    server = serve()
+    try:
+        by_rules = named(server, quartet())
+        rendered, arranged_now = named(server, quartet(), "model")
+    finally:
+        stop(server)
+    assert rendered["engine"] == arranged_now["engine"] == "rules"
+    assert rendered["modelProblem"] == arranged_now["modelProblem"] == "missing"
+    assert ({**rendered, "modelProblem": None}, {**arranged_now, "modelProblem": None}) == by_rules
+    assert by_rules[0]["modelProblem"] is by_rules[1]["modelProblem"] is None
+
+
+@pytest.mark.parametrize("problem", [None, "missing"], ids=["a model it can use", "a model that is missing"])
+def test_a_request_for_the_rules_on_a_server_started_for_the_model_names_no_problem_of_the_model(tmp_path, monkeypatch, fresh_model,
+                                                                                                  problem):
+    if problem is None:
+        monkeypatch.setenv(model.MODEL_ENV, str(copy_of_tiny(tmp_path / "model")))
+    else:
+        a_model_that(problem, tmp_path, monkeypatch)
+    server = serve(engine="model")
+    try:
+        rendered, arranged_now = named(server, quartet(), "rules")
+    finally:
+        stop(server)
+    assert rendered["engine"] == arranged_now["engine"] == "rules"
+    assert rendered["modelProblem"] is arranged_now["modelProblem"] is None
+
+
+def engines_said(engine):
+    server = serve(engine=engine)
+    try:
+        return call(f"http://127.0.0.1:{server.server_address[1]}", "/api/status")[1]
+    finally:
+        stop(server)
+
+
+def test_status_lists_the_engines_the_page_offers_each_with_why_it_cannot_be_used(tmp_path, monkeypatch, fresh_model):
+    monkeypatch.setenv(model.MODEL_ENV, str(copy_of_tiny(tmp_path / "model")))
+    both = [{"name": "rules", "problem": None}, {"name": "model", "problem": None}]
+    for engine in ("rules", "model"):
+        said = engines_said(engine)
+        assert said["engines"] == both and said["engine"] == engine and said["modelProblem"] is None, engine
+    # deal is offered only by a server started with it, after the two
+    said = engines_said("deal")
+    assert said["engines"] == [*both, {"name": "deal", "problem": None}] and said["engine"] == "deal"
+
+
+@pytest.mark.parametrize("problem", ["missing", "broken", "version", "runtime"])
+def test_status_says_why_the_model_cannot_be_used_whatever_the_server_was_started_with(tmp_path, monkeypatch, fresh_model, problem):
+    a_model_that(problem, tmp_path, monkeypatch)
+    engines = [{"name": "rules", "problem": None}, {"name": "model", "problem": problem}]
+    said = engines_said("rules")
+    # (the server was not asked for the model: its own engine, the rules, has no problem)
+    assert said["engines"] == engines and said["engine"] == "rules" and said["modelProblem"] is None
+    said = engines_said("model")
+    assert said["engines"] == engines and said["engine"] == "rules" and said["modelProblem"] == problem
+
+
+UPPER = (72, 74, 76, 77, 79, 77, 76, 74)  # from C5
+LOWER = (48, 50, 52, 53, 55, 53, 52, 50)  # from C3: within the viola and the cello, below the violins
+
+
+def two_voices():
+    """Two lines of eight notes on four tracks: two of the tracks rest all through, and may play a line along."""
+    return make_midi([{"notes": [(beat, 1, pitch, 80) for beat, pitch in enumerate(UPPER)]},
+                      {"notes": [(beat, 1, pitch, 80) for beat, pitch in enumerate(LOWER)]}])
+
+
+def test_a_render_with_doubling_on_puts_notes_on_two_tracks(served):
+    base, _ = served
+    data = two_voices()
+    state = opened_state(base, data, ("vn1", "vn2", "va", "vc"))
+    _, plain, _ = call(base, "/api/render", {"midi": b64(data), "state": state})
+    assert all(len(where) == 1 for where in plain["placement"].values())
+    state["doubling"] = True
+    status, doubled, _ = call(base, "/api/render", {"midi": b64(data), "state": state})
+    assert status == 200 and len(doubled["placement"]) == 16
+    assert {tuple(where) for where in doubled["placement"].values()} == {("t1", "t2"), ("t4", "t3")}
+
+
+def test_render_makes_an_other_track_when_it_is_needed(served):
+    base, _ = served
+    data = quartet()
+    state = opened_state(base, data, ("vn1",))
+    _, answer, _ = call(base, "/api/render", {"midi": b64(data), "state": state})
+    assert answer["targets"][-1] == {"id": "t2", "instrument": "other", "auto": True, **NONE_OF_ITS_OWN}
+
+
+def test_a_render_answers_with_the_targets_own_settings(served):
+    base, _ = served
+    data = quartet()
+    state = opened_state(base, data, ("vn1", "vn2", "va", "vc"))
+    state["targets"][0].update(divisi=2, doublingMain=False)
+    state["targets"][3].update(doublingSub=True, divisi=None)
+    _, answer, _ = call(base, "/api/render", {"midi": b64(data), "state": state})
+    assert answer["targets"][0] == {"id": "t1", "instrument": "vn1", "auto": False, "divisi": 2, "doublingMain": False, "doublingSub": None}
+    assert answer["targets"][3] == {"id": "t4", "instrument": "vc", "auto": False, "divisi": None, "doublingMain": None, "doublingSub": True}
+    assert all(set(target) == {"id", "instrument", "auto", "divisi", "doublingMain", "doublingSub"} for target in answer["targets"])
+    # auto-arrange keeps them on a target it uses again
+    _, arranged, _ = call(base, "/api/auto", {"midi": b64(data), "state": state})
+    assert arranged["targets"][0] == answer["targets"][0] and arranged["targets"][3] == answer["targets"][3]
+
+
+def test_a_target_s_own_divisi_changes_the_render(served):
+    base, _ = served
+    data = make_midi([{"notes": [(0, 2, 84, 80), (0, 2, 76, 80), (0, 2, 67, 80), (2, 2, 86, 80), (2, 2, 77, 80)]}])
+    state = opened_state(base, data, ("vn1",))
+    _, plain, _ = call(base, "/api/render", {"midi": b64(data), "state": state})
+    assert [target["instrument"] for target in plain["targets"]] == ["vn1", "other"]
+    state["targets"][0]["divisi"] = 3
+    _, own, _ = call(base, "/api/render", {"midi": b64(data), "state": state})
+    assert [target["instrument"] for target in own["targets"]] == ["vn1"]
+    assert all(where == ["t1"] for where in own["placement"].values()) and len(own["placement"]) == 5
+
+
+@pytest.mark.parametrize("setting", [{"divisi": "2"}, {"divisi": True}, {"doublingMain": "on"}, {"doublingSub": 1}])
+def test_a_target_s_setting_of_another_kind_is_refused_with_a_sentence(served, setting):
+    base, _ = served
+    data = quartet()
+    state = opened_state(base, data, ("vn1",))
+    state["targets"][0].update(setting)
+    status, said, _ = call(base, "/api/render", {"midi": b64(data), "state": state}, headers={"X-Language": "ja"})
+    assert status == 400 and said["error"] == say("state.shape", "ja")
+
+
+def test_render_with_nothing_to_compute_is_no_error(served):
+    base, _ = served
+    data = quartet()
+    state = opened_state(base, data, ("vn1",))
+    for source in state["sources"].values():
+        source["use"] = False
+    status, answer, _ = call(base, "/api/render", {"midi": b64(data), "state": state})
+    assert status == 200 and answer["placement"] == {}
+
+
+def test_auto_chooses_the_tracks_and_renders(served):
+    base, _ = served
+    data = quartet()
+    state = opened_state(base, data)
+    status, answer, _ = call(base, "/api/auto", {"midi": b64(data), "state": state})
+    assert status == 200
+    assert [target["instrument"] for target in answer["targets"]] == ["vn1", "vn2", "va", "vc"]
+    ids = {target["id"] for target in answer["targets"]}
+    assert len(answer["placement"]) == 8
+    assert all(set(where) <= ids for where in answer["placement"].values())
+
+
+# --- auto-arrange's settings: safe, divisi extend to, track extend to
+
+def three_lines():
+    """Three lines and a fourth voice that sounds for two notes only: auto-arrange chooses three tracks (the two
+    notes are within what it allows to go to other), and the two go to other for lack of a seat."""
+    lines = [(beat, 1, pitch, 80) for beat in range(40) for pitch in (79, 64, 48)]
+    return make_midi([{"notes": lines + [(10, 1, 71, 80), (30, 1, 71, 80)]}])
+
+
+def arranged(base, data, headers=None, **settings):
+    """POST /api/auto on the piece as it opens, with the settings given: (status, answer)."""
+    state = opened_state(base, data)
+    status, answer, _ = call(base, "/api/auto", {"midi": b64(data), "state": state, **settings}, headers=headers)
+    return status, answer
+
+
+def strings_of(answer):
+    return [target["instrument"] for target in answer["targets"] if target["instrument"] != "other"]
+
+
+def on_other(answer):
+    other = {target["id"] for target in answer["targets"] if target["instrument"] == "other"}
+    return sum(1 for where in answer["placement"].values() if set(where) & other)
+
+
+def test_auto_with_safe_is_refused_with_its_reasons_when_the_engine_sends_a_note_to_other(served):
+    # 400, the sentence counts the notes by reason in the page's language; nothing about the state changes (the answer holds no state)
+    base, _ = served
+    status, said = arranged(base, three_lines(), headers={"X-Language": "ja"}, safe=True)
+    assert status == 400 and set(said) == {"error"}
+    assert said["error"] == (say("auto.unsafe", "ja", reasons=say("auto.unsafe.short", "ja", count="2"))
+                             + say("auto.unsafe.extend", "ja") + say("auto.unsafe.hint", "ja", divisi=2))
+    # by every reason at once, in the order short, out of range, pinned: the three lines with a note above every
+    # range, and a source named as a viola whose notes lie above the viola's range; four of them no instrument may take
+    lines = [(beat, 1, pitch, 80) for beat in range(40) for pitch in (79, 64, 48)]
+    data = make_midi([{"notes": lines + [(10, 1, 71, 80), (30, 1, 71, 80), (33.5, 0.5, 106, 80)]},
+                      {"name": "Viola", "notes": [(beat, 1, 100, 80) for beat in range(20, 23)]}])
+    status, said = arranged(base, data, headers={"X-Language": "ko"}, safe=True)
+    reasons = [say(f"auto.unsafe.{reason}", "ko", count=count) for reason, count in
+               (("short", "2"), ("out_of_range", "1"), ("pinned", "3"))]
+    assert status == 400 and said["error"] == (say("auto.unsafe", "ko", reasons=say("auto.unsafe.and", "ko").join(reasons))
+                                               + say("auto.unsafe.hopeless", "ko", count="4") + say("auto.unsafe.extend", "ko")
+                                               + say("auto.unsafe.hint", "ko", divisi=2))
+
+
+def test_the_refusal_says_the_range_of_the_tracks_chosen_and_offers_the_extends_only_when_larger_numbers_could_seat_more(served):
+    base, _ = served
+    # notes below the cello, the quartet chosen: out of the range of the tracks chosen, not of every instrument (a
+    # contrabass takes them), and the extends offered
+    below = make_midi([{"notes": [(beat, 1, pitch, 80) for beat in range(40) for pitch in (76, 67, 60, 48)]
+                        + [(10, 1, 30, 80), (30, 1, 30, 80)]}])
+    status, said = arranged(base, below, headers={"X-Language": "en"}, safe=True)
+    assert status == 400 and said["error"] == (say("auto.unsafe", "en", reasons=say("auto.unsafe.out_of_range", "en", count="2"))
+                                               + say("auto.unsafe.extend", "en"))
+    assert "every track chosen" in said["error"] and "every instrument" not in said["error"] and "outside" not in said["error"]
+    assert arranged(base, below, safe=True, tracks_to=5)[0] == 200
+    # a note above every range: the count no instrument may take, and nothing offered, whatever the numbers
+    above = make_midi([{"notes": [(beat, 1, pitch, 80) for beat in range(20) for pitch in (72, 48)] + [(25, 1, 106, 80)]}])
+    for numbers in ({}, {"divisi_to": 6, "tracks_to": 1000}):
+        status, said = arranged(base, above, headers={"X-Language": "en"}, safe=True, **numbers)
+        assert status == 400 and said["error"] == (say("auto.unsafe", "en", reasons=say("auto.unsafe.out_of_range", "en", count="1"))
+                                                   + say("auto.unsafe.hopeless", "en", count="1")), numbers
+    # the largest numbers sent, a step tried and taken back and a track added, a note still left: nothing offered
+    twice = make_midi([{"notes": [(beat, 1, 72, 80) for beat in range(60)] + [(45, 1, 106, 80)]}, {"notes": [(30, 1, 72, 80)]}])
+    status, said = arranged(base, twice, headers={"X-Language": "ja"}, safe=True, divisi_to=6, tracks_to=1000)
+    assert status == 400 and said["error"] == (say("auto.unsafe", "ja", reasons=say("auto.unsafe.out_of_range", "ja", count="1"))
+                                               + say("auto.unsafe.hopeless", "ja", count="1"))
+
+
+def test_the_offer_follows_whether_larger_numbers_could_try_more_not_the_reasons(served, monkeypatch):
+    base, _ = served
+    raised = {}
+
+    def refused(doc, state, **settings):
+        raise server_module.NoSafeEnsemble(raised["overflow"], hopeless=raised["hopeless"], more=raised["more"], stopped=0)
+
+    monkeypatch.setattr(server_module, "auto_targets", refused)
+    for overflow, hopeless, more, extend in ((Overflow(short=3, missing=1), 0, False, False), (Overflow(out_of_range=2), 0, True, True),
+                                             (Overflow(pinned=2), 2, False, False)):
+        raised.update(overflow=overflow, hopeless=hopeless, more=more)
+        _, said = arranged(base, quartet(), headers={"X-Language": "en"}, safe=True)
+        assert (say("auto.unsafe.extend", "en") in said["error"]) is extend, said
+        assert (say("auto.unsafe.hopeless", "en", count=str(hopeless)) in said["error"]) is bool(hopeless), said
+        assert say("auto.unsafe.stopped", "en", count="0") not in said["error"], said
+
+
+def test_a_refusal_after_the_steps_stopped_at_their_most_says_so_and_offers_no_larger_numbers(served, monkeypatch):
+    base, _ = served
+
+    def refused(doc, state, **settings):
+        raise server_module.NoSafeEnsemble(Overflow(short=1234, missing=2, divisi_hint=3), hopeless=5, more=False, stopped=1200)
+
+    monkeypatch.setattr(server_module, "auto_targets", refused)
+    for language in ("ko", "en", "ja"):
+        status, said = arranged(base, quartet(), headers={"X-Language": language}, safe=True)
+        assert status == 400 and said["error"] == (say("auto.unsafe", language, reasons=say("auto.unsafe.short", language, count="1,234"))
+                                                   + say("auto.unsafe.hopeless", language, count="5")
+                                                   + say("auto.unsafe.stopped", language, count="1,200")
+                                                   + say("auto.unsafe.hint", language, divisi=3)), language
+        assert say("auto.unsafe.extend", language) not in said["error"]
+
+
+def test_the_refusal_names_the_divisi_that_would_seat_the_notes_when_it_is_known(served, monkeypatch):
+    base, _ = served
+
+    def refused(doc, state, **settings):
+        raise server_module.NoSafeEnsemble(Overflow(short=1234, missing=2, divisi_hint=3), hopeless=0, more=True, stopped=0)
+
+    monkeypatch.setattr(server_module, "auto_targets", refused)
+    status, said = arranged(base, quartet(), headers={"X-Language": "en"}, safe=True)
+    assert status == 400 and said["error"] == (say("auto.unsafe", "en", reasons=say("auto.unsafe.short", "en", count="1,234"))
+                                               + say("auto.unsafe.extend", "en") + say("auto.unsafe.hint", "en", divisi=3))
+
+
+def test_the_refusal_of_a_real_piece_names_the_divisi_when_the_engine_knows_it(served):
+    # Of the three lines and the fourth voice of two notes, the two find a seat with divisi 2.
+    base, _ = served
+    status, said = arranged(base, three_lines(), headers={"X-Language": "en"}, safe=True)
+    assert status == 400 and said["error"] == (say("auto.unsafe", "en", reasons=say("auto.unsafe.short", "en", count="2"))
+                                               + say("auto.unsafe.extend", "en") + say("auto.unsafe.hint", "en", divisi=2))
+
+
+def test_auto_with_safe_answers_as_ever_when_nothing_is_sent_to_other(served):
+    base, _ = served
+    status, safe = arranged(base, quartet(), safe=True)
+    assert status == 200 and strings_of(safe) == ["vn1", "vn2", "va", "vc"] and on_other(safe) == 0
+    assert safe == arranged(base, quartet())[1]
+
+
+def test_auto_with_tracks_to_adds_tracks_and_with_divisi_to_writes_an_own_divisi(served):
+    base, _ = served
+    _, usual = arranged(base, three_lines())
+    assert len(strings_of(usual)) == 3 and on_other(usual) == 2
+    status, four = arranged(base, three_lines(), tracks_to=4)
+    assert status == 200 and len(strings_of(four)) == 4 and on_other(four) == 0
+    assert all(target["divisi"] is None for target in four["targets"])
+    status, raised = arranged(base, three_lines(), divisi_to=2)
+    assert status == 200 and strings_of(raised) == strings_of(usual) and on_other(raised) == 0
+    assert sorted(target["divisi"] for target in raised["targets"] if target["divisi"] is not None) == [2]
+    # both at once, and safe: it is done
+    status, both = arranged(base, three_lines(), safe=True, divisi_to=2, tracks_to=4)
+    assert status == 200 and on_other(both) == 0
+
+
+def test_auto_without_the_three_is_as_before(served):
+    base, _ = served
+    status, plain = arranged(base, three_lines())
+    assert status == 200 and len(strings_of(plain)) == 3 and on_other(plain) == 2
+    assert arranged(base, three_lines(), safe=False, divisi_to=0, tracks_to=0) == (200, plain)
+
+
+@pytest.mark.parametrize("settings", [
+    {"safe": "yes"}, {"safe": 1}, {"safe": None},
+    {"divisi_to": -1}, {"divisi_to": 7}, {"divisi_to": 1.5}, {"divisi_to": "2"}, {"divisi_to": True}, {"divisi_to": None},
+    {"tracks_to": -1}, {"tracks_to": 2.5}, {"tracks_to": "5"}, {"tracks_to": True}, {"tracks_to": None},
+])
+def test_safe_must_be_a_boolean_and_the_numbers_whole_not_below_zero_and_the_divisi_within_its_limit(served, settings, monkeypatch):
+    # 400 each, said before the engine is asked anything; tracks_to 1000 is taken
+    base, _ = served
+    asked, real = [], server_module.auto_targets
+
+    def watched(doc, state, **numbers):
+        asked.append(numbers)
+        return real(doc, state, **numbers)
+
+    monkeypatch.setattr(server_module, "auto_targets", watched)
+    status, said = arranged(base, quartet(), headers={"X-Language": "en"}, **settings)
+    assert status == 400 and said == {"error": say("request.bad", "en")}
+    assert asked == []
+    status, taken = arranged(base, quartet(), tracks_to=1000, divisi_to=6)
+    assert status == 200 and strings_of(taken) == ["vn1", "vn2", "va", "vc"] and len(asked) == 1
+
+
+@pytest.mark.parametrize("fault", (ValueError, RuntimeError))
+def test_a_fault_inside_the_engine_is_answered_alike_when_auto_arranging_and_when_rendering(served, monkeypatch, fault):
+    base, _ = served
+    data = quartet()
+    state = opened_state(base, data, ("vn1", "vn2", "va", "vc"))
+
+    def broken(*args, **kwargs):
+        raise fault("a fault inside the engine")
+
+    monkeypatch.setattr(server_module, "auto_targets", broken)
+    monkeypatch.setattr(server_module, "separate", broken)
+    auto = call(base, "/api/auto", {"midi": b64(data), "state": state}, headers={"X-Language": "en"})[:2]
+    render = call(base, "/api/render", {"midi": b64(data), "state": state}, headers={"X-Language": "en"})[:2]
+    assert auto == render
+
+
+def results(data):
+    """The result tracks of a saved file: {track name: [(pitch, tick), ...]}."""
+    return {name: sorted((pitch, tick) for pitch, tick, *_ in notes) for name, notes in result_notes(data).items()}
+
+
+def result_notes(data):
+    file = mido.MidiFile(file=__import__("io").BytesIO(data))
+    found = {}
+    for track in file.tracks[5:]:
+        now, started = 0, {}
+        name = next((m.name for m in track if m.type == "track_name"), "")
+        notes = found.setdefault(name, [])
+        for message in track:
+            now += message.time
+            if message.type == "note_on" and message.velocity:
+                started[message.note] = now
+                notes.append((message.note, now))
+    return found
+
+
+def test_save_writes_what_the_state_places(served):
+    base, folder = served
+    data = quartet()
+    state = rendered_state(base, data)
+    status, said, _ = call(base, "/api/save", {"midi": b64(data), "state": state, "folder": str(folder), "name": "out.mid",
+                                               "incremental": False, "source": None})
+    assert status == 200
+    assert said == {"path": str((folder / "out.mid")), "name": "out.mid", "next": "out.mid"}
+    written = (folder / "out.mid").read_bytes()
+    assert not (folder / "out.mid.part").exists()
+    original = mido.MidiFile(file=__import__("io").BytesIO(data))
+    after = mido.MidiFile(file=__import__("io").BytesIO(written))
+    assert len(after.tracks) == len(original.tracks) + 4
+    assert after.tracks[:len(original.tracks)] == original.tracks
+    notes = sorted(pitch for track in result_notes(written).values() for pitch, _ in track)
+    assert notes == sorted([84, 86, 76, 77, 64, 62, 45, 43])
+    assert sorted(pitch for pitch, _ in result_notes(written)["Violin 1"]) == [84, 86]
+
+
+def test_incremental_saving_counts_on(served):
+    base, folder = served
+    data = quartet()
+    state = rendered_state(base, data)
+    ask = {"midi": b64(data), "state": state, "folder": str(folder), "name": "out.mid", "incremental": True, "source": None}
+    first = call(base, "/api/save", ask)[1]
+    second = call(base, "/api/save", ask)[1]
+    assert (first["name"], first["next"]) == ("out_001.mid", "out_002.mid")
+    assert (second["name"], second["next"]) == ("out_002.mid", "out_003.mid")
+    assert (folder / "out_001.mid").is_file() and (folder / "out_002.mid").is_file()
+
+
+def test_the_source_is_never_written_over(served):
+    base, folder = served
+    data = quartet()
+    source = folder / "q.mid"
+    source.write_bytes(data)
+    state = rendered_state(base, data)
+    status, said, _ = call(base, "/api/save", {"midi": b64(data), "state": state, "folder": str(folder), "name": "q.mid",
+                                               "incremental": False, "source": str(source)})
+    assert status == 400 and said["error"] == say("save.source")
+    assert source.read_bytes() == data
+
+
+def test_a_dropped_file_is_not_written_over_either(served):
+    base, folder = served
+    data = quartet()
+    (folder / "q.mid").write_bytes(data)
+    state = rendered_state(base, data)
+    status, said, _ = call(base, "/api/save", {"midi": b64(data), "state": state, "folder": str(folder), "name": "q.mid",
+                                               "incremental": False, "source": None})
+    assert status == 400 and said["error"] == say("save.source")
+    assert (folder / "q.mid").read_bytes() == data
+
+
+def test_a_save_with_notes_that_were_never_placed_is_refused(served):
+    base, folder = served
+    data = quartet()
+    state = opened_state(base, data, ("vn1", "vn2", "va", "vc"))
+    status, said, _ = call(base, "/api/save", {"midi": b64(data), "state": state, "folder": str(folder), "name": "o.mid",
+                                               "incremental": False, "source": None})
+    assert status == 400 and said["error"] == say("save.unplaced")
+    assert not (folder / "o.mid").exists()
+
+
+def test_a_deleted_note_counts_as_placed(served):
+    base, folder = served
+    data = quartet()
+    state = rendered_state(base, data)
+    state["placement"]["1:0"] = []
+    status, _, _ = call(base, "/api/save", {"midi": b64(data), "state": state, "folder": str(folder), "name": "o.mid",
+                                            "incremental": False, "source": None})
+    assert status == 200
+
+
+@pytest.mark.parametrize("name, folder, key", [
+    ("", None, "save.empty"),
+    ("a/b.mid", None, "save.characters"),
+    ("o.mid", "missing", "save.no_folder"),
+], ids=["empty name", "a slash in the name", "no folder"])
+def test_what_cannot_be_saved(served, name, folder, key):
+    base, where = served
+    data = quartet()
+    state = rendered_state(base, data)
+    ask = {"midi": b64(data), "state": state, "folder": str(where / folder) if folder else str(where), "name": name,
+           "incremental": False, "source": None}
+    status, said, _ = call(base, "/api/save", ask)
+    assert status == 400
+    expected = say(key, "ko", characters="/") if key == "save.characters" else say(key)
+    assert said["error"] == expected
+
+
+def test_a_name_that_is_a_folder_cannot_be_written(served):
+    base, folder = served
+    data = quartet()
+    (folder / "o.mid").mkdir()
+    state = rendered_state(base, data)
+    status, said, _ = call(base, "/api/save", {"midi": b64(data), "state": state, "folder": str(folder), "name": "o.mid",
+                                               "incremental": False, "source": None})
+    assert status == 400 and said["error"].startswith(say("save.cannot_write", "ko", name="o.mid", why="").split("(")[0])
+    assert not (folder / "o.mid.part").exists()
+
+
+def test_the_soundfont_is_served(served):
+    base, _ = served
+    status, body, headers = call(base, "/api/soundfont")
+    assert status == 200 and headers["Content-Type"] == "application/octet-stream"
+    file = WEB.parent / "soundfonts" / "MuseScore_General.sf3"
+    assert int(headers["Content-Length"]) == len(body) == file.stat().st_size
+    assert body[:4] == b"RIFF"
+
+
+def test_status_says_whether_there_is_a_soundfont(served, monkeypatch):
+    """The page plays with the SoundFont unless there is none: the status tells it so without a
+    request that fails."""
+    base, tmp_path = served
+    assert call(base, "/api/status")[1]["soundfont"] is True
+    monkeypatch.setattr(server_module, "SOUNDFONT", tmp_path / "none.sf3")
+    assert call(base, "/api/status")[1]["soundfont"] is False
+    assert call(base, "/api/soundfont")[0] == 404
+
+
+# ---------------------------------------------------------------------------------------------
+# the work on a file, kept and given back
+
+def keep(base, data, name="q.mid", targets=("vn1", "vc"), page=None, **changes):
+    """The state of some work on `data`, sent to be kept on the count the open answers; returns (the
+    key, the state as sent)."""
+    state = opened_state(base, data, targets)
+    state["placement"] = {"1:0": ["t1"], "1:1": ["t1"]}
+    state["manual"] = {"1:0": ["t1"]}
+    state.update(changes)
+    opened = call(base, "/api/open", {"name": name, "midi": b64(data)})[1]
+    status, said, _ = call(base, "/api/session", {"key": opened["key"], "name": name, "state": state, "count": opened["kept"],
+                                                  "page": page if page is not None else {"mix": {"t:t1": {"mute": True}}}})
+    assert (status, said) == (200, {"saved": True, "count": opened["kept"] + 1})
+    return opened["key"], state
+
+
+def kept_file(folder, key, unfit=False):
+    return folder / "home" / "sessions" / f"{key}{'.unfit' if unfit else ''}.json"
+
+
+def test_open_gives_the_key_and_no_session_at_first(served):
+    base, _ = served
+    status, opened, _ = call(base, "/api/open", {"name": "q.mid", "midi": b64(quartet())})
+    assert status == 200 and len(opened["key"]) == 32
+    assert opened["session"] is None and opened["sessionLost"] is False and opened["kept"] == 0
+    assert opened["sessionNewer"] is False
+    assert not (served[1] / "home").exists()  # opening writes nothing
+
+
+def test_a_save_names_the_count_it_builds_on_and_is_answered_the_next(served):
+    base, folder = served
+    data = quartet()
+    opened = call(base, "/api/open", {"name": "q.mid", "midi": b64(data)})[1]
+    work = {"key": opened["key"], "name": "q.mid", "state": opened["state"], "page": {}}
+    assert call(base, "/api/session", {**work, "count": 0})[:2] == (200, {"saved": True, "count": 1})
+    assert json.loads(kept_file(folder, opened["key"]).read_text(encoding="utf-8"))["count"] == 1
+    assert call(base, "/api/session", {**work, "count": 1})[:2] == (200, {"saved": True, "count": 2})
+    stored = json.loads(kept_file(folder, opened["key"]).read_text(encoding="utf-8"))
+    assert stored["count"] == 2 and stored["version"] == 3
+    for fresh in (False, True):
+        assert call(base, "/api/open", {"name": "q.mid", "midi": b64(data), "fresh": fresh})[1]["kept"] == 2
+
+
+def test_a_save_on_a_count_that_is_no_longer_what_is_kept_is_refused_and_stores_nothing(served):
+    """Two pages opened the piece (count 1); one of them keeps its work (count 2): the other's next
+    save, still on 1, would replace that work with what it never saw."""
+    base, folder = served
+    data = quartet()
+    key, _ = keep(base, data)
+    first = call(base, "/api/open", {"name": "q.mid", "midi": b64(data)})[1]
+    assert first["kept"] == 1
+    call(base, "/api/session", {"key": key, "name": "q.mid", "state": first["session"]["state"], "page": {"mix": {}}, "count": 1})
+    before = kept_file(folder, key).read_bytes()
+    status, said, _ = call(base, "/api/session", {"key": key, "name": "q.mid", "state": first["state"], "page": {}, "count": 1},
+                           headers={"X-Language": "en"})
+    assert status == 409 and said["error"] == say("session.elsewhere", "en")
+    assert kept_file(folder, key).read_bytes() == before
+    assert sorted(path.name for path in kept_file(folder, key).parent.iterdir()) == [f"{key}.json"]
+
+
+def test_a_stored_file_without_a_count_counts_as_1(served):
+    base, folder = served
+    data = quartet()
+    key = call(base, "/api/open", {"name": "q.mid", "midi": b64(data)})[1]["key"]
+    kept_file(folder, key).parent.mkdir(parents=True)
+    kept_file(folder, key).write_text(json.dumps({"version": 1, "name": "q.mid", "state": {"divisi": 2}, "page": {}}), encoding="utf-8")
+    opened = call(base, "/api/open", {"name": "q.mid", "midi": b64(data)})[1]
+    assert opened["kept"] == 1 and opened["session"]["state"]["divisi"] == 2
+    work = {"key": key, "name": "q.mid", "state": opened["state"], "page": {}}
+    assert call(base, "/api/session", {**work, "count": 0})[0] == 409
+    assert call(base, "/api/session", {**work, "count": 1})[:2] == (200, {"saved": True, "count": 2})
+
+
+REFUSED_SAVES = ["session.elsewhere", "session.newer"]
+
+
+@pytest.mark.parametrize("key", REFUSED_SAVES)
+def test_the_sentence_of_a_refused_save_speaks_of_the_piece_never_of_this_file(key):
+    for language, piece, never in (("ko", "이 곡", "이 파일"), ("en", "this piece", "this file"), ("ja", "この曲", "このファイル")):
+        said = say(key, language)
+        assert piece in said and never not in said and "MIDI" not in said, f"{language}: {said}"
+
+
+@pytest.mark.parametrize("count", [-1, 1.5, "1", None, True, [1]])
+def test_a_count_that_is_no_whole_number_of_0_or_more_is_refused(served, count):
+    base, folder = served
+    ask = {"key": "c" * 32, "name": "q.mid", "state": {}, "page": {}, "count": count}
+    status, said, _ = call(base, "/api/session", ask, headers={"X-Language": "en"})
+    assert status == 400 and said["error"] == say("request.bad", "en")
+    assert not (folder / "home").exists()
+
+
+def test_two_saves_on_the_same_count_at_once_one_is_kept_and_one_refused(served, monkeypatch):
+    base, folder = served
+    data = quartet()
+    key, _ = keep(base, data)
+    real, meet = server_module.userdata.load_session, threading.Barrier(2)
+
+    def slow(key):  # (each reads what is kept, then waits a little before it compares)
+        found = real(key)
+        time.sleep(0.1)
+        return found
+
+    monkeypatch.setattr(server_module.userdata, "load_session", slow)
+    answers = []
+
+    def save(who):
+        meet.wait()
+        answers.append((who, call(base, "/api/session", {"key": key, "name": who, "state": {}, "page": {}, "count": 1})))
+
+    threads = [threading.Thread(target=save, args=(who,)) for who in ("a.mid", "b.mid")]
+    [thread.start() for thread in threads]
+    [thread.join() for thread in threads]
+    statuses = sorted(answer[1][0] for answer in answers)
+    assert statuses == [200, 409]
+    kept_by = next(who for who, answer in answers if answer[0] == 200)
+    stored = json.loads(kept_file(folder, key).read_text(encoding="utf-8"))
+    assert stored["name"] == kept_by and stored["count"] == 2
+
+
+def test_a_session_posted_is_given_back_when_the_file_opens_again_on_any_server(served):
+    base, _ = served
+    data = quartet()
+    key, state = keep(base, data)
+    other = serve()
+    try:
+        status, opened, _ = call(f"http://127.0.0.1:{other.server_address[1]}", "/api/open", {"name": "again.mid", "midi": b64(data)})
+    finally:
+        stop(other)
+    assert status == 200 and opened["key"] == key and opened["sessionLost"] is False
+    session = opened["session"]
+    assert session["state"] == state_to_json(state_from_json(state, parse_midi(data)))
+    assert session["state"]["manual"] == {"1:0": ["t1"]} and len(session["state"]["targets"]) == 2
+    assert session["page"] == {"mix": {"t:t1": {"mute": True}}}
+    assert set(session["aside"]) == {"1", "2", "3", "4"}
+    assert opened["state"]["targets"] == []
+    stored = json.loads((served[1] / "home" / "sessions" / f"{key}.json").read_text(encoding="utf-8"))
+    assert stored["version"] == 3 and stored["name"] == "q.mid"
+
+
+def test_the_result_file_opens_with_the_session_of_its_original(served):
+    base, folder = served
+    data = quartet()
+    key, state = keep(base, data)
+    state = rendered_state(base, data)
+    call(base, "/api/session", {"key": key, "name": "q.mid", "state": state, "page": {}, "count": 1})
+    saved = call(base, "/api/save", {"midi": b64(data), "state": state, "folder": str(folder), "name": "out.mid",
+                                     "incremental": False, "source": None})[1]
+    status, opened, _ = call(base, "/api/open", {"path": saved["path"]})
+    assert status == 200 and opened["key"] == key
+    session = opened["session"]
+    assert [t["id"] for t in session["state"]["targets"]] == [t["id"] for t in state["targets"]]
+    assert session["state"]["placement"] == state["placement"]
+    made = [id for id, source in session["state"]["sources"].items() if id not in state["sources"]]
+    assert len(made) == 4 and all(session["state"]["sources"][id]["removed"] for id in made)
+
+
+def test_fresh_opens_without_the_session(served):
+    base, folder = served
+    data = quartet()
+    key, _ = keep(base, data)
+    path = folder / "q.mid"
+    path.write_bytes(data)
+    status, opened, _ = call(base, "/api/open", {"path": str(path), "fresh": True})
+    assert status == 200 and opened["key"] == key and opened["session"] is None and opened["sessionLost"] is False
+    assert call(base, "/api/open", {"path": str(path)})[1]["session"] is not None
+
+
+def stored_file(base, folder, data, text):
+    """A file put where the work on `data` is kept, as `text` (or that as JSON): its key."""
+    key = call(base, "/api/open", {"name": "q.mid", "midi": b64(data)})[1]["key"]
+    where = folder / "home" / "sessions"
+    where.mkdir(parents=True, exist_ok=True)
+    (where / f"{key}.json").write_text(text if isinstance(text, str) else json.dumps(text), encoding="utf-8")
+    return key
+
+
+@pytest.mark.parametrize("stored, lost", [
+    ({"version": 1, "state": {"manual": {"1:0": ["nothing"]}}, "page": {}}, True),
+    ({"version": 1, "state": {"sources": {"99": {}}}, "page": {}}, True),
+    ({"version": 1, "state": [1], "page": {}}, True),
+    ("this is not json", True),
+    ({"version": 1, "page": {}}, True),
+    ({"state": {"divisi": 2}}, False),
+], ids=["manual at a target that is not there", "a source that is not there", "a state that is a list", "not JSON",
+        "no state", "an older shape without a version"])
+def test_a_session_that_does_not_fit_the_file_is_dropped_and_said(served, stored, lost):
+    base, folder = served
+    data = quartet()
+    stored_file(base, folder, data, stored)
+    status, opened, _ = call(base, "/api/open", {"name": "q.mid", "midi": b64(data)})
+    assert status == 200 and opened["sessionLost"] is lost
+    if lost:
+        assert opened["session"] is None and opened["kept"] == 0
+    else:
+        assert opened["session"]["state"]["divisi"] == 2 and opened["session"]["page"] == {} and opened["kept"] == 1
+
+
+# ---------------------------------------------------------------------------------------------
+# kept work of another version, and kept work that does not fit
+
+def test_the_version_written_is_the_programs_own(served):
+    base, folder = served
+    key, _ = keep(base, quartet())
+    # 3: the page's part holds the clefs of the targets (work kept by 2 has none)
+    assert server_module.userdata.SESSION_VERSION == 3
+    assert json.loads(kept_file(folder, key).read_text(encoding="utf-8"))["version"] == 3
+
+
+def test_work_kept_by_version_1_is_taken_up_as_it_is_and_not_written_by_being_opened(served):
+    base, folder = served
+    data = quartet()
+    page = {"mix": {"t:t1": {"mute": True}}, "rendered": {"key": "k", "overflow": None}}
+    key = stored_file(base, folder, data, {"version": 1, "count": 4, "name": "q.mid", "state": {"divisi": 2}, "page": page})
+    before = kept_file(folder, key).read_bytes()
+    for fresh in (False, True):
+        status, opened, _ = call(base, "/api/open", {"name": "q.mid", "midi": b64(data), "fresh": fresh})
+        assert status == 200 and opened["sessionNewer"] is False and opened["sessionLost"] is False and opened["kept"] == 4
+    opened = call(base, "/api/open", {"name": "q.mid", "midi": b64(data)})[1]
+    assert opened["session"]["state"]["divisi"] == 2 and opened["session"]["page"] == page
+    assert kept_file(folder, key).read_bytes() == before
+    # the next save writes it as version 3, with the engine in the page's part
+    work = {"key": key, "name": "q.mid", "state": opened["session"]["state"], "page": {**page, "engine": "model"}, "count": 4}
+    assert call(base, "/api/session", work)[:2] == (200, {"saved": True, "count": 5})
+    stored = json.loads(kept_file(folder, key).read_text(encoding="utf-8"))
+    assert stored["version"] == 3 and stored["page"]["engine"] == "model"
+
+
+NEWER = {"version": 4, "count": 5, "name": "q.mid", "state": {"divisi": 2, "what": "a field of a later version"}, "page": {"more": 1}}
+
+
+def test_kept_work_of_a_newer_version_is_not_taken_up_and_no_save_writes_over_it(served):
+    base, folder = served
+    data = quartet()
+    key = stored_file(base, folder, data, NEWER)
+    before = kept_file(folder, key).read_bytes()
+    for fresh in (False, True):
+        status, opened, _ = call(base, "/api/open", {"name": "q.mid", "midi": b64(data), "fresh": fresh})
+        assert status == 200 and opened["session"] is None and opened["sessionLost"] is False
+        assert opened["sessionNewer"] is True and opened["kept"] == 0
+    for count, lost in ((0, False), (5, False), (0, True)):
+        ask = {"key": key, "name": "q.mid", "state": opened["state"], "page": {}, "count": count, "lost": lost, "midi": b64(data)}
+        status, said, _ = call(base, "/api/session", ask, headers={"X-Language": "en"})
+        assert status == 409 and said["error"] == say("session.newer", "en"), (count, lost)
+    assert kept_file(folder, key).read_bytes() == before
+    assert sorted(path.name for path in kept_file(folder, key).parent.iterdir()) == [f"{key}.json"]
+
+
+@pytest.mark.parametrize("version", ["none", "4", 3.5, None, True, 1, 1.0, 2, 2.0, 3, 3.0, 0, -3],
+                         ids=["no version", "a string", "3.5", "null", "true", "1", "1.0", "2", "2.0", "3", "3.0", "0", "below 0"])
+def test_a_stored_file_without_a_version_or_with_one_that_is_no_whole_number_above_3_is_read(served, version):
+    base, folder = served
+    data = quartet()
+    stored = {"count": 3, "state": {"divisi": 2}, "page": {}}
+    if version != "none":
+        stored["version"] = version
+    stored_file(base, folder, data, stored)
+    opened = call(base, "/api/open", {"name": "q.mid", "midi": b64(data)})[1]
+    assert opened["sessionNewer"] is False and opened["session"]["state"]["divisi"] == 2 and opened["kept"] == 3
+
+
+def test_a_version_of_4_written_as_4_0_is_newer(served):
+    base, folder = served
+    data = quartet()
+    stored_file(base, folder, data, {**NEWER, "version": 4.0})
+    assert call(base, "/api/open", {"name": "q.mid", "midi": b64(data)})[1]["sessionNewer"] is True
+
+
+UNFIT = [
+    {"version": 1, "count": 3, "name": "q.mid", "state": {"manual": {"1:0": ["nothing"]}}, "page": {}},
+    {"version": 1, "name": "q.mid", "state": {"sources": {"99": {}}}, "page": {}},
+    "this is not json",
+]
+UNFIT_IDS = ["with a count of its own", "without a count", "not JSON"]
+
+
+def lost_save(base, key, data, state, count=0, name="q.mid", **more):
+    ask = {"key": key, "name": name, "state": state, "page": {}, "count": count, "lost": True, "midi": b64(data), **more}
+    return call(base, "/api/session", ask, headers={"X-Language": "en"})
+
+
+@pytest.mark.parametrize("unfit", UNFIT, ids=UNFIT_IDS)
+def test_the_save_that_follows_an_unfit_state_sets_it_aside_and_is_kept_as_1(served, unfit):
+    base, folder = served
+    data = quartet()
+    key = stored_file(base, folder, data, unfit)
+    before = kept_file(folder, key).read_bytes()
+    opened = call(base, "/api/open", {"name": "q.mid", "midi": b64(data)})[1]
+    assert opened["sessionLost"] is True and opened["kept"] == 0
+    assert lost_save(base, key, data, opened["state"])[:2] == (200, {"saved": True, "count": 1})
+    assert kept_file(folder, key, unfit=True).read_bytes() == before
+    stored = json.loads(kept_file(folder, key).read_text(encoding="utf-8"))
+    assert stored["count"] == 1 and stored["state"] == opened["state"]
+    again = call(base, "/api/open", {"name": "q.mid", "midi": b64(data)})[1]
+    assert again["sessionLost"] is False and again["kept"] == 1
+
+
+def test_an_older_unfit_file_is_replaced_by_the_newer_one(served):
+    base, folder = served
+    data = quartet()
+    key = stored_file(base, folder, data, UNFIT[0])
+    kept_file(folder, key, unfit=True).write_text("set aside earlier", encoding="utf-8")
+    before = kept_file(folder, key).read_bytes()
+    opened = call(base, "/api/open", {"name": "q.mid", "midi": b64(data)})[1]
+    assert lost_save(base, key, data, opened["state"])[0] == 200
+    assert kept_file(folder, key, unfit=True).read_bytes() == before
+
+
+def test_a_save_that_says_lost_when_nothing_is_kept_simply_stores(served):
+    base, folder = served
+    data = quartet()
+    opened = call(base, "/api/open", {"name": "q.mid", "midi": b64(data)})[1]
+    assert lost_save(base, opened["key"], data, opened["state"])[:2] == (200, {"saved": True, "count": 1})
+    assert sorted(path.name for path in kept_file(folder, opened["key"]).parent.iterdir()) == [f"{opened['key']}.json"]
+
+
+def test_a_save_that_says_lost_after_another_page_kept_work_that_fits_is_refused(served):
+    """Two pages opened the piece while what was kept did not fit; one of them set it aside and kept its
+    own work: the other's save, which says lost too, would set that work aside."""
+    base, folder = served
+    data = quartet()
+    key = stored_file(base, folder, data, UNFIT[0])
+    unfit = kept_file(folder, key).read_bytes()
+    opened = call(base, "/api/open", {"name": "q.mid", "midi": b64(data)})[1]
+    assert lost_save(base, key, data, opened["state"], name="first.mid")[0] == 200
+    before = kept_file(folder, key).read_bytes()
+    status, said, _ = lost_save(base, key, data, opened["state"], name="second.mid")
+    assert status == 409 and said["error"] == say("session.elsewhere", "en")
+    assert kept_file(folder, key).read_bytes() == before and kept_file(folder, key, unfit=True).read_bytes() == unfit
+
+
+def test_a_save_that_does_not_say_lost_never_takes_the_place_of_what_does_not_fit(served):
+    """On the count the open answered (0), and for a file that is no JSON object on any count: only the
+    save that says lost sets what does not fit aside."""
+    base, folder = served
+    data = quartet()
+    for unfit in UNFIT:
+        key = stored_file(base, folder, data, unfit)
+        before = kept_file(folder, key).read_bytes()
+        opened = call(base, "/api/open", {"name": "q.mid", "midi": b64(data)})[1]
+        for count in (0, 1) if isinstance(unfit, str) else (0,):
+            ask = {"key": key, "name": "q.mid", "state": opened["state"], "page": {}, "count": count}
+            assert call(base, "/api/session", ask)[0] == 409, (unfit, count)
+        assert kept_file(folder, key).read_bytes() == before
+        assert not kept_file(folder, key, unfit=True).exists()
+
+
+@pytest.mark.parametrize("change", [{"midi": None}, {"midi": "not base64!"}, {"midi": b64(piece())}, {"count": 1}],
+                         ids=["no piece", "not base64", "another piece", "a count above 0"])
+def test_a_save_that_says_lost_without_its_piece_or_on_a_count_is_refused_and_changes_nothing(served, change):
+    base, folder = served
+    data = quartet()
+    key = stored_file(base, folder, data, UNFIT[0])
+    before = kept_file(folder, key).read_bytes()
+    opened = call(base, "/api/open", {"name": "q.mid", "midi": b64(data)})[1]
+    ask = {"key": key, "name": "q.mid", "state": opened["state"], "page": {}, "count": 0, "lost": True, "midi": b64(data), **change}
+    if ask["midi"] is None:
+        del ask["midi"]
+    status, said, _ = call(base, "/api/session", ask, headers={"X-Language": "en"})
+    assert (status, said["error"]) == ((409, say("session.elsewhere", "en")) if "count" in change else (400, say("request.bad", "en")))
+    assert kept_file(folder, key).read_bytes() == before and not kept_file(folder, key, unfit=True).exists()
+
+
+def test_a_fresh_open_says_what_is_kept_as_any_open(served):
+    base, folder = served
+    data = quartet()
+    stored_file(base, folder, data, UNFIT[0])
+    opened = call(base, "/api/open", {"name": "q.mid", "midi": b64(data), "fresh": True})[1]
+    assert opened["session"] is None and opened["sessionLost"] is True and opened["kept"] == 0
+
+
+@pytest.mark.parametrize("change", [
+    {"key": "../x"}, {"key": "A" * 32}, {"key": "abc"}, {"key": 5},
+    {"state": [1]}, {"state": None}, {"page": []}, {"name": 3}, {"lost": "yes"}, {"lost": None},
+], ids=["dots", "capitals", "short", "a number", "state a list", "state none", "page a list", "name a number",
+        "lost a string", "lost none"])
+def test_session_refuses_what_is_no_session(served, change):
+    base, folder = served
+    ask = {"key": "c" * 32, "name": "q.mid", "state": {}, "page": {}, "count": 0, **change}
+    status, said, _ = call(base, "/api/session", ask, headers={"X-Language": "en"})
+    assert status == 400 and said["error"] == say("request.bad", "en")
+    assert not (folder / "home").exists()
+
+
+def test_a_session_that_cannot_be_written_is_said(served):
+    base, folder = served
+    (folder / "home").write_text("a file where the folder should be", encoding="utf-8")
+    status, said, _ = call(base, "/api/session", {"key": "c" * 32, "name": "q.mid", "state": {}, "page": {}, "count": 0}, headers={"X-Language": "en"})
+    assert status == 400 and said["error"].startswith(say("session.cannot_write", "en", why="").split("(")[0])
+
+
+def test_render_and_auto_answer_with_the_notes_that_are_no_music(served):
+    base, _ = served
+    data = make_midi([{"notes": [(0, 0.1, 12, 80), (1, 0.1, 14, 80), (2, 8, 70, 80), (3, 4, 60, 80)]}])
+    state = opened_state(base, data, ("vn1",))
+    _, rendered, _ = call(base, "/api/render", {"midi": b64(data), "state": state})
+    assert rendered["aside"] == {"1": [0, 1]}
+    assert rendered["aside"] == call(base, "/api/aside", {"midi": b64(data), "state": state})[1]["aside"]
+    _, arranged, _ = call(base, "/api/auto", {"midi": b64(data), "state": state})
+    assert arranged["aside"] == {"1": [0, 1]}
+
+
+def test_a_refusal_is_answered_whole_though_the_body_sent_was_large(served):
+    """A request refused before its body was read could lose its answer: the connection was reset
+    with the body still unread."""
+    base, _ = served
+    body = b'{"x": "' + b"a" * 300_000 + b'"}'
+    for _ in range(20):
+        status, said, _ = call(base, "/api/aside", raw=body, content_type="text/plain")
+        assert status == 400 and said["error"] == say("request.not_json")
+
+
+def test_a_session_given_back_has_the_notes_that_are_no_music_of_its_own_state(served):
+    base, _ = served
+    data = make_midi([{"notes": [(0, 0.1, 12, 80), (1, 0.1, 14, 80), (2, 8, 70, 80)]}])
+    state = opened_state(base, data, ("vn1",))
+    state["sources"]["1"]["sift"] = False
+    _, opened, _ = call(base, "/api/open", {"name": "k.mid", "midi": b64(data)})
+    assert opened["aside"] == {"1": [0, 1]}
+    call(base, "/api/session", {"key": opened["key"], "name": "k.mid", "state": state, "page": {}, "count": 0})
+    again = call(base, "/api/open", {"name": "k.mid", "midi": b64(data)})[1]
+    assert again["session"]["aside"] == {"1": []} == call(base, "/api/aside", {"midi": b64(data), "state": state})[1]["aside"]
+
+
+def test_a_session_that_cannot_be_read_just_now_is_not_called_lost(served, monkeypatch):
+    base, folder = served
+    data = quartet()
+    key, _ = keep(base, data)
+
+    def locked(key):
+        raise PermissionError(13, "in use")
+
+    monkeypatch.setattr(server_module.userdata, "load_session", locked)
+    status, said, _ = call(base, "/api/open", {"name": "q.mid", "midi": b64(data)}, headers={"X-Language": "en"})
+    # the sentence names the kept file, whole, so that a person can remove it and open the piece as new
+    kept = folder / "home" / "sessions" / f"{key}.json"
+    assert status == 400 and said["error"] == say("session.cannot_read", "en", file=str(kept), why="in use")
+    status, opened, _ = call(base, "/api/open", {"name": "q.mid", "midi": b64(data), "fresh": True})
+    assert status == 200 and opened["session"] is None and opened["sessionLost"] is False
+
+
+def test_the_sentence_of_a_session_that_cannot_be_read_says_the_way_out():
+    """It names the piece and the file its work is kept in with words that are never the same, so
+    that nothing in it can be read as telling a person to remove the piece."""
+    words = {  # the piece, the file the work is kept in, and what is never said
+        "ko": ("이 곡", "이 곡의 작업을 기억해 둔 파일", ("이 파일", "MIDI")),
+        "en": ("this piece", "the file the work is kept in", ("this file", "MIDI")),
+        "ja": ("この曲", "この曲の作業を保存してあるファイル", ("このファイル", "MIDI")),
+    }
+    for language, (piece, kept, never) in words.items():
+        said = say("session.cannot_read", language, file="C:/u/sessions/k.json", why="in use")
+        assert said.endswith("C:/u/sessions/k.json") and "in use" in said, language
+        assert piece in said and kept in said, f"{language}: {said}"
+        assert not any(word in said for word in never), f"{language}: {said}"
+    english = say("session.cannot_read", "en", file="f", why="w")
+    assert "again" in english and "remov" in english.lower() and "as new" in english
+
+
+@pytest.mark.parametrize("path, headers, status, key", [
+    ("/api/nothing", {}, 404, "request.unknown"),
+    ("/api/aside", {"Origin": "http://evil.example"}, 403, "request.elsewhere"),
+    ("/api/aside", {"Host": "evil.example"}, 403, "request.elsewhere"),
+], ids=["unknown path", "foreign origin", "foreign host"])
+def test_every_refusal_is_answered_whole_though_a_large_body_was_sent(served, path, headers, status, key):
+    base, _ = served
+    body = b'{"x": "' + b"a" * 300_000 + b'"}'
+    for _ in range(10):
+        got, said, _ = call(base, path, raw=body, headers=headers)
+        assert got == status and said["error"] == say(key)
+
+
+def test_a_request_with_no_length_is_answered_whole_though_it_sent_a_body(served):
+    base, _ = served
+    port = int(base.rsplit(":", 1)[1])
+    body = b'{"x": "' + b"a" * 300_000 + b'"}'
+    for _ in range(5):
+        with socket.create_connection(("127.0.0.1", port)) as connection:
+            connection.sendall(f"POST /api/aside HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: application/json\r\n\r\n".encode() + body)
+            answer = b""
+            while chunk := connection.recv(65536):
+                answer += chunk
+                if b"\r\n\r\n" in answer and answer.endswith(b"}"):
+                    break
+        assert answer.startswith(b"HTTP/1.0 400") or answer.startswith(b"HTTP/1.1 400")
+        assert json.loads(answer.split(b"\r\n\r\n", 1)[1])["error"] == say("request.no_length")
+
+
+def test_the_clefs_of_the_page_are_kept_and_given_back_and_version_2_work_has_none(served):
+    base, folder = served
+    data = quartet()
+    old = {"mix": {}, "engine": "rules"}
+    key = stored_file(base, folder, data, {"version": 2, "count": 4, "name": "q.mid", "state": {"divisi": 2}, "page": old})
+    opened = call(base, "/api/open", {"name": "q.mid", "midi": b64(data)})[1]
+    assert opened["sessionNewer"] is False and opened["session"]["page"] == old and "clefs" not in opened["session"]["page"]
+    page = {**old, "clefs": {"t3": "auto"}}
+    work = {"key": key, "name": "q.mid", "state": opened["session"]["state"], "page": page, "count": 4}
+    assert call(base, "/api/session", work)[:2] == (200, {"saved": True, "count": 5})
+    assert call(base, "/api/open", {"name": "q.mid", "midi": b64(data)})[1]["session"]["page"] == page
+
+
+# progress and stop
+
+JOB = "job-12345678"
+
+
+class Slow:
+    """A request that runs on a thread of its own while the test asks the server about it."""
+
+    def __init__(self, base, path, body, release):
+        self.answer, self.release = None, release
+        self.thread = threading.Thread(target=lambda: setattr(self, "answer", call(base, path, body, headers={"X-Language": "en"})))
+
+    def __enter__(self):
+        self.thread.start()
+        return self
+
+    def __exit__(self, *exc):
+        self.release.set()  # (a block that fails before it lets the engine go must not wait for it)
+        self.thread.join(30)
+        assert not self.thread.is_alive()
+
+
+@pytest.fixture
+def running():
+    """The server (not only its address) for a test, and the events a slow engine uses; every event is set at the end,
+    so that a failing assertion leaves no request hanging."""
+    server = serve()
+    started, release = threading.Event(), threading.Event()
+    try:
+        yield server, f"http://127.0.0.1:{server.server_address[1]}", started, release
+    finally:
+        release.set()
+        started.set()
+        stop(server)
+
+
+def waits_for(started, release, real):
+    """A `separate` that writes where it is, tells it has begun, waits to be released, then renders."""
+    def slow(*args, **kwargs):
+        progress.phase("search", 10)
+        progress.done(3)
+        started.set()
+        assert release.wait(30)
+        return real(*args, **kwargs)
+    return slow
+
+
+def until_stopped(started, part=None):
+    """A `separate` (or `auto_targets`, with the part it is in) that works until a stop is asked."""
+    def slow(*args, **kwargs):
+        if part is None:
+            progress.phase("search", 10)
+        else:
+            progress.part(part, 1, 4)
+        started.set()
+        for _ in range(3000):
+            progress.check()
+            time.sleep(0.01)
+        raise AssertionError("no stop came")
+    return slow
+
+
+def a_request(base, with_job=JOB, **more):
+    data = quartet()
+    state = opened_state(base, data, ("vn1", "vn2", "va", "vc"))
+    return {"midi": b64(data), "state": state, **({"job": with_job} if with_job is not None else {}), **more}
+
+
+def test_a_render_with_a_job_answers_progress_while_it_runs_and_none_after(running, monkeypatch):
+    server, base, started, release = running
+    request = a_request(base)
+    monkeypatch.setattr(server_module, "separate", waits_for(started, release, server_module.separate))
+    with Slow(base, "/api/render", request, release) as slow:
+        assert started.wait(30)
+        status, said, _ = call(base, f"/api/progress?job={JOB}")
+        assert (status, said) == (200, {"running": True, "part": "render", "step": 0, "steps": 0, "phase": "search", "done": 3, "total": 10})
+        assert set(server.jobs) == {JOB}
+        release.set()
+    assert slow.answer[0] == 200 and "placement" in slow.answer[1]
+    assert call(base, f"/api/progress?job={JOB}")[1] == {"running": False}
+    assert call(base, "/api/progress?job=no-such-job-1")[1] == {"running": False}
+    assert server.jobs == {}
+
+
+@pytest.mark.parametrize("query", ["", "?job=", "?other=1", f"?job={JOB}&job=x", "?job=%00%ff", "?job=" + "a" * 5000],
+                         ids=["no query", "empty", "another name", "twice", "odd bytes", "long"])
+def test_progress_asked_of_nothing_says_nothing_runs(served, query):
+    base, _ = served
+    assert call(base, "/api/progress" + query)[:2] == (200, {"running": False})
+
+
+def test_a_stop_ends_the_render_with_stopped_and_leaves_nothing_behind(running, monkeypatch):
+    server, base, started, release = running
+    request = a_request(base)
+    monkeypatch.setattr(server_module, "separate", until_stopped(started))
+    with Slow(base, "/api/render", request, release) as slow:
+        assert started.wait(30)
+        assert call(base, "/api/stop", {"job": JOB})[:2] == (200, {"asked": True})
+    assert slow.answer[:2] == (200, {"stopped": True})
+    assert server.jobs == {}
+    assert call(base, "/api/stop", {"job": JOB})[:2] == (200, {"asked": False})
+
+
+def test_a_stop_of_a_job_no_one_runs_asks_nothing_and_another_request_runs_to_its_end(running, monkeypatch):
+    server, base, started, release = running
+    request = a_request(base)
+    monkeypatch.setattr(server_module, "separate", waits_for(started, release, server_module.separate))
+    with Slow(base, "/api/render", request, release) as slow:
+        assert started.wait(30)
+        for name in ("no-such-job-1", "", "x"):
+            assert call(base, "/api/stop", {"job": name})[:2] == (200, {"asked": False})
+        release.set()
+    assert slow.answer[0] == 200 and "placement" in slow.answer[1]
+    assert server.jobs == {}
+
+
+@pytest.mark.parametrize("body", [{}, {"job": None}, {"job": 5}, {"job": ["a"]}, {"job": True}])
+def test_a_stop_without_a_name_is_a_request_that_cannot_be_handled(served, body):
+    base, _ = served
+    status, said, _ = call(base, "/api/stop", body, headers={"X-Language": "en"})
+    assert (status, said) == (400, {"error": say("request.bad", "en")})
+
+
+def test_a_fault_or_a_refusal_leaves_no_job_behind(running, monkeypatch):
+    server, base, started, release = running
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("the engine failed")
+
+    monkeypatch.setattr(server_module, "separate", broken)
+    status, said, _ = call(base, "/api/render", a_request(base))
+    assert status == 500 and "the engine failed" in said["error"] and server.jobs == {}
+    monkeypatch.undo()
+    three = three_lines()
+    refusing = {"midi": b64(three), "state": opened_state(base, three), "job": JOB, "safe": True}
+    status, said, _ = call(base, "/api/auto", refusing)
+    assert status == 400 and "error" in said and server.jobs == {}
+    status, said, _ = call(base, "/api/render", {**a_request(base), "state": 5})
+    assert status == 400 and server.jobs == {}
+
+
+WRONG_NAMES = ["x", "a" * 7, "a" * 65, "a b" + "c" * 6, "abcdefgh!", "ab/cdefgh", "ünicode-name", "", 5, None, True, ["a"], {"a": 1}]
+
+
+def test_a_job_name_that_is_wrong_is_refused_before_anything_is_computed(running, monkeypatch):
+    server, base, started, release = running
+
+    def computed(*args, **kwargs):
+        raise AssertionError("something was computed")
+
+    request = a_request(base)
+    for what in ("parse_midi", "state_from_json", "separate", "auto_targets"):
+        monkeypatch.setattr(server_module, what, computed)
+    for path in ("/api/render", "/api/auto"):
+        for name in WRONG_NAMES:
+            status, said, _ = call(base, path, {**request, "job": name}, headers={"X-Language": "en"})
+            assert (status, said) == (400, {"error": say("request.bad", "en")}), f"{path} with the job {name!r}"
+            assert server.jobs == {}, f"{path} with the job {name!r}"
+
+
+def test_a_job_name_that_a_running_request_holds_is_refused_and_the_first_request_goes_on(running, monkeypatch):
+    server, base, started, release = running
+    request = a_request(base)
+    real = server_module.separate
+    monkeypatch.setattr(server_module, "separate", waits_for(started, release, real))
+    with Slow(base, "/api/render", request, release) as slow:
+        assert started.wait(30)
+        calls = []
+        monkeypatch.setattr(server_module, "parse_midi", lambda *a: calls.append(a))
+        status, said, _ = call(base, "/api/auto", request, headers={"X-Language": "en"})
+        assert (status, said) == (400, {"error": say("request.bad", "en")}) and calls == []
+        assert set(server.jobs) == {JOB}
+        monkeypatch.undo()
+        release.set()
+    assert slow.answer[0] == 200 and server.jobs == {}
+    # (and the name is free again)
+    assert call(base, "/api/render", request)[0] == 200
+
+
+def test_requests_without_a_job_are_as_before(running, monkeypatch):
+    server, base, started, release = running
+    request = a_request(base, with_job=None)
+    seen = []
+    real = server_module.separate
+
+    def watched(*args, **kwargs):
+        seen.append(dict(server.jobs))
+        progress.phase("search", 10)  # (nobody watches: nothing is written, nothing is asked)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(server_module, "separate", watched)
+    for path in ("/api/render", "/api/auto"):
+        status, said, _ = call(base, path, request)
+        assert status == 200 and "placement" in said and server.jobs == {}
+    assert seen == [{}, {}]
+
+
+@pytest.mark.parametrize("headers", [{"Host": "evil.example"}, {"Origin": "http://evil.example"}, {"Sec-Fetch-Site": "cross-site"}],
+                         ids=["another host", "another origin", "another site"])
+def test_the_new_routes_refuse_requests_from_elsewhere(running, monkeypatch, headers):
+    server, base, started, release = running
+    request = a_request(base)
+    monkeypatch.setattr(server_module, "separate", waits_for(started, release, server_module.separate))
+    with Slow(base, "/api/render", request, release) as slow:
+        assert started.wait(30)
+        status, said, _ = call(base, f"/api/progress?job={JOB}", headers={"X-Language": "en", **headers})
+        assert (status, said) == (403, {"error": say("request.elsewhere", "en")})
+        status, said, _ = call(base, "/api/stop", {"job": JOB}, headers={"X-Language": "en", **headers})
+        assert (status, said) == (403, {"error": say("request.elsewhere", "en")})
+        assert set(server.jobs) == {JOB}
+        release.set()
+    assert slow.answer[0] == 200  # (it was not stopped)
+
+
+def test_a_stop_takes_json_only(running, monkeypatch):
+    server, base, started, release = running
+    monkeypatch.setattr(server_module, "separate", waits_for(started, release, server_module.separate))
+    with Slow(base, "/api/render", a_request(base), release) as slow:
+        assert started.wait(30)
+        status, _, _ = call(base, "/api/stop", raw=json.dumps({"job": JOB}).encode(), content_type="text/plain")
+        assert status == 400
+        release.set()
+    assert slow.answer[0] == 200
+
+
+def test_auto_arrange_answers_stopped_too_and_its_last_render_is_part_render(running, monkeypatch):
+    server, base, started, release = running
+    request = a_request(base)
+    real_targets, real = server_module.auto_targets, server_module.separate
+
+    def chosen(*args, **kwargs):
+        progress.part("choice", 1, 4)
+        return real_targets(*args, **kwargs)
+
+    monkeypatch.setattr(server_module, "auto_targets", chosen)
+    monkeypatch.setattr(server_module, "separate", waits_for(started, release, real))
+    with Slow(base, "/api/auto", request, release) as slow:
+        assert started.wait(30)
+        said = call(base, f"/api/progress?job={JOB}")[1]
+        assert said["running"] is True and said["part"] == "render" and said["step"] == 0 and said["phase"] == "search"
+        release.set()
+    assert slow.answer[0] == 200 and "placement" in slow.answer[1] and server.jobs == {}
+
+    started.clear()
+    monkeypatch.setattr(server_module, "auto_targets", until_stopped(started, "choice"))
+    with Slow(base, "/api/auto", request, release) as slow:
+        assert started.wait(30)
+        assert call(base, f"/api/progress?job={JOB}")[1]["part"] == "choice"
+        assert call(base, "/api/stop", {"job": JOB})[1] == {"asked": True}
+    assert slow.answer[:2] == (200, {"stopped": True}) and server.jobs == {}
+
+
+def test_a_stop_ends_that_job_only_and_another_runs_to_its_end(running, monkeypatch):
+    server, base, started, release = running
+    first, second = a_request(base), a_request(base, with_job="other-job-1234")
+    real, begun = server_module.separate, threading.Semaphore(0)
+
+    def either_stoppable(*args, **kwargs):
+        progress.phase("search", 10)
+        begun.release()
+        while not release.is_set():
+            progress.check()
+            time.sleep(0.01)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(server_module, "separate", either_stoppable)
+    with Slow(base, "/api/render", first, release) as stopped, Slow(base, "/api/render", second, release) as goes_on:
+        assert begun.acquire(timeout=30) and begun.acquire(timeout=30)
+        assert set(server.jobs) == {JOB, "other-job-1234"}
+        assert call(base, "/api/stop", {"job": JOB})[:2] == (200, {"asked": True})
+        stopped.thread.join(30)
+        assert stopped.answer[:2] == (200, {"stopped": True})
+        assert set(server.jobs) == {"other-job-1234"}
+        release.set()
+    assert goes_on.answer[0] == 200 and "placement" in goes_on.answer[1]
+    assert server.jobs == {}

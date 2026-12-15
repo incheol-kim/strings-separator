@@ -1,0 +1,614 @@
+{
+ "source": "orchestra",
+ "licence": "CC0-1.0",
+ "origin": "https://github.com/MarkGotham/Hauptstimme",
+ "commit": "9309b15c44b8e1e8c5ebce5b88173a16f72dd243",
+ "files": [
+  {
+   "path": "LICENSE",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/LICENSE",
+   "bytes": 1068,
+   "sha256": "e9420b07d0268f65164bf69e43ec7602c071020881be05e11234a1dbfd82526f"
+  },
+  {
+   "path": "README.md",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/README.md",
+   "bytes": 9618,
+   "sha256": "cefecd3d85791950f9841b187a307e490c15183faecff43d8b650d13a0570026"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/01/Bach_BWV.232_01.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/01/Bach_BWV.232_01.mxl",
+   "bytes": 173019,
+   "sha256": "636c663bba43c03435234d568c12828d571ed6f8a05cf70d55574d2b9a9039b0"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/02/Bach_BWV.232_02.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/02/Bach_BWV.232_02.mxl",
+   "bytes": 47671,
+   "sha256": "37ffe6769ca61e9cfb3ea1c42f60e7a6c00641e3d77e0c67cc077a12a12912b6"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/03/Bach_BWV.232_03.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/03/Bach_BWV.232_03.mxl",
+   "bytes": 63064,
+   "sha256": "6d2e774cc2e76cf486e846a8e0343ade088c01c4a7be1bc9dfb2e45b49dd5297"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/04/Bach_BWV.232_04.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/04/Bach_BWV.232_04.mxl",
+   "bytes": 202072,
+   "sha256": "5734109ae2549e51a8919c2c0f22df9c20ae1fdfa4c8768f026265afb7f13e89"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/05/Bach_BWV.232_05.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/05/Bach_BWV.232_05.mxl",
+   "bytes": 59735,
+   "sha256": "d9f1ec14015a57a13619d76d6e94734794963bf4a8aa9b3e5078b0f621bcf553"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/06/Bach_BWV.232_06.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/06/Bach_BWV.232_06.mxl",
+   "bytes": 53268,
+   "sha256": "7dcc70a9709aabd899081dc4dc7d35d61b1b448ff8fa86f53df536ce9ce94f47"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/07a/Bach_BWV.232_07a.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/07a/Bach_BWV.232_07a.mxl",
+   "bytes": 70636,
+   "sha256": "a4970858347e5904bdd6e044a9d59f525817323fd4159125b41066bd2c956372"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/07b/Bach_BWV.232_07b.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/07b/Bach_BWV.232_07b.mxl",
+   "bytes": 48220,
+   "sha256": "a0817627f0fc13078165b4646b507bde49dac51bb4068d13d4459c74c73d16d1"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/08/Bach_BWV.232_08.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/08/Bach_BWV.232_08.mxl",
+   "bytes": 54056,
+   "sha256": "0e1d1043caa844968fd6261e71c1797b7fcdb493bef57ce31b1cf9372ff01c18"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/09a/Bach_BWV.232_09a.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/09a/Bach_BWV.232_09a.mxl",
+   "bytes": 55835,
+   "sha256": "9780fcb1302f33713c92c29bcb782cda9319081110e45f2d71b26e82251af1c3"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/09b/Bach_BWV.232_09b.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/09b/Bach_BWV.232_09b.mxl",
+   "bytes": 179667,
+   "sha256": "cd99617c136285165e3167164ed4b4f66c22f19c091fc3f9bf56e77f3372d24c"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/10/Bach_BWV.232_10.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/10/Bach_BWV.232_10.mxl",
+   "bytes": 27982,
+   "sha256": "58903d72d7ce9ea00e94d5760794c5f5b66996d88aa20c4c3fc2468d661a9fa4"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/11/Bach_BWV.232_11.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/11/Bach_BWV.232_11.mxl",
+   "bytes": 50898,
+   "sha256": "da70ef90dcc812489278d73d4645a73874bb385f1aef6a642b64646bc5b77d52"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/12/Bach_BWV.232_12.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/12/Bach_BWV.232_12.mxl",
+   "bytes": 61458,
+   "sha256": "4e18ec1a11e0a319bd857fc3936d1ae0485fdf87bc69c9dd6c75f911be09de85"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/13/Bach_BWV.232_13.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/13/Bach_BWV.232_13.mxl",
+   "bytes": 25284,
+   "sha256": "399a04f359df697a77cd8ba136c80de0dbddfe1cd1ba88fc179ae758cd6495b9"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/14/Bach_BWV.232_14.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/14/Bach_BWV.232_14.mxl",
+   "bytes": 27728,
+   "sha256": "da43ec23c4041f8dd99c73ee0b62494aa1b5c7bde3a3cd43578e0f538df51d4d"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/15/Bach_BWV.232_15.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/15/Bach_BWV.232_15.mxl",
+   "bytes": 154214,
+   "sha256": "8d2e4f9de9468c756db75fc6bcb305144eb679b2455f61a7277cc72f891175ec"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/16/Bach_BWV.232_16.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/16/Bach_BWV.232_16.mxl",
+   "bytes": 43941,
+   "sha256": "fc4f4559e7bbd80727326b5e972f1f4a1e830557440a55864fed8b13c2e9e973"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/17/Bach_BWV.232_17.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/17/Bach_BWV.232_17.mxl",
+   "bytes": 145841,
+   "sha256": "fe89b423663a7b8e02303a36604b4c9b3ea3d0112bd2966bc24ff8ac22df4a43"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/18/Bach_BWV.232_18.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/18/Bach_BWV.232_18.mxl",
+   "bytes": 151212,
+   "sha256": "1c51690ffa378a3f16d88c98f2577a36077abc579288e070266f7204a9027eaf"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/19,21/Bach_BWV.232_19,21.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/19%2C21/Bach_BWV.232_19%2C21.mxl",
+   "bytes": 99904,
+   "sha256": "0f0feb7840aebe7c072745f89257e1d05f4fb74b92485c34e5f2393457d09749"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/20/Bach_BWV.232_20.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/20/Bach_BWV.232_20.mxl",
+   "bytes": 25200,
+   "sha256": "c6255ef617664e0ede90b9fc1c7803b6d69bf70222f57ec81d5e67003d5d3708"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/22/Bach_BWV.232_22.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/22/Bach_BWV.232_22.mxl",
+   "bytes": 20453,
+   "sha256": "3b732dea64792d15e601b20e8aca55de1cfe3c7a961d4b3995c107cad9b8f0e7"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/23/Bach_BWV.232_23.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/23/Bach_BWV.232_23.mxl",
+   "bytes": 51961,
+   "sha256": "3825ea6b08a8c3ca11717a7c2d9ee175db9cd70ff07214f9315f17fd6fa6b217"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/Brandenburg_Concerto_No.3,_BWV.1048/1/Bach_BWV.1048_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.3%2C_BWV.1048/1/Bach_BWV.1048_1.mxl",
+   "bytes": 184086,
+   "sha256": "750e8897580a243732415b3d452bf42872b2a52d739007efeb6108f7904b0c8f"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/Brandenburg_Concerto_No.3,_BWV.1048/2/Bach_BWV.1048_2.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.3%2C_BWV.1048/2/Bach_BWV.1048_2.mxl",
+   "bytes": 3045,
+   "sha256": "7e8493d4403bf01ec9c1747c79383d285a7e7a76c05cddb221bba0dc9ef6a6c1"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/Brandenburg_Concerto_No.3,_BWV.1048/3/Bach_BWV.1048_3.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.3%2C_BWV.1048/3/Bach_BWV.1048_3.mxl",
+   "bytes": 86122,
+   "sha256": "a9982936545dfae36a6d1572c2a2228ac0998fbbdb2c57ef2af0fcf9282d9db1"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/Brandenburg_Concerto_No.4,_BWV.1049/1/Bach_BWV.1049_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/1/Bach_BWV.1049_1.mxl",
+   "bytes": 158998,
+   "sha256": "caaea72f821ba33825e0adac509992e9d2cfd10e23b6b7be8ffbed67ba2aae3e"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/Brandenburg_Concerto_No.4,_BWV.1049/2/Bach_BWV.1049_2.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/2/Bach_BWV.1049_2.mxl",
+   "bytes": 41618,
+   "sha256": "a96022ed61eb5444ad05a19145b1849abcb8e7da9a2137e507e150a67a116952"
+  },
+  {
+   "path": "data/Bach,_Johann_Sebastian/Brandenburg_Concerto_No.4,_BWV.1049/3/Bach_BWV.1049_3.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/3/Bach_BWV.1049_3.mxl",
+   "bytes": 102366,
+   "sha256": "a6a202fb0f051e2e0b947e88c4a0e01a68cfa45883a540569403b1cb6aaa5145"
+  },
+  {
+   "path": "data/Beach,_Amy/Symphony_in_E_minor_(Gaelic),_Op.32/1/Beach_Op.32_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beach%2C_Amy/Symphony_in_E_minor_%28Gaelic%29%2C_Op.32/1/Beach_Op.32_1.mxl",
+   "bytes": 677985,
+   "sha256": "3cf6433108e1c0601763f66e659e0525f716cfb1059bba37671779f43cbd7abf"
+  },
+  {
+   "path": "data/Beach,_Amy/Symphony_in_E_minor_(Gaelic),_Op.32/2/Beach_Op.32_2.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beach%2C_Amy/Symphony_in_E_minor_%28Gaelic%29%2C_Op.32/2/Beach_Op.32_2.mxl",
+   "bytes": 252363,
+   "sha256": "7b7e3c9767bf83ec822555940e400643d4749c14b6b1c72adcf3eccce9ddf976"
+  },
+  {
+   "path": "data/Beach,_Amy/Symphony_in_E_minor_(Gaelic),_Op.32/3/Beach_Op.32_3.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beach%2C_Amy/Symphony_in_E_minor_%28Gaelic%29%2C_Op.32/3/Beach_Op.32_3.mxl",
+   "bytes": 295737,
+   "sha256": "63484fff8c18d41f5015fd7b8166abfdab642b84fbe983fbbaaef4f185ce42ec"
+  },
+  {
+   "path": "data/Beach,_Amy/Symphony_in_E_minor_(Gaelic),_Op.32/4/Beach_Op.32_4.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beach%2C_Amy/Symphony_in_E_minor_%28Gaelic%29%2C_Op.32/4/Beach_Op.32_4.mxl",
+   "bytes": 655867,
+   "sha256": "cef34a68214145ab384842da62f55772b7b7657a8b21ffa583047ef26f000853"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.1,_Op.21/1/Beethoven_Op.21_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.1%2C_Op.21/1/Beethoven_Op.21_1.mxl",
+   "bytes": 280224,
+   "sha256": "7e50f5df82095ad1f23d6d6fadd2be5ca3f77af634c6310d3e3eefe4bf5b3bdb"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.1,_Op.21/2/Beethoven_Op.21_2.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.1%2C_Op.21/2/Beethoven_Op.21_2.mxl",
+   "bytes": 164284,
+   "sha256": "3ca6d1a44ce70e0c38ff01f29669c23c36a1f90682f08bafe94160e22f9fa9f1"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.1,_Op.21/3/Beethoven_Op.21_3.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.1%2C_Op.21/3/Beethoven_Op.21_3.mxl",
+   "bytes": 77303,
+   "sha256": "e1a08bd4b568c7d087179a2ec6571c2eccdef3e12d9f2275ce5bd0e1a22f9fb7"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.1,_Op.21/4/Beethoven_Op.21_4.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.1%2C_Op.21/4/Beethoven_Op.21_4.mxl",
+   "bytes": 191555,
+   "sha256": "d7ca8281b3c53b71b438a899ddb40b845d5e87a87719f8e3e5b9505a028471f6"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.2,_Op.36/1/Beethoven_Op.36_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.2%2C_Op.36/1/Beethoven_Op.36_1.mxl",
+   "bytes": 398043,
+   "sha256": "46ed3befb4cfe45131f426d3d31dae2ad0ef75cf1617e419ac8e752254d11ddc"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.2,_Op.36/2/Beethoven_Op.36_2.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.2%2C_Op.36/2/Beethoven_Op.36_2.mxl",
+   "bytes": 229670,
+   "sha256": "7586544848f6734609360db91999d6b6c61d0ec129770425bab31904cf897caf"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.2,_Op.36/3/Beethoven_Op.36_3.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.2%2C_Op.36/3/Beethoven_Op.36_3.mxl",
+   "bytes": 68759,
+   "sha256": "7736eeea1c4ce01cbd5f80ca68b7bf7d4a45f51e32ebbffe9b12b2128e3d32d0"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.2,_Op.36/4/Beethoven_Op.36_4.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.2%2C_Op.36/4/Beethoven_Op.36_4.mxl",
+   "bytes": 314141,
+   "sha256": "844eb3702b7cfc89ee75d7c7f604ba096255ce94157092e8bceee66dd5dd17d8"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.3,_Op.55/1/Beethoven_Op.55_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.3%2C_Op.55/1/Beethoven_Op.55_1.mxl",
+   "bytes": 529901,
+   "sha256": "0ccd03a36b5a37e7affe1eb0d6ad9b5e8cc26159a7a3e7a20e63f4af70ae50eb"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.3,_Op.55/2/Beethoven_Op.55_2.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.3%2C_Op.55/2/Beethoven_Op.55_2.mxl",
+   "bytes": 270756,
+   "sha256": "35f77448c9d43e8ab5a234186ebd5dd5f9c759e87be61cc42b4604382285fb12"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.3,_Op.55/3/Beethoven_Op.55_3.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.3%2C_Op.55/3/Beethoven_Op.55_3.mxl",
+   "bytes": 216478,
+   "sha256": "b4491fc8e8c512c95272103d2051ed0ee966aa26abcb0dbfeb049e1421220677"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.3,_Op.55/4/Beethoven_Op.55_4.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.3%2C_Op.55/4/Beethoven_Op.55_4.mxl",
+   "bytes": 399370,
+   "sha256": "0513cf6ef1273d42a9eace0e09bb1b7871d9b744fa7839d9a4a3449ba975b4bb"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.4,_Op.60/1/Beethoven_Op.60_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.4%2C_Op.60/1/Beethoven_Op.60_1.mxl",
+   "bytes": 329476,
+   "sha256": "d52313fef23fbbc0aa8952634d3d9bb9d04f3a760584e888e49a39f8f2dc725b"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.4,_Op.60/2/Beethoven_Op.60_2.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.4%2C_Op.60/2/Beethoven_Op.60_2.mxl",
+   "bytes": 178837,
+   "sha256": "ecef655c160a18b6da51f0faa3f718e5088aed02a3bb13605c55c5dbb7e9617a"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.4,_Op.60/3/Beethoven_Op.60_3.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.4%2C_Op.60/3/Beethoven_Op.60_3.mxl",
+   "bytes": 134639,
+   "sha256": "e7de5cf3efd67d6fdab78d76c0c9a5e7bb405d40de5aaf538313340e1d6a61e0"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.4,_Op.60/4/Beethoven_Op.60_4.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.4%2C_Op.60/4/Beethoven_Op.60_4.mxl",
+   "bytes": 232834,
+   "sha256": "99bd981671d5fac5b4350d2ee55cd27e3a1dfe93388324cf341c29dd8a39b94a"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.5,_Op.67/1/Beethoven_Op.67_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.5%2C_Op.67/1/Beethoven_Op.67_1.mxl",
+   "bytes": 232765,
+   "sha256": "62b72bb1ab6ea50f6ed6ba4be990164722f720b85b7148e033f754a8b34906e2"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.5,_Op.67/2/Beethoven_Op.67_2.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.5%2C_Op.67/2/Beethoven_Op.67_2.mxl",
+   "bytes": 205688,
+   "sha256": "df4391c2395295f6ab8c6154bf00c2c3407f2d1cb1a2180e2dd87cf7472e039f"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.5,_Op.67/3/Beethoven_Op.67_3.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.5%2C_Op.67/3/Beethoven_Op.67_3.mxl",
+   "bytes": 172043,
+   "sha256": "af08083c5ce61850e8fbf81672b3ccadb0d81f5038fc70a099309419dca55c02"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.5,_Op.67/4/Beethoven_Op.67_4.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.5%2C_Op.67/4/Beethoven_Op.67_4.mxl",
+   "bytes": 475694,
+   "sha256": "b49228260678d8094c66a8a4ecb10aa446434a777f77a95cbda070e2b0df9060"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.6,_Op.68/1/Beethoven_Op.68_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.6%2C_Op.68/1/Beethoven_Op.68_1.mxl",
+   "bytes": 291972,
+   "sha256": "d8ed168e7e504d3df7842c7657c1067cf17cac099550a44cb8d092380049e61a"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.6,_Op.68/2/Beethoven_Op.68_2.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.6%2C_Op.68/2/Beethoven_Op.68_2.mxl",
+   "bytes": 295869,
+   "sha256": "cef25c2a422bd158f09de0473d9cca011dc7be2fba9dff93656a308bc93e6571"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.6,_Op.68/3/Beethoven_Op.68_3.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.6%2C_Op.68/3/Beethoven_Op.68_3.mxl",
+   "bytes": 131116,
+   "sha256": "75c59677852e229834a3d1c64dd2b1f3360be22d6ca0990bef04cb3efbff1466"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.6,_Op.68/4/Beethoven_Op.68_4.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.6%2C_Op.68/4/Beethoven_Op.68_4.mxl",
+   "bytes": 146297,
+   "sha256": "431b2758b0bfe43a6974392a08584f9b49136597a7fe1afe7d0f1bb7ac285c72"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.6,_Op.68/5/Beethoven_Op.68_5.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.6%2C_Op.68/5/Beethoven_Op.68_5.mxl",
+   "bytes": 281436,
+   "sha256": "e0865e0c7ae88c527f6641edde0becff8331d5270f5b4a5df717c7fca66735ad"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.7,_Op.92/1/Beethoven_Op.92_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.7%2C_Op.92/1/Beethoven_Op.92_1.mxl",
+   "bytes": 461827,
+   "sha256": "64abd066b7c7c6c59c52c544c20fb32c6fdcfa117fb81ac239fe2c0f682f8960"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.7,_Op.92/2/Beethoven_Op.92_2.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.7%2C_Op.92/2/Beethoven_Op.92_2.mxl",
+   "bytes": 202251,
+   "sha256": "b96058897fc65bf40286683dbac937a2c7dcff76cca8085e44be6728648bbf18"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.7,_Op.92/3/Beethoven_Op.92_3.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.7%2C_Op.92/3/Beethoven_Op.92_3.mxl",
+   "bytes": 344240,
+   "sha256": "01f60deb406f1c6aac7e90d89602230f59d38d89aee73d1d854db05a8fa81c0a"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.7,_Op.92/4/Beethoven_Op.92_4.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.7%2C_Op.92/4/Beethoven_Op.92_4.mxl",
+   "bytes": 363084,
+   "sha256": "b7952a7df05e0b61d41410f591337aed56c5a3a1f8a1c9b7783d615d76502aa9"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.8,_Op.93/1/Beethoven_Op.93_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.8%2C_Op.93/1/Beethoven_Op.93_1.mxl",
+   "bytes": 305217,
+   "sha256": "ca185148ea953659a494bcf5745066c5c6fcde0191dcd811e2bb4b542c2168ad"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.8,_Op.93/2/Beethoven_Op.93_2.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.8%2C_Op.93/2/Beethoven_Op.93_2.mxl",
+   "bytes": 130806,
+   "sha256": "acd767c830c09d37520e25c9f2500dc4f1fac3fb2c4cb05b31475fe768ae4665"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.8,_Op.93/3/Beethoven_Op.93_3.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.8%2C_Op.93/3/Beethoven_Op.93_3.mxl",
+   "bytes": 86343,
+   "sha256": "cb1a09a4a2857c0a55d313f5dcb6c6805a49207f8146bdf87de557e7b16c603b"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.8,_Op.93/4/Beethoven_Op.93_4.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.8%2C_Op.93/4/Beethoven_Op.93_4.mxl",
+   "bytes": 416050,
+   "sha256": "d6787c9ce4379cae4b8f9121bda2901aad1857f11d29f03623e4ff194e5c3f03"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.9,_Op.125/1/Beethoven_Op.125_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.9%2C_Op.125/1/Beethoven_Op.125_1.mxl",
+   "bytes": 664915,
+   "sha256": "cf08b715b3aed1395b9f6aefad50e912a21652c10041d10055fde0591ddc0be1"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.9,_Op.125/2/Beethoven_Op.125_2.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.9%2C_Op.125/2/Beethoven_Op.125_2.mxl",
+   "bytes": 358442,
+   "sha256": "ebc7f1d8a65f0c9c0abc319781f3fd013d5e64a5c51d864e111b4ffef3795234"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.9,_Op.125/3/Beethoven_Op.125_3.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.9%2C_Op.125/3/Beethoven_Op.125_3.mxl",
+   "bytes": 257333,
+   "sha256": "a43f26ba7b610ccf7756c0e496ff5a5284591e368b79065679e9d0c56c5f5176"
+  },
+  {
+   "path": "data/Beethoven,_Ludwig_van/Symphony_No.9,_Op.125/4/Beethoven_Op.125_4.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Beethoven%2C_Ludwig_van/Symphony_No.9%2C_Op.125/4/Beethoven_Op.125_4.mxl",
+   "bytes": 1200879,
+   "sha256": "42ee9e7ec4f863b84f6b3ec62c377f18e0ba80fec49affbf0edc94cc0ccd3fe7"
+  },
+  {
+   "path": "data/Boulanger,_Lili/D'un_matin_de_printemps/D'un_matin_de_printemps.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Boulanger%2C_Lili/D%27un_matin_de_printemps/D%27un_matin_de_printemps.mxl",
+   "bytes": 397641,
+   "sha256": "5d9991aaf8030647a20c06d85fff056a6a7774a75d1a98ef1c0cd14add17d655"
+  },
+  {
+   "path": "data/Brahms,_Johannes/Ein_Deutsches_Requiem,_Op.45/1/Brahms_Op.45_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Brahms%2C_Johannes/Ein_Deutsches_Requiem%2C_Op.45/1/Brahms_Op.45_1.mxl",
+   "bytes": 149685,
+   "sha256": "d5bb531ecb6293bb65e26669559f505a49038033381caf2171bd099ee38cc208"
+  },
+  {
+   "path": "data/Brahms,_Johannes/Symphony_No.1,_Op.68/1/Brahms_Op.68_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Brahms%2C_Johannes/Symphony_No.1%2C_Op.68/1/Brahms_Op.68_1.mxl",
+   "bytes": 516125,
+   "sha256": "da24e4b5fe0993090369cdaf2054cdb70e496cdcdea2ab62839548d0f3502d97"
+  },
+  {
+   "path": "data/Brahms,_Johannes/Symphony_No.1,_Op.68/2/Brahms_Op.68_2.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Brahms%2C_Johannes/Symphony_No.1%2C_Op.68/2/Brahms_Op.68_2.mxl",
+   "bytes": 148307,
+   "sha256": "2985a781eb970b5917a464bc4fbbc008f45d32637468269618a02201db8706fa"
+  },
+  {
+   "path": "data/Brahms,_Johannes/Symphony_No.1,_Op.68/3/Brahms_Op.68_3.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Brahms%2C_Johannes/Symphony_No.1%2C_Op.68/3/Brahms_Op.68_3.mxl",
+   "bytes": 174683,
+   "sha256": "441c4d657122707b6368a96cdabd69419edb297a1dd38c281196126006f0603f"
+  },
+  {
+   "path": "data/Brahms,_Johannes/Symphony_No.1,_Op.68/4/Brahms_Op.68_4.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Brahms%2C_Johannes/Symphony_No.1%2C_Op.68/4/Brahms_Op.68_4.mxl",
+   "bytes": 595609,
+   "sha256": "aabe18fb068c6f87e1f73815383da181df194082177bdd75c49f425d436762fb"
+  },
+  {
+   "path": "data/Brahms,_Johannes/Symphony_No.2,_Op.73/1/Brahms_Op.73_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Brahms%2C_Johannes/Symphony_No.2%2C_Op.73/1/Brahms_Op.73_1.mxl",
+   "bytes": 467200,
+   "sha256": "504d4466888d5e075b95d84822aec498c1d2db70784fb5345d71d305c3a0c5b1"
+  },
+  {
+   "path": "data/Brahms,_Johannes/Symphony_No.2,_Op.73/2/Brahms_Op.73_2.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Brahms%2C_Johannes/Symphony_No.2%2C_Op.73/2/Brahms_Op.73_2.mxl",
+   "bytes": 181712,
+   "sha256": "afc8402bdf426fc1b3f889e11f102cd676c24fb64fb6c9a3b13a4d4d1ddb1381"
+  },
+  {
+   "path": "data/Brahms,_Johannes/Symphony_No.2,_Op.73/3/Brahms_Op.73_3.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Brahms%2C_Johannes/Symphony_No.2%2C_Op.73/3/Brahms_Op.73_3.mxl",
+   "bytes": 148332,
+   "sha256": "01e1ddbce71dca57d607b716d494bfcc6a6c933ab8a1ad139ac7c5192042abc8"
+  },
+  {
+   "path": "data/Brahms,_Johannes/Symphony_No.2,_Op.73/4/Brahms_Op.73_4.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Brahms%2C_Johannes/Symphony_No.2%2C_Op.73/4/Brahms_Op.73_4.mxl",
+   "bytes": 509592,
+   "sha256": "9cdfd35659aeaf0068efb3872e114d1d39cf4b2f7f07cdb9f234564f2b12fb5f"
+  },
+  {
+   "path": "data/Brahms,_Johannes/Symphony_No.3,_Op.90/1/Brahms_Op.90_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Brahms%2C_Johannes/Symphony_No.3%2C_Op.90/1/Brahms_Op.90_1.mxl",
+   "bytes": 364295,
+   "sha256": "769bc9c40aef3fab8c1175d76ecdf12e19e08ffd18d1bc208bfb59e4c815804d"
+  },
+  {
+   "path": "data/Brahms,_Johannes/Symphony_No.3,_Op.90/2/Brahms_Op.90_2.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Brahms%2C_Johannes/Symphony_No.3%2C_Op.90/2/Brahms_Op.90_2.mxl",
+   "bytes": 158383,
+   "sha256": "293d0b543f15af0133719837b062dfa273912a1aea5674a6012b51e8e3bc1427"
+  },
+  {
+   "path": "data/Brahms,_Johannes/Symphony_No.3,_Op.90/3/Brahms_Op.90_3.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Brahms%2C_Johannes/Symphony_No.3%2C_Op.90/3/Brahms_Op.90_3.mxl",
+   "bytes": 144426,
+   "sha256": "c2d33f9dcaaf8d88afd439a1e539e4d395d740cadb6147194d09f233be8190c3"
+  },
+  {
+   "path": "data/Brahms,_Johannes/Symphony_No.3,_Op.90/4/Brahms_Op.90_4.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Brahms%2C_Johannes/Symphony_No.3%2C_Op.90/4/Brahms_Op.90_4.mxl",
+   "bytes": 417646,
+   "sha256": "6bad318c87eabff548a1cfc5f243a3278a1a2c9ad1af8053282516886f4dc468"
+  },
+  {
+   "path": "data/Brahms,_Johannes/Symphony_No.4,_Op.98/1/Brahms_Op.98_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Brahms%2C_Johannes/Symphony_No.4%2C_Op.98/1/Brahms_Op.98_1.mxl",
+   "bytes": 504265,
+   "sha256": "d97637c4b1e9f130a49754c93e8e8fa174d9a474eab64db4978c5af8ea11cb09"
+  },
+  {
+   "path": "data/Brahms,_Johannes/Symphony_No.4,_Op.98/2/Brahms_Op.98_2.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Brahms%2C_Johannes/Symphony_No.4%2C_Op.98/2/Brahms_Op.98_2.mxl",
+   "bytes": 213458,
+   "sha256": "7663703d4abb9cd2525716c261f3a95d900db8cce04932c8fc2322809a6e4720"
+  },
+  {
+   "path": "data/Brahms,_Johannes/Symphony_No.4,_Op.98/3/Brahms_Op.98_3.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Brahms%2C_Johannes/Symphony_No.4%2C_Op.98/3/Brahms_Op.98_3.mxl",
+   "bytes": 352902,
+   "sha256": "bc130f8c3b9245572c96865a404c4f1c3d7c63e5c8554d8fb7a826ffe18ce889"
+  },
+  {
+   "path": "data/Brahms,_Johannes/Symphony_No.4,_Op.98/4/Brahms_Op.98_4.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Brahms%2C_Johannes/Symphony_No.4%2C_Op.98/4/Brahms_Op.98_4.mxl",
+   "bytes": 375130,
+   "sha256": "6a293d53c12b84f5436a211a1d14280c290597a42b8676e3f5cdc61dfb201406"
+  },
+  {
+   "path": "data/Bruckner,_Anton/Symphony_No.5,_WAB.105/1/Bruckner_WAB.105_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bruckner%2C_Anton/Symphony_No.5%2C_WAB.105/1/Bruckner_WAB.105_1.mxl",
+   "bytes": 647125,
+   "sha256": "37469bc0c673d126478952d4223f09881606592d9434ecc05c996caf8bb47ccd"
+  },
+  {
+   "path": "data/Bruckner,_Anton/Symphony_No.5,_WAB.105/2/Bruckner_WAB.105_2.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bruckner%2C_Anton/Symphony_No.5%2C_WAB.105/2/Bruckner_WAB.105_2.mxl",
+   "bytes": 301014,
+   "sha256": "e8ee8489ef5c514960dd8aeee8a8c7387ebaa1554f96dbdd8d9c2075c883d0e1"
+  },
+  {
+   "path": "data/Bruckner,_Anton/Symphony_No.5,_WAB.105/3a/Bruckner_WAB.105_3a_Scherzo.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bruckner%2C_Anton/Symphony_No.5%2C_WAB.105/3a/Bruckner_WAB.105_3a_Scherzo.mxl",
+   "bytes": 301508,
+   "sha256": "53c4d081c99ff0c3518fa9ab76ce2688c018f566ceb07774989e18498f75a849"
+  },
+  {
+   "path": "data/Bruckner,_Anton/Symphony_No.5,_WAB.105/3b/Bruckner_WAB.105_3b_Trio.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bruckner%2C_Anton/Symphony_No.5%2C_WAB.105/3b/Bruckner_WAB.105_3b_Trio.mxl",
+   "bytes": 82287,
+   "sha256": "6d27fe56747484d4fabddae5afc84166a907e3c1e9be2b5196bf85eac5bbc029"
+  },
+  {
+   "path": "data/Bruckner,_Anton/Symphony_No.5,_WAB.105/4/Bruckner_WAB.105_4.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bruckner%2C_Anton/Symphony_No.5%2C_WAB.105/4/Bruckner_WAB.105_4.mxl",
+   "bytes": 827670,
+   "sha256": "74bb9a3c7ea1e1ac785e89e18a5bced66acccba5b36c3f8989cbce29475926f9"
+  },
+  {
+   "path": "data/Haydn,_Franz/Symphony_No.104/1/Haydn_104_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Haydn%2C_Franz/Symphony_No.104/1/Haydn_104_1.mxl",
+   "bytes": 199975,
+   "sha256": "987d10452403c25de41c600c4eace6544fa54c289b5b513b8f21d234ca64bbe5"
+  },
+  {
+   "path": "data/Schubert,_Franz/Symphony_No.5,_D.485/1/Schubert_D.485_1.mxl",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Schubert%2C_Franz/Symphony_No.5%2C_D.485/1/Schubert_D.485_1.mxl",
+   "bytes": 177686,
+   "sha256": "2ad27c0a35c1371f9f7c33d6e79af3794c3778a74634674835cecb1fed6770a1"
+  },
+  {
+   "path": "data/composers.tsv",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/composers.tsv",
+   "bytes": 1759,
+   "sha256": "8270cfe8f856af3f0b120b24e6112ff7842477bd2c7ab96d9c8ce01ce6b27835"
+  },
+  {
+   "path": "data/scores.tsv",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/scores.tsv",
+   "bytes": 7244,
+   "sha256": "b9836fb747deac7586df75413479353f944a10426841f855b3291f1f37d92e83"
+  },
+  {
+   "path": "data/sets.tsv",
+   "url": "https://raw.githubusercontent.com/MarkGotham/Hauptstimme/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/sets.tsv",
+   "bytes": 3030,
+   "sha256": "cae292912c29fedcba8555075de2fcf5911a67ca032a8af272c211284b7043cf"
+  }
+ ]
+}
