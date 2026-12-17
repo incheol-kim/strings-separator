@@ -1,7 +1,8 @@
 // Sound: playing, the mix, the listen toggles, the SoundFont. (No one hears anything here: what is
 // looked at is the player's state. The headless browser runs an AudioContext, muted.)
 
-import { LOOK, typed, COUNT_REQUESTS, asked, said, message, listening } from './helpers.mjs';
+import { WINDOW } from '../browser.mjs';
+import { LOOK, BALLOON, holding, typed, COUNT_REQUESTS, asked, said, message, listening } from './helpers.mjs';
 
 export default function (step, ctx) {
 const { piece } = ctx;
@@ -39,21 +40,20 @@ step('a file opens listening to its sources; its first auto-arrange leaves the t
 step('#play plays, Space pauses and goes on from there, #stop goes back to the beginning; the clock and the playhead go along', async (page) => {
   await page.evaluate(`(async () => { ${loaded}; })()`); // (the SoundFont's samples for the new targets, made ready in the background)
   await page.click('#play');
-  // (the first press of a page starts the audio clock, which may take a moment more to run: the clock
-  // is given up to 1.5 s more to leave 0:00.0)
+  // (the first press of a page starts the audio clock, which may take a moment to run: waited for until the tick
+  // has left 0 and the clock 0:00.0, at most 5 s)
   const playing = await page.evaluate(`(async () => {
-    await pause(0.4);
-    const at = { ...${playerIs}, line: getComputedStyle(document.getElementById('playhead')).display, button: document.getElementById('play').textContent };
-    for (let tries = 0; document.getElementById('clock').textContent === '0:00.0' && tries < 15; tries++) await pause(0.1);
-    return { ...at, clock: document.getElementById('clock').textContent };
+    await until(() => separator.player.tick() > 0 && document.getElementById('clock').textContent !== '0:00.0', 5);
+    return { ...${playerIs}, line: getComputedStyle(document.getElementById('playhead')).display, button: document.getElementById('play').textContent };
   })()`);
-  if (!playing.playing || !(playing.tick > 0) || playing.clock === '0:00.0' || playing.line === 'none') throw new Error(`after #play (playing and tick at 400 ms, the clock within 1.9 s): ${JSON.stringify(playing)}`);
+  if (!playing.playing || !(playing.tick > 0) || playing.clock === '0:00.0' || playing.line === 'none') throw new Error(`after #play (waited at most 5 s for the tick to leave 0 and the clock 0:00.0): ${JSON.stringify(playing)}`);
   await page.key('Space');
+  // (0.3 s of a paused player: that it does not move in that time is what is tested)
   const paused = await page.evaluate(`(async () => { const was = ${playerIs}; await pause(0.3); return { was, now: ${playerIs} }; })()`);
   if (paused.was.playing || paused.now.tick !== paused.was.tick || paused.was.tick < playing.tick) throw new Error(`after Space: ${JSON.stringify(paused)}`);
   await page.key('Space');
-  const again = await page.evaluate(`(async () => { await pause(0.3); return ${playerIs}; })()`);
-  if (!again.playing || !(again.tick > paused.was.tick)) throw new Error(`Space again, after a pause at tick ${paused.was.tick}: ${JSON.stringify(again)}`);
+  const again = await page.evaluate(`(async () => { await until(() => separator.player.playing && separator.player.tick() > ${paused.was.tick}, 5); return ${playerIs}; })()`);
+  if (!again.playing || !(again.tick > paused.was.tick)) throw new Error(`Space again, after a pause at tick ${paused.was.tick} (waited at most 5 s for the tick to pass it): ${JSON.stringify(again)}`);
   await page.click('#stop');
   const stopped = await page.evaluate(playerIs);
   if (stopped.playing || stopped.tick !== 0 || stopped.clock !== '0:00.0') throw new Error(`after #stop: ${JSON.stringify(stopped)}`);
@@ -225,7 +225,7 @@ step('a press on the ruler moves the playing (while playing it goes on from ther
     if (wrong.length || !line.shown || line.off > 1.5) throw new Error(`at ${width} px, ${theme}: ${wrong.join('; ')} ${JSON.stringify(line)}`);
     await context.shot(`sketch-playhead-${width}-${theme}`);
   }
-  await page.size(1600, 950);
+  await page.size(WINDOW.width, WINDOW.height);
   // while playing, a press goes on from where it was pressed (0.3 s later: less than two quarters on)
   await page.click('#play');
   const quarter = await press(0.25);
@@ -487,7 +487,7 @@ step("with no SoundFont on the server the page plays with the synth: the SoundFo
   if (seen.faded) throw new Error('#sound is on, yet its word is faded as if it were off');
   await page.move(0, 400);
   await page.hover('#sound');
-  const balloon = await page.evaluate(`(async () => { await pause(0.7); const box = document.getElementById('balloon'); return box.hidden ? null : box.textContent; })()`);
+  const balloon = await page.evaluate(BALLOON);
   if (balloon !== (await said(page, 'tip.sound.none'))) throw new Error(`the balloon of #sound says ${JSON.stringify(balloon)}`);
   await context.shot('no-soundfont-balloon');
   // #sound-status: a notice, not a problem (no `bad`), said again in another language
@@ -508,7 +508,7 @@ step("with no SoundFont on the server the page plays with the synth: the SoundFo
     if (status.text !== (await said(page, 'sound.none')) || status.bad || wrong.length) throw new Error(`at ${width} px, ${theme}, ${language}: #sound-status ${JSON.stringify(status)}; ${wrong.join('; ')}`);
     await context.shot(`no-soundfont-${width}-${theme}-${language}`);
   }
-  await page.size(1600, 950);
+  await page.size(WINDOW.width, WINDOW.height);
   await page.move(0, 400);
   await page.click('#play');
   const played = await page.evaluate(`(async () => { await pause(0.4); return ${playerIs}; })()`);
@@ -558,7 +558,7 @@ step('a SoundFont that cannot be had: the page falls back to the synth by itself
     if (now.text !== (await fallback()) || !now.bad || wrong.length || !room) throw new Error(`at ${width} px, ${theme}, ${language}: #sound-status ${JSON.stringify(now)}, within #g-play ${room}; ${wrong.join('; ')}`);
     await context.shot(`sound-status-${width}-${theme}-${language}`);
   }
-  await page.size(1600, 950);
+  await page.size(WINDOW.width, WINDOW.height);
   // the SoundFont chosen again, and had this time: nothing more to say
   const again = await page.evaluate(`(async () => {
     window.fetch = window.realFetch;
@@ -608,14 +608,8 @@ step("the owner's choice of the synth is kept: the next visit fetches nothing; c
 });
 
 step('#sound shows the sound that is set from the first moment, and nothing of "no SoundFont" before the server has said so', async (page, context) => {
-  // (the server's status held back for 3 seconds, so that the page is seen before it has answered)
-  const undo = await page.beforeEveryLoad(`(() => {
-    const fetched = window.fetch;
-    window.fetch = async (address, ...rest) => {
-      if (String(address) === '/api/status') await new Promise((resolve) => setTimeout(resolve, 3000));
-      return fetched(address, ...rest);
-    };
-  })()`);
+  // (the server's status held back until the step lets it go, window.letGo.status: the page is seen before it has answered)
+  const undo = await page.beforeEveryLoad(holding('window.fetch', 'status', { only: "String(args[0]) === '/api/status'" }));
   const look = `({ shown: document.getElementById('sound').value, set: separator.player.wanted, answered: document.getElementById('version').textContent !== '',
                   off: document.querySelector('#sound option[value="soundfont"]').disabled, balloon: document.getElementById('sound').dataset.tipText ?? null })`;
   try {
@@ -624,7 +618,7 @@ step('#sound shows the sound that is set from the first moment, and nothing of "
       await page.go(`${context.base}/`, 0.5);
       const early = await page.evaluate(look);
       if (early.answered || early.shown !== early.set || early.off || early.balloon !== null) throw new Error(`before the status answered (kept: ${kept}): ${JSON.stringify(early)}`);
-      const later = await page.evaluate(`(async () => { for (let tries = 0; document.getElementById('version').textContent === '' && tries < 100; tries++) await pause(0.1); return ${look}; })()`);
+      const later = await page.evaluate(`(async () => { window.letGo.status(); await until(() => document.getElementById('version').textContent !== '', 10); return ${look}; })()`);
       if (!later.answered || later.shown !== later.set || later.shown !== (kept ?? 'soundfont') || later.off) throw new Error(`once the status answered (kept: ${kept}): ${JSON.stringify(later)}`);
     }
   } finally {

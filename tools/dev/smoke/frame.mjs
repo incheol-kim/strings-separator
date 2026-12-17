@@ -4,7 +4,8 @@
 // language, help, theme and zoom at the right end of the message row.
 
 import fs from 'node:fs';
-import { settled, LOOK, language, themed } from './helpers.mjs';
+import { WINDOW } from '../browser.mjs';
+import { settled, LOOK, BALLOON, language, themed } from './helpers.mjs';
 
 export default function (step, ctx) {
 const { piece } = ctx;
@@ -109,7 +110,7 @@ step('a file opened by its path shows its track, its name, and a message', async
   if (!seen.left.includes('S1') || !seen.left.includes('Sketch')) throw new Error(`the row's left side says "${seen.left}"`);
   if (seen.file !== 'mozart-k525-2.one.mid') throw new Error(`#file-name says "${seen.file}"`);
   if (!seen.message) throw new Error('#message is empty');
-  await context.shot(`sketch-1600-${await page.evaluate('document.documentElement.dataset.theme')}`);
+  await context.shot(`sketch-${WINDOW.width}-${await page.evaluate('document.documentElement.dataset.theme')}`);
 });
 
 step("the row's canvas shows the notes in the track's colour", async (page) => {
@@ -146,7 +147,7 @@ step('zoom: +, fit, Ctrl+wheel about the pointer, Shift+wheel scrolls', async (p
     const x = 300, view = separator.S.view;
     const under = view.scrollTick + x / view.pxPerTick, was = view.pxPerTick;
     document.querySelector('#tracks .row canvas').dispatchEvent(new WheelEvent('wheel', { deltaY: -100, ctrlKey: true, clientX: ruler.left + x, clientY: ruler.bottom + 20, bubbles: true, cancelable: true }));
-    await pause(0.1);
+    await drawn();
     return { was, now: view.pxPerTick, under, after: view.scrollTick + x / view.pxPerTick };
   })()`);
   if (!(wheeled.now > wheeled.was) || Math.abs(wheeled.after - wheeled.under) * wheeled.now > 1) {
@@ -156,7 +157,7 @@ step('zoom: +, fit, Ctrl+wheel about the pointer, Shift+wheel scrolls', async (p
   const scrolled = await page.evaluate(`(async () => {
     const from = separator.S.view.scrollTick;
     document.querySelector('#tracks .row canvas').dispatchEvent(new WheelEvent('wheel', { deltaY: 200, shiftKey: true, bubbles: true, cancelable: true }));
-    await pause(0.2);
+    await drawn(); // (the scroll's event comes with the next frame)
     return { from, to: separator.S.view.scrollTick };
   })()`);
   if (!(scrolled.to > scrolled.from)) throw new Error(`Shift+wheel left the view at tick ${scrolled.from} (${scrolled.to})`);
@@ -179,7 +180,7 @@ step('three languages, and a dark and a light theme', async (page, context) => {
   await page.click('#theme');
   const after = await page.evaluate('document.documentElement.dataset.theme');
   if (!['dark', 'light'].includes(after) || after === before) throw new Error(`the theme went from "${before}" to "${after}"`);
-  await context.shot(`sketch-1600-${after}-ko`);
+  await context.shot(`sketch-${WINDOW.width}-${after}-ko`);
   await page.click('#theme');
 });
 
@@ -203,7 +204,7 @@ step('the page holds together at 1500 and 1000 pixels, in both themes and the th
       select.value = ${JSON.stringify(language)};
       select.dispatchEvent(new Event('change'));
       if (document.documentElement.dataset.theme !== ${JSON.stringify(theme)}) document.getElementById('theme').click();
-      await pause(0.3);
+      await drawn();
     })()`);
     const wrong = await page.evaluate(LOOK);
     if (wrong.length) throw new Error(`at ${width} px, ${theme}, ${language}: ${wrong.join('; ')}`);
@@ -213,7 +214,7 @@ step('the page holds together at 1500 and 1000 pixels, in both themes and the th
   for (let times = 0; times < 7; times++) await page.click('#zoom-in');
   await context.shot('coriolan-1500-dark-ja-zoomed');
   await page.click('#zoom-fit');
-  await page.size(1600, 950);
+  await page.size(WINDOW.width, WINDOW.height);
 });
 
 step('no element has a title attribute, and the page has complained of nothing', async (page) => {
@@ -255,7 +256,6 @@ step('a file that is no MIDI is refused in the message line, and the open file s
 });
 
 step('a help balloon comes under the pointer in the page\'s language, and not when switched off', async (page, context) => {
-  const balloon = `(async () => { await pause(0.7); const box = document.getElementById('balloon'); return box.hidden ? null : box.textContent; })()`;
   const expected = async (language) => page.evaluate(`(async () => {
     const select = document.getElementById('language');
     select.value = ${JSON.stringify(language)};
@@ -266,14 +266,15 @@ step('a help balloon comes under the pointer in the page\'s language, and not wh
     const want = await expected(language);
     await page.move(0, 400);
     await page.hover('#open');
-    const shown = await page.evaluate(balloon);
+    const shown = await page.evaluate(BALLOON);
     if (shown !== want) throw new Error(`in ${language} the balloon of #open says ${JSON.stringify(shown)}, not ${JSON.stringify(want)}`);
   }
   await context.shot('balloon-en');
   await page.move(0, 400);
   await page.click('#tips');
   await page.hover('#open');
-  const off = await page.evaluate(balloon);
+  // (none comes: its time is what is tested, longer than the 450 ms a balloon waits for)
+  const off = await page.evaluate(`(async () => { await pause(0.7); const box = document.getElementById('balloon'); return box.hidden ? null : box.textContent; })()`);
   await page.click('#tips');
   if (off !== null) throw new Error(`with the balloons off, #open still shows ${JSON.stringify(off)}`);
 });
@@ -308,7 +309,7 @@ step("the program's name, its version and the link to its repository stand at th
   await page.evaluate(themed('dark'));
   await page.evaluate(language('ko'));
   const empty = await page.evaluate(BAR);
-  console.log(`  (with no file open, at 1600 px in ko the bar takes ${empty.rows} rows: ${JSON.stringify(empty.widths)})`);
+  console.log(`  (with no file open, at ${WINDOW.width} px in ko the bar takes ${empty.rows} rows: ${JSON.stringify(empty.widths)})`);
   if (barWrong(empty)) throw new Error(`with no file open: ${barWrong(empty)}`);
   await page.evaluate(`separator.openPath(${JSON.stringify(piece('sketch'))})`);
   const rows = {};
@@ -328,7 +329,7 @@ step("the program's name, its version and the link to its repository stand at th
     }
   }
   if (rows['1600 ko'] !== 2) throw new Error(`at 1600 px in Korean the bar takes ${rows['1600 ko']} rows`);
-  await page.size(1600, 950);
+  await page.size(WINDOW.width, WINDOW.height);
   await page.evaluate(language('ko'));
 });
 
@@ -336,14 +337,13 @@ step('language, help, theme and zoom stand at the right end of the message row, 
   await page.evaluate(language('ko'));
   const seen = await page.evaluate(RIGHT);
   const wrong = rightWrong(seen);
-  if (wrong) throw new Error(`at 1600 px in Korean: ${wrong}`);
+  if (wrong) throw new Error(`at ${WINDOW.width} px in Korean: ${wrong}`);
   // the opening sentence of the Coriolan sketch, in Japanese: beside the group at 1000 pixels (on one line there),
   // and wrapping beside it at 760, the narrowest window the bar is looked at in
   await page.evaluate(`separator.openPath(${JSON.stringify(piece('coriolanSketch'))})`);
   await page.evaluate(language('ja'));
   for (const [width, height] of [[1000, 800], [760, 800]]) {
-    await page.size(width, height);
-    await page.evaluate('pause(0.2)');
+    await page.size(width, height); // (waited for until the page has drawn a frame at that size)
     const long = await page.evaluate(RIGHT);
     const wrongLong = rightWrong(long);
     if (wrongLong) throw new Error(`at ${width} px in Japanese, the message "${long.text}": ${wrongLong}`);
@@ -353,7 +353,7 @@ step('language, help, theme and zoom stand at the right end of the message row, 
     console.log(`  (at ${width} px the message takes ${long.lines} line${long.lines === 1 ? '' : 's'} beside the right group)`);
     await context.shot(width === 760 ? 'bar-long-message-ja' : 'bar-message-1000-ja', { clip: await page.evaluate(TOP) });
   }
-  await page.size(1600, 950);
+  await page.size(WINDOW.width, WINDOW.height);
   await page.evaluate(language('ko'));
 });
 
@@ -373,19 +373,19 @@ step("the link to the repository: its address and attributes as written; its bal
     await page.move(800, 900);
     const rest = await page.evaluate(MARK);
     if (rest.contrast < 3 || rest.size !== '18,18' || !rest.inside) throw new Error(`in ${theme} the mark is ${JSON.stringify(rest)}`);
-    if (theme === 'light') await context.shot('bar-1600-ko-light', { clip: await page.evaluate(TOP) });
+    if (theme === 'light') await context.shot(`bar-${WINDOW.width}-ko-light`, { clip: await page.evaluate(TOP) });
     await page.hover('#github');
     const under = await page.evaluate(MARK);
     if (!(under.contrast > rest.contrast)) throw new Error(`in ${theme} under the pointer the mark's contrast is ${under.contrast}, at rest ${rest.contrast}`);
-    await page.evaluate('pause(0.7)');
+    await page.evaluate(BALLOON);
     const shown = await page.evaluate(balloon), mark = await page.evaluate("document.getElementById('github').getBoundingClientRect().toJSON()");
     const tip = await page.evaluate(`(async () => (await import('/i18n.js')).t('tip.github'))()`);
     if (shown?.text !== tip) throw new Error(`in ${theme} the balloon of the mark says ${JSON.stringify(shown?.text)}, not ${JSON.stringify(tip)}`);
-    if (shown.at.top < mark.bottom || shown.at.left > mark.right || shown.at.right < mark.left || shown.at.right > 1600) throw new Error(`in ${theme} the balloon ${JSON.stringify(shown.at)} is not under the mark ${JSON.stringify(mark)}`);
+    if (shown.at.top < mark.bottom || shown.at.left > mark.right || shown.at.right < mark.left || shown.at.right > WINDOW.width) throw new Error(`in ${theme} the balloon ${JSON.stringify(shown.at)} is not under the mark ${JSON.stringify(mark)}`);
     console.log(`  (in ${theme} the mark's contrast with the bar is ${rest.contrast.toFixed(2)}, under the pointer ${under.contrast.toFixed(2)})`);
-    await context.shot(theme === 'dark' ? 'bar-github-tip' : 'bar-github-tip-light', { clip: [1600 - 440, 0, 440, Math.ceil(shown.at.bottom) + 8], scale: 3 });
+    await context.shot(theme === 'dark' ? 'bar-github-tip' : 'bar-github-tip-light', { clip: [WINDOW.width - 440, 0, 440, Math.ceil(shown.at.bottom) + 8], scale: 3 });
     await page.hover('#version');
-    await page.evaluate('pause(0.7)');
+    await page.evaluate(BALLOON);
     const version = await page.evaluate(balloon), versionTip = await page.evaluate(`(async () => (await import('/i18n.js')).t('tip.version'))()`);
     if (version?.text !== versionTip) throw new Error(`in ${theme} the balloon of the version says ${JSON.stringify(version?.text)}, not ${JSON.stringify(versionTip)}`);
     await page.move(800, 900);
@@ -410,7 +410,7 @@ step("the link to the repository: its address and attributes as written; its bal
     await page.evaluate("document.getElementById('github').focus()");
     const focused = await page.evaluate(FOCUS);
     if (focused.focused !== 'github' || !focused.visible || focused.outline === 'none') throw new Error(`the link with the keyboard's focus: ${JSON.stringify(focused)}`);
-    await context.shot('bar-github-focus', { clip: [1600 - 260, 0, 260, 40], scale: 3 });
+    await context.shot('bar-github-focus', { clip: [WINDOW.width - 260, 0, 260, 40], scale: 3 });
     await page.key('Enter');
     const entered = await page.evaluate(FOCUS);
     if (entered.pressed !== 'click,click' || entered.focused !== '' || entered.at !== at) throw new Error(`after Enter on the link: ${JSON.stringify(entered)}`);

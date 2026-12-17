@@ -1,6 +1,9 @@
 import base64
+import errno
 import json
 import socket
+import struct
+import sys
 import threading
 import time
 import urllib.error
@@ -11,7 +14,7 @@ from pathlib import Path
 import mido
 import pytest
 
-from helpers import Failing, a_model_that, copy_of_tiny, make_midi
+from helpers import Failing, a_model_that, copy_of_tiny, make_midi, needs_runtime, runtime_marked
 from strings_separator import __version__
 from strings_separator.instruments import DEFAULT_RANGES
 from strings_separator.messages import say
@@ -422,6 +425,7 @@ def asked_of(server, data, targets=("vn1", "vn2", "va", "vc")):
     return said, rendered, arranged_now
 
 
+@needs_runtime
 def test_a_server_renders_and_arranges_with_the_engine_it_was_started_with(tmp_path, monkeypatch, fresh_model):
     monkeypatch.setenv(model.MODEL_ENV, str(copy_of_tiny(tmp_path / "model")))
     for engine in ("model", "deal", "rules"):
@@ -436,7 +440,8 @@ def test_a_server_renders_and_arranges_with_the_engine_it_was_started_with(tmp_p
         make_server(free_port(), engine="net")
 
 
-@pytest.mark.parametrize("problem", ["missing", "broken", "version", "runtime"])
+# (that a file is no model only ONNX Runtime finds: where it cannot be imported, its absence is the problem said)
+@pytest.mark.parametrize("problem", runtime_marked(["missing", "broken", "version", "runtime"], "broken"))
 def test_a_server_asked_for_a_model_it_cannot_use_says_why_and_renders_with_the_rules(tmp_path, monkeypatch, fresh_model,
                                                                                     problem):
     server = serve()
@@ -455,6 +460,7 @@ def test_a_server_asked_for_a_model_it_cannot_use_says_why_and_renders_with_the_
     assert {**rendered, "modelProblem": None} == by_rules[1] and {**arranged_now, "modelProblem": None} == by_rules[2]
 
 
+@needs_runtime
 def test_a_render_the_model_fails_while_scoring_answers_with_the_rules_and_says_so(tmp_path, monkeypatch, fresh_model):
     failing = replace(model.load(copy_of_tiny(tmp_path / "good")), session=Failing())
     monkeypatch.setattr(model, "usable", lambda: failing)
@@ -483,6 +489,7 @@ def named(server, data, engine=None, targets=("vn1", "vn2", "va", "vc")):
     return rendered, arranged_now
 
 
+@needs_runtime
 def test_a_render_and_auto_arrange_run_with_the_engine_the_request_names_whatever_the_server_was_started_with(
         tmp_path, monkeypatch, fresh_model):
     monkeypatch.setenv(model.MODEL_ENV, str(copy_of_tiny(tmp_path / "model")))
@@ -565,6 +572,7 @@ def engines_said(engine):
         stop(server)
 
 
+@needs_runtime
 def test_status_lists_the_engines_the_page_offers_each_with_why_it_cannot_be_used(tmp_path, monkeypatch, fresh_model):
     monkeypatch.setenv(model.MODEL_ENV, str(copy_of_tiny(tmp_path / "model")))
     both = [{"name": "rules", "problem": None}, {"name": "model", "problem": None}]
@@ -576,7 +584,8 @@ def test_status_lists_the_engines_the_page_offers_each_with_why_it_cannot_be_use
     assert said["engines"] == [*both, {"name": "deal", "problem": None}] and said["engine"] == "deal"
 
 
-@pytest.mark.parametrize("problem", ["missing", "broken", "version", "runtime"])
+# (that a file is no model only ONNX Runtime finds: where it cannot be imported, its absence is the problem said)
+@pytest.mark.parametrize("problem", runtime_marked(["missing", "broken", "version", "runtime"], "broken"))
 def test_status_says_why_the_model_cannot_be_used_whatever_the_server_was_started_with(tmp_path, monkeypatch, fresh_model, problem):
     a_model_that(problem, tmp_path, monkeypatch)
     engines = [{"name": "rules", "problem": None}, {"name": "model", "problem": problem}]
@@ -1494,6 +1503,218 @@ def test_a_request_with_no_length_is_answered_whole_though_it_sent_a_body(served
         assert json.loads(answer.split(b"\r\n\r\n", 1)[1])["error"] == say("request.no_length")
 
 
+# --- the connections a client keeps ---------------------------------------------------------------------
+
+def kept(port):
+    """A connection of one's own to a server (its reads give up after 3 seconds), and what reads its answers."""
+    connection = socket.create_connection(("127.0.0.1", port), timeout=3)
+    return connection, connection.makefile("rb")
+
+
+def answer_on(reader):
+    """The next answer read from a connection: (status, its headers by lowercase name, its body read by its
+    Content-Length), or None when none comes: the connection ended (closed or reset) or nothing came in 3 s, now or
+    before (a reader that once waited in vain refuses to read again)."""
+    try:
+        line = reader.readline()
+        if not line:
+            return None
+        status, headers = int(line.split()[1]), {}
+        while (header := reader.readline()) not in (b"\r\n", b"\n", b""):
+            name, _, value = header.decode("latin-1").partition(":")
+            headers[name.strip().lower()] = value.strip()
+        return status, headers, reader.read(int(headers.get("content-length", "0")))
+    except OSError:  # (a reset, a wait in vain, and a reader that refuses after one)
+        return None
+
+
+def ended(connection):
+    """Whether the server has closed the connection (end of stream, or a reset) after the answer read last, rather than
+    keeping it for more (asked of the socket itself, which, unlike the reader, can still be read after waiting)."""
+    try:
+        return connection.recv(1) == b""
+    except ConnectionError:
+        return True
+    except TimeoutError:
+        return False
+
+
+def sent(connection, data):
+    """Whether the bytes could be sent (a connection the server has closed may refuse them)."""
+    try:
+        connection.sendall(data)
+        return True
+    except ConnectionError:
+        return False
+
+
+def test_answer_on_says_nothing_came_after_a_timeout_and_again():
+    one, other = socket.socketpair()
+    with one, other:
+        one.settimeout(0.2)
+        reader = one.makefile("rb")
+        assert answer_on(reader) is None
+        assert answer_on(reader) is None  # (a reader that timed out refuses to read again: OSError)
+
+
+def test_the_server_keeps_a_connection_for_the_next_request(served):
+    # A browser sends its next request over a connection it keeps. A server that closes every connection itself leaves
+    # its side of each loopback connection waiting two minutes (TIME_WAIT); a browser that takes its ports at random
+    # lands on one now and then, and after a request that sent much, Windows drops that connect without an answer
+    # (net::ERR_CONNECTION_TIMED_OUT in the page).
+    base, _ = served
+    port = int(base.rsplit(":", 1)[1])
+    host = f"Host: 127.0.0.1:{port}\r\n"
+    body = json.dumps({"job": "kept-connection", "pad": "a" * 300_000}).encode()
+    requests = [f"GET /api/status HTTP/1.1\r\n{host}\r\n".encode(),
+                f"POST /api/stop HTTP/1.1\r\n{host}Content-Type: application/json\r\nContent-Length: {len(body)}\r\n\r\n".encode() + body,
+                f"GET /api/progress?job=x HTTP/1.1\r\n{host}\r\n".encode()]
+    connection, reader = kept(port)
+    with connection:
+        answers = [answer_on(reader) if sent(connection, request) else None for request in requests]
+    assert [answer and answer[0] for answer in answers] == [200, 200, 200]
+    assert json.loads(answers[0][2])["version"] == __version__
+    assert json.loads(answers[1][2]) == {"asked": False} and json.loads(answers[2][2]) == {"running": False}
+
+
+def test_a_refused_request_whose_body_was_not_read_closes_its_connection(served):
+    # A refusal throws away at most _DISCARD bytes of the body; what is left of it must never be read as the next
+    # request on a kept connection: the answer says the connection closes, and it does.
+    base, _ = served
+    port = int(base.rsplit(":", 1)[1])
+    host = f"Host: 127.0.0.1:{port}\r\n"
+    left = f"GET /api/status HTTP/1.1\r\n{host}\r\n".encode()  # (the end of the body: no request)
+    head = (f"POST /api/nothing HTTP/1.1\r\n{host}Content-Type: application/json\r\n"
+            f"Content-Length: {server_module._DISCARD + len(left)}\r\n\r\n").encode()
+    connection, reader = kept(port)
+    with connection:
+        assert sent(connection, head + b"a" * server_module._DISCARD)  # (what the server reads before it answers)
+        answer = answer_on(reader)
+        closed = ended(connection)
+        sent(connection, left)
+        after = answer_on(reader)
+    assert answer is not None and answer[0] == 404 and json.loads(answer[2])["error"] == say("request.unknown")
+    assert (answer[1].get("connection"), closed, after and after[0]) == ("close", True, None)  # (what follows: no answer)
+
+
+def test_a_get_that_carries_a_body_closes_its_connection(served):
+    # The server reads no body of a GET: one that says it carries one has its connection closed after the answer,
+    # and nothing of the body is answered as a request.
+    base, _ = served
+    port = int(base.rsplit(":", 1)[1])
+    host = f"Host: 127.0.0.1:{port}\r\n"
+    body = f"GET /api/progress?job=x HTTP/1.1\r\n{host}\r\n".encode()
+    connection, reader = kept(port)
+    with connection:
+        assert sent(connection, f"GET /api/status HTTP/1.1\r\n{host}Content-Length: {len(body)}\r\n\r\n".encode())
+        answer = answer_on(reader)
+        closed = ended(connection)
+        sent(connection, body)
+        after = answer_on(reader)
+    assert answer is not None and answer[0] == 200
+    assert (answer[1].get("connection"), closed, after and after[0]) == ("close", True, None)  # (what follows: no answer)
+
+
+@pytest.mark.parametrize("with_length", [False, True], ids=["no length", "a length besides"])
+def test_a_body_sent_in_chunks_is_refused_and_its_connection_closed(served, with_length):
+    # A body in chunks is not read as chunks: with no length it is refused as a body with no length; with a length
+    # besides, those bytes are read and refused for what they are. Either way the connection is closed after the
+    # answer, and nothing that follows is answered as a request.
+    base, _ = served
+    port = int(base.rsplit(":", 1)[1])
+    host = f"Host: 127.0.0.1:{port}\r\n"
+    chunk = b'5\r\n{"a":\r\n'
+    length = f"Content-Length: {len(chunk)}\r\n" if with_length else ""
+    connection, reader = kept(port)
+    with connection:
+        assert sent(connection, f"POST /api/aside HTTP/1.1\r\n{host}Content-Type: application/json\r\n"
+                                f"Transfer-Encoding: chunked\r\n{length}\r\n".encode() + chunk)
+        answer = answer_on(reader)
+        closed = ended(connection)
+        sent(connection, f"GET /api/status HTTP/1.1\r\n{host}\r\n".encode())
+        after = answer_on(reader)
+    assert answer is not None and answer[0] == 400
+    assert json.loads(answer[2])["error"] == say("request.bad" if with_length else "request.no_length")
+    assert (answer[1].get("connection"), closed, after and after[0]) == ("close", True, None)  # (what follows: no answer)
+
+
+def test_a_request_that_asks_for_the_connection_to_close_has_it_closed(served):
+    base, _ = served
+    port = int(base.rsplit(":", 1)[1])
+    connection, reader = kept(port)
+    with connection:
+        assert sent(connection, f"GET /api/status HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n".encode())
+        answer = answer_on(reader)
+        closed = ended(connection)
+    assert answer is not None and answer[0] == 200 and answer[1].get("connection") == "close" and closed
+
+
+def test_a_client_that_waits_to_be_asked_for_its_body_is_asked_at_once(served):
+    # curl, for one, sends "Expect: 100-continue" before a large body and waits to be told to go on.
+    base, _ = served
+    port = int(base.rsplit(":", 1)[1])
+    body = json.dumps({"job": "expecting", "pad": "a" * 300_000}).encode()
+    connection, reader = kept(port)
+    with connection:
+        assert sent(connection, f"POST /api/stop HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: application/json\r\n"
+                                f"Content-Length: {len(body)}\r\nExpect: 100-continue\r\n\r\n".encode())
+        asked = answer_on(reader)
+        assert asked is not None and asked[0] == 100, "the client is not told to send its body"
+        sent(connection, body)
+        answer = answer_on(reader)
+    assert answer is not None and answer[0] == 200 and json.loads(answer[2]) == {"asked": False}
+
+
+def until_the_end(connection):
+    """All a connection gives until the server closes it, and whether it did (False: it was still open after 3 s)."""
+    got = b""
+    try:
+        while chunk := connection.recv(65536):
+            got += chunk
+    except ConnectionError:
+        pass
+    except TimeoutError:
+        return got, False
+    return got, True
+
+
+@pytest.mark.parametrize("method", ["HELLO", "HEAD", "OPTIONS", None], ids=["a method of no one", "HEAD", "OPTIONS", "not HTTP at all (TLS)"])
+def test_a_request_that_is_not_one_of_the_server_s_is_refused_and_its_connection_closed(served, method):
+    # The server answers GET and POST only: any other method is refused (501), its answer says its length and that the
+    # connection closes; what is no HTTP at all is answered as it can be, and the connection closed.
+    base, _ = served
+    port = int(base.rsplit(":", 1)[1])
+    request = (f"{method} /api/status HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n\r\n".encode() if method
+               else b"\x16\x03\x01\x02\x00\x01\x00\x01\xfc\x03\x03\r\n\r\n")
+    connection, _ = kept(port)
+    with connection:
+        assert sent(connection, request)
+        got, closed = until_the_end(connection)
+    assert closed
+    if method:
+        head = got.split(b"\r\n\r\n", 1)[0].decode("latin-1").lower()
+        assert head.split(" ", 2)[1] == "501" and "\r\nconnection: close" in head and "\r\ncontent-length: " in head
+
+
+def test_a_kept_connection_that_sends_nothing_more_holds_up_no_end_of_the_server():
+    # A connection kept open by a client that sends nothing more holds a thread waiting, and nothing else: its
+    # threads are daemons, and the server ends at once.
+    server = serve()
+    port = server.server_address[1]
+    connection, reader = kept(port)
+    with connection:
+        assert sent(connection, f"GET /api/status HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n\r\n".encode())
+        assert answer_on(reader)[0] == 200
+        # (the end is run aside and waited for: a server held up fails the test rather than hang it; the server looks
+        # at its end every half second, so two seconds is a matter of the clock, not of how fast the computer is)
+        stopping = threading.Thread(target=stop, args=(server,), daemon=True)
+        stopping.start()
+        stopping.join(2)
+        assert not stopping.is_alive(), "the server did not end within 2 s: a kept connection held it up"
+        with pytest.raises(OSError):
+            socket.create_connection(("127.0.0.1", port), timeout=3).close()
+
+
 def test_the_clefs_of_the_page_are_kept_and_given_back_and_version_2_work_has_none(served):
     base, folder = served
     data = quartet()
@@ -1783,3 +2004,165 @@ def test_a_stop_ends_that_job_only_and_another_runs_to_its_end(running, monkeypa
         release.set()
     assert goes_on.answer[0] == 200 and "placement" in goes_on.answer[1]
     assert server.jobs == {}
+
+
+def leaving(server, leaver_port):
+    """What the server's window would show of the connections it ends, and when the one from `leaver_port` is over
+    (failures: what handle_error was given, which it prints as a traceback; ended: set when that connection is shut,
+    whatever way its requests ended). The leaver's port is known before anything is patched in: a request that closes
+    late has something to compare with."""
+    failures, ended = [], threading.Event()
+    real_handle_error, real_shutdown = server.handle_error, server.shutdown_request
+    server.handle_error = lambda *args: (failures.append(repr(sys.exc_info()[1])), real_handle_error(*args))  # what stderr gets
+    real_get, peers = server.get_request, {}
+
+    def getting():  # (a reset connection can no longer be asked who it is: it is noted when it comes)
+        connection, address = real_get()
+        peers[connection] = address[1]
+        return connection, address
+
+    def shutting(connection):  # (only the leaver's connection ends the wait: earlier requests may still be closing)
+        real_shutdown(connection)
+        if peers.get(connection) == leaver_port:
+            ended.set()
+
+    server.get_request, server.shutdown_request = getting, shutting
+    return failures, ended
+
+
+def test_a_page_that_leaves_during_a_render_leaves_no_traceback(running, monkeypatch):
+    server, base, started, release = running
+    request = a_request(base)
+    monkeypatch.setattr(server_module, "separate", waits_for(started, release, server_module.separate))
+    leaver = socket.socket()
+    leaver.bind(("127.0.0.1", 0))
+    failures, ended = leaving(server, leaver.getsockname()[1])
+    body = json.dumps(request).encode()
+    port = server.server_address[1]
+    try:
+        leaver.connect(("127.0.0.1", port))
+        leaver.sendall(b"POST /api/render HTTP/1.1\r\nHost: 127.0.0.1:%d\r\nContent-Type: application/json\r\n"
+                       b"Content-Length: %d\r\n\r\n" % (port, len(body)) + body)
+        assert started.wait(30)
+        leaver.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))  # the close is a reset
+    finally:
+        leaver.close()
+        release.set()
+    assert ended.wait(30)  # the request is over, whatever way it ended
+    assert failures == [] and server.jobs == {}
+    status, said, _ = call(base, "/api/status")
+    assert status == 200 and "version" in said
+
+
+def test_a_page_that_leaves_while_the_soundfont_is_sent_leaves_no_traceback(running):
+    # The SoundFont is the answer a page most often leaves midway: about 40 MB, and a page read again while it loads
+    # cuts it. The server ends that connection quietly where it writes the font, and answers the next client.
+    server, base, _, _ = running
+    leaver = socket.socket()
+    leaver.bind(("127.0.0.1", 0))
+    leaver.settimeout(30)  # (a server that sends nothing fails the test rather than hang it)
+    failures, ended = leaving(server, leaver.getsockname()[1])
+    port = server.server_address[1]
+    try:
+        leaver.connect(("127.0.0.1", port))
+        with leaver.makefile("rb") as reader:  # (closed first: a socket with a reader open is not closed by its close)
+            assert sent(leaver, f"GET /api/soundfont HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n\r\n".encode())
+            assert reader.readline().split()[1] == b"200"
+            assert len(reader.read(65536)) == 65536  # (the rest of the head and the font's first bytes: most is unsent)
+        leaver.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))  # the close is a reset
+    finally:
+        leaver.close()
+    assert ended.wait(30) and failures == []
+    assert call(base, "/api/status")[0] == 200
+
+
+def test_a_kept_connection_reset_while_it_waits_leaves_no_traceback(running):
+    # A browser closes a connection it kept idle as it likes, now and then with a reset: the server, waiting there for
+    # the connection's next request, ends it quietly, as it does one that a page leaves while its answer is written.
+    server, base, _, _ = running
+    leaver = socket.socket()
+    leaver.bind(("127.0.0.1", 0))
+    failures, ended = leaving(server, leaver.getsockname()[1])
+    port = server.server_address[1]
+    try:
+        leaver.connect(("127.0.0.1", port))
+        with leaver.makefile("rb") as reader:  # (closed first: a socket with a reader open is not closed by its close)
+            assert sent(leaver, f"GET /api/status HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n\r\n".encode())
+            assert answer_on(reader)[0] == 200
+        leaver.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))  # the close is a reset
+    finally:
+        leaver.close()
+    assert ended.wait(30) and failures == []
+    assert call(base, "/api/status")[0] == 200
+
+
+class Torn:
+    """A connection's reader or writer as the server holds it, failing as a system may fail a connection whose other
+    side is going: its writes from the `after`-th on (counted from 0), and the wait for a request (peek) at once, with
+    the error given. Everything else is the real one's."""
+
+    def __init__(self, real, error, after=0):
+        self.real, self.error, self.left = real, error, after
+
+    def write(self, data):
+        if self.left <= 0:
+            raise self.error
+        self.left -= 1
+        return self.real.write(data)
+
+    def peek(self, *args):
+        raise self.error
+
+    def __getattr__(self, name):
+        return getattr(self.real, name)
+
+
+@pytest.mark.parametrize("number, quiet", [(errno.EPROTOTYPE, True), (errno.ENOSPC, False)],
+                         ids=["EPROTOTYPE", "ENOSPC"])
+@pytest.mark.parametrize("where", ["an answer", "the SoundFont", "the wait"])
+def test_a_connection_whose_other_side_went_ends_quietly_by_any_name_the_system_gives_it(running, monkeypatch, where,
+                                                                                       number, quiet):
+    # On macOS a write to a connection whose other side is going can fail with EPROTOTYPE, which is no
+    # ConnectionError: where an answer is written and where the next request is awaited, the server ends such a
+    # connection quietly too. Any other error there (a full disk, say) is a fault: it reaches the server's error
+    # handler, which prints it, as before.
+    server, base, _, _ = running
+    leaver = socket.socket()
+    leaver.bind(("127.0.0.1", 0))
+    leaver.settimeout(30)  # (a server that never ends the connection fails the test rather than hang it)
+    leaver_port = leaver.getsockname()[1]
+    failures, ended = leaving(server, leaver_port)
+    error = OSError(number, "made up by the test")
+    real_setup = server_module._Handler.setup
+
+    def setup(handler):  # (the leaver's connection only: the requests after it are served as ever)
+        real_setup(handler)
+        if handler.client_address[1] == leaver_port:
+            if where == "the wait":
+                handler.rfile = Torn(handler.rfile, error)
+            else:  # (the head of the answer is written; what follows it fails)
+                handler.wfile = Torn(handler.wfile, error, after=1)
+
+    monkeypatch.setattr(server_module._Handler, "setup", setup)
+    port = server.server_address[1]
+    path = {"an answer": "/api/status", "the SoundFont": "/api/soundfont", "the wait": None}[where]
+    try:
+        leaver.connect(("127.0.0.1", port))
+        if path is not None:
+            assert sent(leaver, f"GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n\r\n".encode())
+        assert ended.wait(30)
+    finally:
+        leaver.close()
+    assert failures == ([] if quiet else [repr(error)])
+    assert call(base, "/api/status")[0] == 200
+
+
+def test_a_fault_of_the_programs_own_that_is_a_connection_error_is_answered(served, monkeypatch):
+    # Only a connection that broke is ended without an answer, where the answer is written or the next request
+    # awaited: a ConnectionError the program raises while it works is a fault like any other, and is said.
+    base, _ = served
+    def refused(*args, **kwargs):
+        raise ConnectionRefusedError("made up by the test")
+    monkeypatch.setattr(server_module, "separate", refused)
+    status, said, _ = call(base, "/api/render", a_request(base, with_job=None))
+    assert status == 500 and "ConnectionRefusedError: made up by the test" in said["error"]

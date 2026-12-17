@@ -322,10 +322,10 @@ export function autoNumber(key, value) {
 // go, its press broken off, the arrow key let go, the field or the window losing the focus). `held`: a pointer
 // is held down on the field or an arrow key is (to the rule it is the same); `stepped`: a change came while
 // something was held. What the browsers send: a held spin arrow sends input at each step and change once, at
-// the release, in Chrome and Edge, but another browser may send change at each step; a held arrow key sends
-// change at each repeat. A change while held keeps the focus, since the next step of the hold goes only to a
-// field that has it; the end of the hold drops it, but only after a change: a press that put the cursor in the
-// number's text, or a key at the field's limit, leaves the field as it was, to be typed in.
+// the release, in Chromium (measured in headless Edge), but another browser may send change at each step; a
+// held arrow key sends change at each repeat. A change while held keeps the focus, since the next step of the
+// hold goes only to a field that has it; the end of the hold drops it, but only after a change: a press that
+// put the cursor in the number's text, or a key at the field's limit, leaves the field as it was, to be typed in.
 export function numberFieldFocus(moment, held, stepped = false) {
   if (moment === 'change') return held ? 'keep' : 'drop';
   if (moment === 'enter') return 'drop';

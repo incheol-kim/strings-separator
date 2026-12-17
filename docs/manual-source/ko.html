@@ -1,0 +1,735 @@
+<!--
+The manual's words in Korean. tools/dev/build_manual.py puts them into shell.html (what all
+languages share) and the pictures into them. en.html and ja.html say the same in English and
+Japanese, with the same elements in the same order, so a change here is a change there.
+
+title: Strings Separator 설명서
+description: 건반으로 쳐서 몇 개의 트랙에 뭉쳐 넣은 현악 MIDI 파일을 파트별 트랙으로 나눠 주는 Strings Separator의 설명서
+contents: 차례
+back: 앞 그림
+next: 다음 그림
+auto: 자동으로 넘기기
+stop: 멈춤
+larger: 크게 보기
+close: 닫기
+-->
+<!-- nav -->
+  <a class="name" href="#top">Strings Separator 설명서</a>
+  <ol>
+    <li class="first"><a href="#quick">빠른 시작</a></li>
+    <li class="part">화면</li>
+    <li><a href="#window">화면 한눈에 보기</a></li>
+    <li><a href="#parts">소스와 타겟, other</a></li>
+    <li><a href="#auto">자동 구성</a></li>
+    <li><a href="#render">Render와 엔진</a></li>
+    <li><a href="#tracks">트랙 행</a></li>
+    <li><a href="#sources">소스 트랙 관리</a></li>
+    <li><a href="#ranges">음역</a></li>
+    <li><a href="#piece">곡의 설정</a></li>
+    <li><a href="#roll">피아노롤</a></li>
+    <li><a href="#hand">손대기와 되돌리기</a></li>
+    <li><a href="#score">악보</a></li>
+    <li><a href="#listen">듣기</a></li>
+    <li><a href="#save">저장</a></li>
+    <li><a href="#kept">작업의 기억</a></li>
+    <li><a href="#settings">언어, 도움말, 화면</a></li>
+    <li class="part">그 밖에</li>
+    <li><a href="#command">명령으로 쓰기</a></li>
+    <li><a href="#start">시작과 끝, 설치</a></li>
+    <li><a href="#how">어떻게 나누나</a></li>
+    <li><a href="#trouble">막힐 때</a></li>
+  </ol>
+<!-- main -->
+
+<h1>Strings Separator 설명서</h1>
+<p class="lead">현악 합주를 건반으로 쳐서 몇 개의 트랙에 뭉쳐 넣은 MIDI 파일을 받아, 음들을 바이올린 1, 바이올린 2, 비올라, 첼로, 콘트라베이스의 트랙으로 나눠 주는 프로그램입니다. 어디에도 맞지 않는 음은 other 트랙에 모입니다. 브라우저에서 결과를 보고 듣고, 음 하나하나를 손으로 고친 뒤 저장합니다.</p>
+
+<p>이 설명서는 Strings Separator {{version}}을 기준으로 썼습니다. 그림은 어두운 화면에 한국어로 찍었습니다. 화면은 English와 日本語로도 볼 수 있고, 밝은 화면으로도 바꿀 수 있습니다. 단추 줄을 가로로 길게 찍은 그림은 화면에서와 같은 크기로 두었으니, 옆으로 밀어 가며 보세요. 작게 줄어 보이는 그림은 누르면 제 크기로 볼 수 있습니다.</p>
+<div class="note">
+  <p><strong>원본은 덮어쓰지 않습니다.</strong> 결과는 언제나 원본과 다른 파일로 저장되고, 그 안에 원본의 트랙이 바이트 그대로 들어갑니다. 나눈 트랙의 음은 원래 음과 시작, 길이, 세기(velocity)가 같습니다. 음을 옮기거나, 자르거나, 퀀타이즈하거나, 합치거나, 버리지 않습니다.</p>
+</div>
+
+<!-- ============================================================================================ -->
+<h2 id="quick">빠른 시작</h2>
+<p>파일을 열고, 나누고, 들어 보고, 한 음을 손으로 고치고, 저장하는 데까지입니다.</p>
+
+<h3>준비</h3>
+<ol>
+  <li><a href="https://github.com/incheol-kim/strings-separator/archive/refs/tags/v{{version}}.zip">Strings Separator {{version}} zip 파일</a>을 내려받아 압축을 풉니다.</li>
+  <li><a href="https://docs.astral.sh/uv/">uv</a>를 설치합니다. 미리 설치할 것은 이것 하나입니다. Python과 필요한 패키지는 처음 실행할 때 uv가 받아 옵니다.</li>
+  <li>풀린 폴더의 <code>run.bat</code>을 실행합니다(더블클릭해도 됩니다). 브라우저에 화면이 뜹니다. 실행한 창은 화면을 쓰는 동안 열어 둡니다.</li>
+</ol>
+
+<h3>열고, 나누고, 듣고, 고치고, 저장하기</h3>
+<figure class="frames wide" data-seconds="4">
+  <div class="stage">
+    <img data-shot="qs-1" alt="파일을 연 직후의 화면. 열기 단추와 파일의 트랙 하나(S1 Sketch)에 테두리가 있다">
+    <img data-shot="qs-2" alt="자동 구성을 누른 뒤의 화면. 자동 구성 단추와 새로 생긴 타겟 트랙 행들(T1 Violin 1부터)에 테두리가 있다">
+    <img data-shot="qs-3" alt="재생 중인 화면. 재생 단추와 듣기의 source, target에 테두리가 있고, 세로선이 곡의 앞쪽에 있다">
+    <img data-shot="qs-4" alt="피아노롤에서 음 하나를 고른 화면. 음 옆에 메뉴가 떠 있고, 화살표가 T2 (violin2)에 고정이라고 적힌 줄을 가리킨다">
+    <img class="strip" data-shot="qs-5" alt="저장한 뒤의 단추 줄과 메시지 줄. 저장 단추와 메시지 줄에 테두리가 있고, 메시지 줄에 저장한 파일의 경로가 나와 있다">
+  </div>
+  <ol class="said">
+    <li><strong>열기.</strong> 테두리를 친 <span class="key">열기</span>를 누르거나, MIDI 파일을 창에 끌어다 놓습니다. 파일의 트랙이 소스 트랙 행(S1 …)으로 보이고, 메시지 줄이 트랙 수와 곡의 길이를 알려 줍니다.</li>
+    <li><strong>나누기.</strong> <span class="key">자동 구성</span>을 누릅니다. 음을 보고 필요한 현악기를 골라 타겟 트랙(T1 Violin 1, T2 Violin 2 …)을 만들고, 음을 그 트랙들에 나눕니다. 메시지 줄이 몇 음을 몇 트랙에 놓았는지 알려 줍니다.</li>
+    <li><strong>듣기.</strong> 테두리를 친 <span class="key">▶</span>(재생하는 동안에는 <span class="key">⏸</span>) 또는 <kbd>Space</kbd>로 재생합니다. 처음 나눈 뒤에는 듣기의 target만 켜져 있어서 나눈 결과만 들립니다. source를 켜면 원래 트랙도 함께 들립니다.</li>
+    <li><strong>고치기.</strong> 피아노롤에서 음을 누르면 그 옆에 메뉴가 뜹니다. 화살표가 가리키는 <span class="key">T2 (violin2)에 고정</span>을 누르면 그 음이 T2에 고정됩니다. 고정한 음은 다시 렌더해도 그 자리에 남습니다.</li>
+    <li><strong>저장하기.</strong> 테두리를 친 <span class="key">저장</span>(그림의 오른쪽 끝)을 누르면 메시지 줄이 저장한 파일을 알려 줍니다(그림에서는 <code>C:\Music\strings\mozart-k525-2.one_sep.mid</code>). 원본 파일은 덮어쓰지 않습니다.</li>
+  </ol>
+</figure>
+
+<p>저장한 파일을 DAW로 가져가면 원래의 트랙 뒤에 Violin 1, Violin 2, Viola, Cello 같은 이름의 트랙이 붙어 있습니다. 그 트랙들을 현악 가상악기에 하나씩 보내면 됩니다.</p>
+
+<div class="note plain">
+  <p><strong>아무것도 바꾸지 않았을 때 정해져 있는 값</strong></p>
+  <ul>
+    <li>divisi는 1입니다. 타겟 트랙 하나는 한 번에 한 음만 냅니다.</li>
+    <li>doubling과 pedal은 꺼져 있습니다.</li>
+    <li>엔진은 규칙입니다.</li>
+    <li>음역은 바이올린 G3~G7, 비올라 C3~A6, 첼로 C2~F#6, 콘트라베이스 C1~G4입니다(C4가 가운데 도).</li>
+    <li>자동 구성의 divisi extend to와 track extend to는 0(쓰지 않음)이고, safe는 꺼져 있습니다.</li>
+    <li>저장 이름은 <code>곡_sep.mid</code>이고, incremental과 deleted 포함은 꺼져 있습니다.</li>
+  </ul>
+</div>
+<p>other로 간 음이 많으면 먼저 메시지 줄을 읽어 보세요. divisi를 얼마로 하면 자리가 없던 음이 모두 놓이는지 알려 주는 일이 많습니다(<a href="#parts">소스와 타겟, other</a>).</p>
+
+<!-- ============================================================================================ -->
+<h2 id="window">화면 한눈에 보기</h2>
+<figure class="wide">
+  <div class="stage"><img data-shot="window" alt="화면 전체. 단추 줄, 메시지 줄, 트랙 행, 피아노롤, 악보에 1부터 5까지 번호가 붙어 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>단추 줄.</strong> 파일, 설정, 자동 구성, Render, 재생, 저장. 창이 좁으면 여러 줄로 넘어갑니다.</li>
+  <li><strong>메시지 줄.</strong> 방금 한 일의 결과와 문제를 알려 줍니다. 오른쪽 끝에 언어, 도움말, 밝게·어둡게, 확대가 있습니다.</li>
+  <li><strong>트랙 행.</strong> 트랙마다 한 행입니다. 위에 소스 트랙(S1 …), 그 아래에 타겟 트랙(T1 …)이 있습니다. 왼쪽에 그 트랙의 설정, 오른쪽에 그 트랙의 음이 작게 보입니다. 맨 위는 마디 번호가 적힌 눈금자입니다.</li>
+  <li><strong>피아노롤.</strong> 음을 크게 보고, 골라서 고치는 곳입니다(<a href="#roll">피아노롤</a>).</li>
+  <li><strong>악보.</strong> 피아노롤에 보이는 트랙을 악보로 보여 줍니다(<a href="#score">악보</a>).</li>
+</ol>
+<p>칸 사이의 선을 끌면 위아래 높이가 바뀌고, 정한 높이는 기억됩니다. 가로로는 <kbd>Ctrl</kbd>+휠로 확대·축소하고, <kbd>Shift</kbd>+휠이나 맨 아래의 가로 막대로 곡을 따라 옮깁니다.</p>
+
+<h3>단추 줄</h3>
+<figure class="wide">
+  <div class="stage"><img class="strip" data-shot="menu" alt="단추 줄. 아홉 묶음에 번호가 붙어 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>파일.</strong> <span class="key">열기</span>, 연 파일의 이름, <span class="key">처음 상태로</span>(<a href="#kept">작업의 기억</a>).</li>
+  <li><strong>소스 트랙.</strong> <span class="key">소스 트랙 관리 ▾</span>(<a href="#sources">소스 트랙 관리</a>).</li>
+  <li><strong>곡의 설정.</strong> divisi, doubling, pedal(<a href="#piece">곡의 설정</a>), <span class="key">음역 ▾</span>(<a href="#ranges">음역</a>).</li>
+  <li><strong>자동 구성.</strong> <span class="key">자동 구성</span>과 그 세 설정 divisi extend to, track extend to, safe(<a href="#auto">자동 구성</a>).</li>
+  <li><strong>엔진과 Render.</strong> (<a href="#render">Render와 엔진</a>)</li>
+  <li><strong>손대기.</strong> <span class="key">reset fixed</span>, <span class="key">reset deleted</span>, 되돌리기 <span class="key">↶</span>, 다시 하기 <span class="key">↷</span>(<a href="#hand">손대기와 되돌리기</a>).</li>
+  <li><strong>재생.</strong> <span class="key">▶</span>, <span class="key">■</span>, 지금 시각, 음량, 듣기, 소리(<a href="#listen">듣기</a>).</li>
+  <li><strong>저장.</strong> 둘째 줄의 오른쪽에 있습니다. 파일 이름, 저장 폴더, incremental, deleted 포함, <span class="key">저장</span>(<a href="#save">저장</a>).</li>
+  <li><strong>이름과 버전.</strong> 단추 줄 오른쪽 끝에 있습니다. 이름 옆의 숫자가 지금 쓰는 버전입니다. 그 옆의 GitHub 아이콘을 누르면 이 프로그램의 저장소가 새 탭에서 열립니다.</li>
+</ol>
+<p>쓸 수 없는 때의 단추는 흐리게 꺼져 있습니다. 예를 들어 <span class="key">Render</span>는 마지막 렌더 뒤로 바뀐 것이 없으면 꺼져 있습니다. <span class="key">저장</span>이 꺼져 있을 때 도움말이 켜져 있으면, 그 단추에 마우스를 올려 까닭을 볼 수 있습니다.</p>
+
+<h3>메시지 줄과 소리의 상태</h3>
+<figure class="wide">
+  <div class="stage"><img class="strip" data-shot="message" alt="단추 줄과 메시지 줄. 메시지 줄에 자동 구성의 결과가, 소리 옆에 SoundFont를 불러오는 중이라는 말이 나와 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>메시지 줄.</strong> 파일을 열거나, 나누거나, 저장한 결과를 한두 문장으로 알려 줍니다. 잘 된 일은 초록, 문제는 빨강입니다.</li>
+  <li><strong>소리의 상태.</strong> 소리에 관한 말은 메시지 줄이 아니라 소리 옆에 나옵니다(그림에서는 오른쪽에 있어서 옆으로 밀어야 보입니다). 그림은 처음 재생을 누른 뒤 SoundFont를 불러오는 동안입니다. 할 말이 없으면 비어 있습니다.</li>
+</ol>
+
+<!-- ============================================================================================ -->
+<h2 id="parts">소스와 타겟, other</h2>
+<ul>
+  <li><strong>소스 트랙</strong>은 파일에 있던 트랙입니다. 행의 이름표는 S와 파일에서의 트랙 번호입니다(S1, S2 …). 건반으로 친 음이 여기 있습니다. 나누는 동안 소스 트랙은 바뀌지 않고, 저장할 때 바이트 그대로 들어갑니다.</li>
+  <li><strong>타겟 트랙</strong>은 나눈 결과의 트랙입니다. 이름표는 T와 위에서부터의 순서입니다(T1, T2 …). 트랙마다 악기가 하나 있습니다: violin1, violin2, viola, cello, contrabass, other. 저장하면 Violin 1, Violin 2, Viola, Cello, Contrabass, Other라는 이름의 트랙이 되고, 같은 악기의 두 번째 트랙은 <code>Violin 1 (2)</code>처럼 됩니다. 같은 악기의 트랙을 여럿 둘 수 있습니다.</li>
+  <li><strong>other</strong>는 어느 현악 파트에도 맞지 않는 음이 모이는 타겟 트랙입니다. 타겟 트랙 가운데 하나만 other일 수 있습니다. 자리가 없는 음이 생기면 엔진이 other 트랙을 스스로 만들고, 그런 음이 없어지면 다시 없앱니다.</li>
+</ul>
+<p>음이 other로 가는 까닭은 세 가지이고, 렌더가 끝나면 메시지 줄이 까닭마다 몇 음인지 알려 줍니다.</p>
+<ul>
+  <li><strong>자리가 모자라서.</strong> 그때 울리는 음이 그 음을 받을 수 있는 트랙들이 낼 수 있는 수보다 많습니다. "악기 3개가 모자라서"는 자리가 없던 음이 한꺼번에 가장 많이 울린 때에 셋이었다는 뜻입니다.</li>
+  <li><strong>모든 타겟 트랙의 음역을 벗어나서.</strong> 어느 타겟 트랙의 악기도 낼 수 없는 높이입니다(<a href="#ranges">음역</a>).</li>
+  <li><strong>지정된 악기에 놓을 수 없어서.</strong> 소스 행에서 악기를 정한 트랙의 음인데, 그 악기의 타겟 트랙이 없거나 그 악기의 음역 밖입니다(<a href="#tracks">트랙 행</a>).</li>
+</ul>
+<figure class="wide">
+  <div class="stage"><img class="strip" data-shot="divisi-hint" alt="자동 구성 뒤의 메시지 줄. 음 8개가 other로 갔고, divisi가 2이면 자리가 없던 음이 모두 놓인다고 말한다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>렌더가 끝난 뒤의 메시지 줄.</strong> 음 1,650개를 5트랙에 놓았고, 음 8개가 자리가 모자라서 other로 갔으며, divisi가 2이면 자리가 없던 음이 모두 놓인다고 말합니다. divisi를 2로 하고 <span class="key">Render</span>를 누르면 그 말대로 됩니다(<a href="#piece">곡의 설정</a>).</li>
+</ol>
+<p>divisi 제안은 자리가 모자라서 간 음이 있고, 정해진 만큼 찾아보아 그런 divisi를 알아냈을 때만 나옵니다. 자리가 없는 음은 트랙을 더하거나(<span class="key">+ 타겟 트랙</span>), 손으로 다른 트랙에 고정해서 놓을 수도 있습니다.</p>
+
+<!-- ============================================================================================ -->
+<h2 id="auto">자동 구성</h2>
+<p><span class="key">자동 구성</span>은 음을 보고 타겟 트랙의 편성(어느 악기의 트랙을 둘지)을 정한 다음 렌더합니다. 편성은 다섯 현악기를 모두 둘 때와 견주어 자리가 없는 음이 거의 늘지 않는(곡의 음의 2% 안) 가장 적은 악기로 고릅니다. 고른 악기마다 타겟 트랙이 하나씩 생깁니다.</p>
+<ul>
+  <li>손으로 고정한 음이 있는 타겟 트랙은 그대로 남습니다. 이미 있던 악기의 트랙은 그 트랙의 설정째 다시 씁니다.</li>
+  <li>소스 행에서 악기를 정한 트랙이 있으면 그 악기는 꼭 들어갑니다.</li>
+  <li>바이올린 2만 있고 바이올린 1이 없는 편성은 고르지 않습니다. 바이올린이 하나면 바이올린 1입니다.</li>
+  <li>편성을 고를 때는 모든 트랙을 divisi 1로 놓고 견주고, 고른 뒤에 곡의 설정(divisi, doubling, pedal)대로 나눕니다.</li>
+</ul>
+
+<h3>세 설정</h3>
+<figure>
+  <div class="stage"><img data-shot="auto-settings" alt="자동 구성 단추와 divisi extend to 2, track extend to 5, 켜진 safe에 번호가 붙어 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>자동 구성.</strong></li>
+  <li><strong>divisi extend to.</strong> 고른 편성에서 other로 가는 음이 있으면, 그 음을 받을 수 있는 트랙의 divisi를 이 수까지 하나씩 올려 봅니다(0~6). 올린 값은 그 트랙의 자기 divisi로 적힙니다. 0이면 쓰지 않습니다.</li>
+  <li><strong>track extend to.</strong> other로 가는 음이 있으면, 타겟 트랙이 이 수가 될 때까지 그 음을 받을 수 있는 악기의 트랙을 더해 봅니다. 음을 하나라도 받는 트랙만 남깁니다. 0이거나 고른 트랙 수 이하면 아무것도 더하지 않습니다.</li>
+  <li><strong>safe.</strong> 그렇게 해 보고도 엔진이 other로 보내는 음이 남으면, 자동 구성을 하지 않고 까닭을 말합니다. 타겟 트랙과 배치는 그대로입니다. 손으로 other에 놓거나, 지우거나, 고정한 음은 세지 않습니다.</li>
+</ol>
+<p>올려 보거나 더해 보는 것은 한 번에 하나씩이고, other로 가는 음이 줄어들 때만 남깁니다. 많아야 여덟 번 해 보고 멈춥니다. 세 설정은 곡마다가 아니라 브라우저가 기억하고, 자동 구성에만 쓰입니다(Render에는 쓰이지 않습니다).</p>
+<figure class="wide">
+  <div class="stage"><img class="strip" data-shot="safe" alt="safe를 켜고 자동 구성을 누른 뒤. 메시지 줄이 빨간 글씨로 자동 구성을 하지 않은 까닭을 말한다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>메시지 줄.</strong> 이대로라면 몇 음이 왜 other로 가는지, divisi extend to나 track extend to를 늘리면 더 놓일 수 있는지, divisi를 얼마로 하면 모두 놓이는지를 말합니다.</li>
+  <li><strong>safe.</strong> 그림의 오른쪽에 있습니다.</li>
+</ol>
+
+<!-- ============================================================================================ -->
+<h2 id="render">Render와 엔진</h2>
+<p><span class="key">Render</span>는 지금의 타겟 트랙과 설정대로 음을 나눕니다. 마지막 렌더 뒤로 무엇이 바뀌면(곡의 설정, 음역, 타겟 트랙, 소스 트랙의 악기나 use, 손으로 고정하거나 지운 음, 엔진) 켜지고, 바뀐 것이 없으면 꺼져 있습니다. 바꾼 것은 Render를 누를 때까지 결과에 들어가지 않습니다.</p>
+<ul>
+  <li>손으로 고정한 음은 그 자리에 두고, 지운 음은 지운 채로 둡니다. 나머지 음을 다시 나눕니다.</li>
+  <li>나누기에는 무작위가 없습니다. 같은 파일과 같은 설정이면 언제나 같은 결과가 나옵니다.</li>
+  <li>타겟 트랙이 하나도 없으면 모든 음이 other로 갑니다. 먼저 <span class="key">자동 구성</span>을 누르거나 <span class="key">+ 타겟 트랙</span>으로 트랙을 만듭니다.</li>
+</ul>
+
+<h3>엔진</h3>
+<figure>
+  <div class="stage"><img data-shot="engine" alt="엔진 선택에 신경망이 골라져 있고, 그 옆에 Render 단추가 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>엔진.</strong> <span class="key">규칙</span>(처음 값)과 <span class="key">신경망</span> 가운데 고릅니다. Render와 자동 구성이 이 엔진으로 나눕니다.</li>
+  <li><strong>Render.</strong> 엔진을 바꾸면 켜집니다. 그 엔진의 마지막 결과가 지금 곡에 맞으면 그 결과가 바로 보이고 꺼진 채입니다(그림은 신경망으로 렌더한 뒤입니다).</li>
+</ol>
+<ul>
+  <li><strong>규칙</strong>은 곡을 처음부터 끝까지 보며 트랙마다 선율이 이어지도록 음을 놓습니다. <strong>신경망</strong>은 같은 방법에, 현악 악보로 학습한 작은 신경망의 점수를 더합니다(<a href="#how">어떻게 나누나</a>).</li>
+  <li><strong>기본이 규칙인 까닭.</strong> 신경망은 악보에서 만든 스케치에서는 규칙보다 많이 맞혔지만, 사람이 건반으로 친 스케치에서는 규칙 엔진보다 낮았습니다.</li>
+  <li><strong>엔진은 곡의 설정입니다.</strong> 곡의 작업과 함께 기억되고, 다음에 그 곡을 열면 그 엔진으로 열립니다.</li>
+  <li><strong>엔진마다의 마지막 결과.</strong> 두 엔진으로 한 번씩 렌더해 두면, 그 뒤로 설정과 손으로 다룬 음이 그대로인 동안에는 엔진을 바꾸자마자 그 엔진의 마지막 결과가 다시 보입니다. 이 결과는 창을 닫으면 남지 않습니다.</li>
+  <li><strong>신경망을 쓸 수 없을 때.</strong> 모델 파일이 없거나 이 컴퓨터에 ONNX Runtime이 없으면 엔진에서 신경망을 고를 수 없고, 도움말을 켠 채 엔진 칸에 마우스를 올리면 풍선이 까닭을 말합니다. 신경망으로 렌더하다가 모델이 실패하면 규칙으로 나누고, 메시지 줄이 "학습된 모델을 쓸 수 없습니다(…). 그래서 규칙 엔진(rules)으로 음을 나눕니다."라고 말합니다. 엔진은 규칙으로 돌아갑니다.</li>
+</ul>
+
+<h3>진행과 취소</h3>
+<p>나누는 동안에는 메시지 줄 옆에 진행 막대가 보입니다. 곡이 길수록, divisi가 클수록 시간이 더 걸리고, 자동 구성은 divisi extend to나 track extend to를 쓰면 여러 번 나눠 보므로 더 걸립니다.</p>
+<figure class="wide">
+  <div class="stage"><img class="strip from-end" data-shot="progress" alt="렌더하는 중의 단추 줄과 메시지 줄. 진행 막대, 남은 시간, 취소 단추가 보인다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>진행 막대, 남은 시간, 취소.</strong> 렌더가 음을 놓는 동안에는 남은 시간을 어림해 보여 줍니다(어림이라 조금씩 바뀝니다).</li>
+  <li><strong>메시지 줄.</strong> 무엇을 하는 중인지 말합니다. 그림의 왼쪽 끝에 있는 메시지 줄은 "렌더하는 중: … / 1,839"처럼 얼마나 나아갔는지를 보여 줍니다. 자동 구성은 "자동 구성 중: 편성 고르기 …"처럼 말합니다.</li>
+</ol>
+<figure class="wide">
+  <div class="stage"><img class="strip" data-shot="cancelled" alt="취소한 뒤의 메시지 줄. 렌더를 취소했고 배치는 그대로라고 말한다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>취소한 뒤.</strong> <span class="key">취소</span>를 누르면 그 렌더나 자동 구성의 결과는 아무것도 놓이지 않습니다. 배치, 타겟 트랙, 되돌리기 기록은 그것이 시작될 때 그대로입니다.</li>
+</ol>
+<div class="note">
+  <p><strong>방금 한 변경은 남습니다.</strong> 고정 풀기, 되살리기, reset fixed, reset deleted, 음이 있던 타겟 트랙 지우기는 바꾸자마자 곧바로 렌더합니다. 이 렌더를 취소하면 그 변경은 그대로이고, 음은 있던 자리에 있으며(되살린 음처럼 아직 자리가 없는 음은 어느 행에도 없습니다), <span class="key">Render</span>를 누를 때까지 Render가 켜져 있습니다. 변경을 없던 일로 하려면 <kbd>Ctrl</kbd>+<kbd>Z</kbd>로 되돌립니다. 메시지 줄도 그렇게 말합니다.</p>
+</div>
+
+<h3>두 엔진의 차이</h3>
+<p>규칙과 신경망으로 한 번씩 렌더하면, 두 결과가 지금 곡의 것인 동안에는 피아노롤의 <span class="key">differs</span>를 쓸 수 있고, 두 엔진이 다른 트랙에 놓은 음에 표시가 붙습니다. 렌더가 끝날 때 메시지 줄도 "두 엔진이 다르게 놓은 음 N개."라고 말합니다.</p>
+<figure class="wide">
+  <div class="stage"><img data-shot="differs" alt="두 엔진으로 렌더한 뒤의 피아노롤. differs 스위치와, 오른쪽 위 모서리에 작은 세모가 붙은 음에 번호가 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>differs.</strong> 두 엔진이 다르게 놓은 음을 보일지 정합니다. 그런 음만 보려면 다른 종류를 끕니다.</li>
+  <li><strong>다르게 놓인 음.</strong> 오른쪽 위 모서리에 작은 세모가 붙습니다. 음이 작으면 오른쪽 끝에 가는 세로줄이 붙습니다. 엔진을 바꿔 보면 이 음이 어느 트랙으로 가는지 볼 수 있습니다.</li>
+</ol>
+<p>한쪽 엔진으로만 렌더했거나, 그 뒤에 곡의 설정이나 손으로 다룬 음이 바뀌면 differs는 꺼지고 쓸 수 없습니다. 도움말을 켠 채 그 스위치에 마우스를 올리면 풍선이 까닭을 말합니다. 두 엔진이 스스로 만든 other 트랙은 같은 트랙으로 칩니다.</p>
+
+<!-- ============================================================================================ -->
+<h2 id="tracks">트랙 행</h2>
+<h3>소스 트랙의 행</h3>
+<figure class="wide">
+  <div class="stage"><img data-shot="row-source" alt="소스 트랙 행 하나(S8 violino1:violinoi). 아홉 군데에 번호가 붙어 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>번호와 이름.</strong> S와 파일에서의 트랙 번호, 파일에 적힌 트랙 이름. 번호의 색이 그 트랙의 색입니다.</li>
+  <li><strong>이름.</strong> 트랙 이름에서 악기를 읽었다는 표시입니다. 다른 악기를 고르면 사라집니다.</li>
+  <li><strong>악기.</strong> other(이름에서 악기를 읽지 못했을 때)면 이 트랙의 음은 어느 타겟 트랙에나 갈 수 있습니다. violin1 같은 악기로 정하면 그 음은 그 악기의 타겟 트랙에만 갑니다. 한 파트만 친 트랙이면 정해 두는 것이 좋습니다.</li>
+  <li><strong>use.</strong> 끄면 이 트랙은 계산과 소리에서 빠집니다. 행은 남고 흐리게 보입니다.</li>
+  <li><strong>×.</strong> 이 트랙을 화면과 계산에서 뺍니다. <span class="key">소스 트랙 관리 ▾</span>에서 다시 체크하면 돌아옵니다.</li>
+  <li><strong>M.</strong> 이 트랙의 소리를 끕니다.</li>
+  <li><strong>S.</strong> S를 켠 트랙만 들립니다.</li>
+  <li><strong>음량.</strong> 미리듣기에서의 이 트랙의 음량입니다.</li>
+  <li><strong>view.</strong> 피아노롤과 악보에 이 트랙을 보일지 정합니다.</li>
+</ol>
+<div class="note">
+  <p><strong>나누지 않을 트랙은 use를 끕니다.</strong> 프로그램은 음악인 음이 하나라도 있는 트랙을 모두 나누는 데 씁니다. 관악이나 합창, 피아노처럼 현악이 아닌 트랙도 켜진 채로 열리므로, 그 음까지 현악 파트로 나뉘지 않게 그 행의 use를 끕니다. 드럼 채널의 트랙과 음악인 음이 없는 트랙은 use가 꺼진 채로, 이 프로그램이 전에 저장한 결과 트랙은 빠진 채로 열립니다.</p>
+</div>
+
+<h3>타겟 트랙의 행</h3>
+<figure class="wide">
+  <div class="stage"><img data-shot="row-target" alt="타겟 트랙 행 하나(T1 Violin 1). 네 군데에 번호가 붙어 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>번호와 이름.</strong> T와 위에서부터의 순서, 그리고 저장할 때의 트랙 이름. 번호의 색으로 피아노롤과 메뉴에서 이 트랙의 음을 알아봅니다.</li>
+  <li><strong>악기.</strong> violin1, violin2, viola, cello, contrabass, other. 바꾸면 Render가 켜집니다. other는 한 트랙만 고를 수 있습니다.</li>
+  <li><strong>×, M, S, 음량, view.</strong> ×는 이 타겟 트랙을 지웁니다. 음이 있던 트랙이면 곧바로 다시 렌더합니다. 나머지는 소스 행과 같습니다.</li>
+  <li><strong>이 트랙의 설정.</strong> divisi, doubling main, doubling sub. "(전역 1)"처럼 괄호 안에 있으면 곡 전체의 설정을 따른다는 뜻입니다(<a href="#piece">곡의 설정</a>). other 트랙에는 이 줄이 없습니다.</li>
+</ol>
+<ul>
+  <li><span class="key">+ 타겟 트랙</span>은 맨 아래에 violin1 트랙을 하나 더합니다. 악기를 바꾸고 <span class="key">Render</span>를 누릅니다.</li>
+  <li>viola 트랙의 악기 옆에는 악보의 음자리표를 바꾸는 단추가 있습니다(<a href="#score">악보</a>).</li>
+  <li>음을 지우면 맨 아래에 <strong>Deleted</strong> 행이 생깁니다. 이 행에는 view만 있습니다(<a href="#hand">손대기와 되돌리기</a>).</li>
+  <li>행마다의 M, S, 음량, view는 곡의 작업과 함께 기억됩니다.</li>
+</ul>
+
+<!-- ============================================================================================ -->
+<h2 id="sources">소스 트랙 관리</h2>
+<p>단추 줄의 <span class="key">소스 트랙 관리 ▾</span>를 누르면 그 아래에 파일의 모든 트랙이 나옵니다. 다시 누르거나, 다른 곳을 누르거나, <kbd>Esc</kbd>를 누르면 닫힙니다.</p>
+<figure>
+  <div class="stage"><img data-shot="sources" alt="소스 트랙 관리 칸. 트랙 열두 개마다 보이기 체크와 키스위치 가려내기 체크가 있다"></div>
+  <figcaption>트랙이 열두 개인 파일(베토벤 "코리올란" 서곡)의 소스 트랙 관리 칸입니다.</figcaption>
+</figure>
+<ul>
+  <li><strong>보이기.</strong> 체크를 끄면 그 트랙은 화면과 계산에서 빠집니다(행의 ×와 같습니다). 다시 체크하면 돌아옵니다. 저장 파일에는 원본 그대로 들어갑니다.</li>
+  <li><strong>키스위치 가려내기.</strong> 켜 두면(처음 값) 다른 음들과 동떨어진 채 현악기의 음역 밖에 있는 음 무리를 음악이 아닌 음으로 봅니다. 샘플 라이브러리에 연주법을 알리는 키스위치와, 곡 맨 앞에 자리를 잡으려고 넣은 음이 그렇습니다. 그런 음은 계산과 소리에서 빠지고, 피아노롤에 회색의 가는 선으로 보이며, 저장 파일에는 그대로 남습니다. 끄면 그 트랙의 모든 음(길이가 없는 음 말고)을 음악으로 봅니다.</li>
+  <li><strong>지난 결과.</strong> 이 프로그램이 저장한 파일을 다시 열면, 그때 붙였던 결과 트랙(Violin 1 …)은 빠진 채로 열리고 이 칸에 "지난 결과"라는 표시와 함께 있습니다. 메시지 줄도 몇 개를 빼 두었는지 알려 줍니다. 체크하면 보통 소스 트랙이 됩니다.</li>
+</ul>
+
+<!-- ============================================================================================ -->
+<h2 id="ranges">음역</h2>
+<p>단추 줄의 <span class="key">음역 ▾</span>를 누르면 다섯 현악기가 쓸 수 있는 가장 낮은 음과 가장 높은 음이 나옵니다. 엔진은 음역 밖에는 음을 놓지 않습니다.</p>
+<figure>
+  <div class="stage"><img data-shot="ranges" alt="음역 칸. violin1부터 contrabass까지 최저와 최고가 음이름으로 적혀 있고, 아래에 기본값으로 단추가 있다"></div>
+</figure>
+<ul>
+  <li><strong>최저, 최고.</strong> 음이름으로 적고 <kbd>Enter</kbd>를 누릅니다. C4가 가운데 도이고, <code>F#6</code>, <code>Bb2</code>처럼 적습니다. MIDI 번호도 됩니다. 음이름이 아니거나 최저가 최고보다 높으면 받지 않고, 그 칸이 빨갛게 표시됩니다.</li>
+  <li><strong>기본값으로.</strong> 다섯 악기의 음역을 처음 값으로 되돌립니다.</li>
+  <li>음역은 악기마다 하나라서, 같은 악기의 트랙이 여럿이면 모두 같은 음역을 씁니다. 바꾸면 Render가 켜집니다.</li>
+</ul>
+<h3>음역 밖의 음</h3>
+<p>엔진은 음역 밖에 음을 놓지 않지만, 손으로는 놓을 수 있습니다. 놓인 트랙의 음역을 벗어난 음은 피아노롤에서 붉은 점선 테두리로 보이고, 고정할 때 메시지 줄이 "이 음은 음역 밖입니다."라고 말합니다. 음역이나 트랙의 악기를 바꾼 뒤 다시 렌더하기 전까지는 엔진이 놓은 음도 이렇게 보일 수 있습니다.</p>
+<figure class="wide">
+  <div class="stage"><img data-shot="out" alt="피아노롤. 바이올린 1에 고정한 낮은 음에 붉은 점선 테두리가 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>음역 밖의 음.</strong> 바이올린의 음역(G3부터)보다 낮은 음을 T1 Violin 1에 고정했습니다.</li>
+</ol>
+
+<!-- ============================================================================================ -->
+<h2 id="piece">곡의 설정: divisi, doubling, pedal</h2>
+<p>단추 줄의 divisi, doubling, pedal은 곡 전체의 설정입니다. 타겟 트랙마다 그 행에서 따로 정할 수도 있습니다. 바꾸면 Render가 켜지고, Render를 누르면 결과에 들어갑니다.</p>
+
+<h3>divisi</h3>
+<p>타겟 트랙 하나가 한꺼번에 낼 수 있는 음의 수입니다. 1이면 한 트랙은 한 번에 한 음만 내므로, 타겟 트랙 수보다 음이 많은 화음에서는 남는 음이 other로 갑니다. 2면 한 트랙이 두 음까지 함께 냅니다. 숫자를 적거나 화살표로 바꿉니다.</p>
+<figure class="wide">
+  <div class="stage"><img data-shot="row-own" alt="T1 Violin 1의 행. 이 트랙의 divisi가 2로 정해져 있고, 그 줄에 테두리가 있다"></div>
+</figure>
+<p>타겟 트랙마다의 divisi는 그 행의 세 번째 줄에서 고릅니다. "(전역 1)"은 곡의 divisi를 따른다는 뜻이고, 1~6을 고르면 그 트랙만 그 값을 씁니다. 그림은 T1에 2를 고른 것입니다.</p>
+
+<h3>doubling</h3>
+<p>켜면 쉬고 있는 타겟 트랙이 다른 트랙의 한 프레이즈를 통째로 같은 높이로 함께 연주할 수 있습니다. 그 음들은 두 트랙에 놓입니다. 옥타브로는 겹치지 않습니다.</p>
+<figure class="wide">
+  <div class="stage"><img data-shot="doubled" alt="doubling을 켜고 렌더한 피아노롤. 두 트랙의 색으로 줄무늬가 진 음에 번호가 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>두 트랙에 놓인 음.</strong> 놓인 트랙들의 색으로 줄무늬가 집니다(피아노롤의 doubled).</li>
+</ol>
+<p>타겟 트랙마다는 두 가지로 정합니다. <strong>doubling main</strong>은 이 트랙의 음을 다른 트랙이 함께 연주해도 되는지, <strong>doubling sub</strong>는 이 트랙이 쉬는 동안 다른 트랙의 음을 함께 연주해도 되는지입니다. "(전역 off)"는 곡의 doubling을 따른다는 뜻입니다.</p>
+
+<h3>pedal</h3>
+<p>소스 트랙을 피아노로 입력하면서 페달을 쓴 경우를 위한 설정입니다. 그런 트랙은 피아노 음의 길이를 그대로 쓰면 의도와 달리 짧은 음이 되므로, 손을 뗀 뒤 페달까지 뗀 곳을 음이 끝나는 곳으로 보아야 합니다. 켜면 계산할 때 그렇게 봅니다(페달을 떼기 전에 같은 건반을 다시 치면 거기서 끝납니다). 함께 울리는 음이 늘어나므로 divisi로 세는 것도 달라집니다. 저장되는 음의 길이는 그대로입니다. 서스테인 페달을 쓰는 파일을 열면 메시지 줄이 pedal을 켤지 알려 줍니다.</p>
+
+<!-- ============================================================================================ -->
+<h2 id="roll">피아노롤</h2>
+<figure class="wide">
+  <div class="stage"><img data-shot="roll" alt="피아노롤. 왼쪽 위의 보기 스위치, 결과 음의 종류, 건반, 음에 1부터 4까지 번호가 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>view의 source, target.</strong> 소스 트랙의 음(윤곽선)과 타겟 트랙의 음(채워진 막대)을 보일지 정합니다. 악보도 이것을 따릅니다. 렌더와 소리와는 상관없습니다.</li>
+  <li><strong>결과 음의 종류.</strong> 종류마다 스위치가 있습니다(아래).</li>
+  <li><strong>건반.</strong> C마다 이름이 적혀 있습니다(C4가 가운데 도).</li>
+  <li><strong>음.</strong> 타겟 트랙의 음은 그 트랙의 색으로 채워지고, 소스 트랙의 음은 그 뒤에 윤곽선으로 보입니다.</li>
+</ol>
+<ul>
+  <li>위아래로는 그냥 휠로 움직입니다. 가로로는 <kbd>Ctrl</kbd>+휠로 확대·축소하고 <kbd>Shift</kbd>+휠로 옮깁니다. <span class="key">맞춤</span>을 누르면 곡 전체와 모든 음이 한눈에 들어옵니다.</li>
+  <li>트랙 행에서 view를 끈 트랙의 음은 보이지 않습니다. M이나 S 때문에 들리지 않는 트랙의 음은 흐리게 보입니다.</li>
+  <li>음악이 아닌 음(키스위치 등)은 회색의 가는 선으로 보입니다(<a href="#sources">소스 트랙 관리</a>).</li>
+</ul>
+
+<h3>결과 음의 종류</h3>
+<figure>
+  <div class="stage"><img data-shot="kinds" alt="피아노롤 왼쪽 위. view의 source와 target, 그리고 normal, divisi, doubled, fixed, out, deleted, differs 스위치가 저마다의 표시 견본과 함께 있다"></div>
+</figure>
+<div class="scroll"><table class="named">
+  <tr><th>종류</th><th>어떤 음인가</th><th>피아노롤에서</th></tr>
+  <tr><td><strong>normal</strong></td><td>아래 어느 것도 아닌 음</td><td>그 트랙의 색으로 채워짐</td></tr>
+  <tr><td><strong>divisi</strong></td><td>놓인 트랙에서 다른 음과 함께 울리는 음</td><td>따로 표시 없음</td></tr>
+  <tr><td><strong>doubled</strong></td><td>타겟 트랙 둘 이상에 놓인 음(doubling으로든, 손으로든)</td><td>놓인 트랙들의 색으로 줄무늬</td></tr>
+  <tr><td><strong>fixed</strong></td><td>손으로 고정한 음</td><td>왼쪽 끝에 음보다 조금 긴 막대, 넉넉하면 안쪽 테두리</td></tr>
+  <tr><td><strong>out</strong></td><td>놓인 트랙의 음역 밖의 음</td><td>붉은 점선 테두리</td></tr>
+  <tr><td><strong>deleted</strong></td><td>지운 음(Deleted 행)</td><td>속이 빈 테두리, 넉넉하면 가는 빗금</td></tr>
+  <tr><td><strong>differs</strong></td><td>두 엔진이 다른 트랙에 놓은 음</td><td>오른쪽 위 모서리의 작은 세모</td></tr>
+</table></div>
+<p>한 음이 여러 종류일 수 있고, 그 가운데 하나만 켜져 있어도 보입니다. 이 스위치들은 보이는 것만 바꾸고 렌더, 소리, 저장과는 상관없습니다. 파일을 열 때마다 모두 켜진 채로 시작합니다.</p>
+
+<!-- ============================================================================================ -->
+<h2 id="hand">손대기와 되돌리기</h2>
+<p>결과가 마음에 들지 않는 음은 피아노롤에서 골라 다른 트랙에 고정하거나 지웁니다. 고를 수 있는 것은 타겟 트랙의 음뿐이고, 소스 트랙의 음은 고를 수 없습니다.</p>
+<figure class="frames wide" data-seconds="4">
+  <div class="stage">
+    <img data-shot="choose" alt="피아노롤에서 마우스로 상자를 그리는 중. 상자 안의 음들이 흰 테두리로 골라져 있다">
+    <img data-shot="hand-menu" alt="음을 고른 피아노롤. 골라진 음 옆에 메뉴가 있고, 'T1 (violin1)에 고정'부터 '삭제'까지 줄이 있다">
+    <img data-shot="fixed" alt="T1의 음 하나를 T2에 고정한 피아노롤. 그 음이 T2의 색이 되었고 왼쪽 끝에 고정 표시가 있다">
+  </div>
+  <ol class="said">
+    <li><strong>고르기.</strong> 음을 누르면 그 음이, 빈 곳에서 끌어 상자를 그리면 상자 안의 음이 골라집니다. 골라진 음에는 흰 테두리가 둘립니다.</li>
+    <li><strong>메뉴.</strong> 골라진 음 옆에 메뉴가 뜹니다. 타겟 트랙마다 <span class="key">T1 (violin1)에 고정</span> 같은 줄이 있고, 맨 아래에 <span class="key">삭제</span>가 있습니다.</li>
+    <li><strong>고정.</strong> <span class="key">T2 (violin2)에 고정</span>을 누르면 그 음이 T2로 가고, 왼쪽 끝에 고정 표시가 붙습니다. 다시 렌더해도 그 자리에 남습니다.</li>
+  </ol>
+</figure>
+
+<h3>고르기</h3>
+<div class="scroll"><table class="named">
+  <tr><th>이렇게 하면</th><th>골라지는 것</th></tr>
+  <tr><td>음을 누르기</td><td>그 음 하나</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+누르기</td><td>그 음을 더하거나, 이미 골랐으면 뺌</td></tr>
+  <tr><td><kbd>Shift</kbd>+누르기</td><td>앞서 누른 음에서 이 음까지, 둘을 잇는 상자 안의 음</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+누르기</td><td>그 상자 안의 음을 더함</td></tr>
+  <tr><td>끌기</td><td>상자 안의 음</td></tr>
+  <tr><td><kbd>Shift</kbd>+끌기</td><td>상자 안의 음을 더함</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+끌기</td><td>상자 안의 음을 하나씩 더하거나 뺌</td></tr>
+  <tr><td>빈 곳을 누르기, <kbd>Esc</kbd></td><td>모두 놓음</td></tr>
+</table></div>
+<p>고르기는 아무것도 바꾸지 않습니다. 렌더하는 동안에도 고를 수 있습니다. <kbd>Shift</kbd>나 <kbd>Ctrl</kbd>을 누르고 있는 동안에는 메뉴가 잠깐 숨습니다.</p>
+
+<h3>메뉴와 키</h3>
+<div class="scroll"><table class="named">
+  <tr><th>메뉴의 줄</th><th>키</th><th>하는 일</th></tr>
+  <tr><td><span class="key">T2 (violin2)에 고정</span></td><td><kbd>1</kbd>~<kbd>9</kbd></td><td>고른 음을 그 번호의 트랙에 고정합니다. Render가 켜집니다. 누르면 고정한 음은 그대로 두고 나머지를 다시 나눕니다.</td></tr>
+  <tr><td><span class="key">고정 풀기</span></td><td><kbd>R</kbd></td><td>고른 음의 고정을 풀고 곧바로 다시 렌더합니다. 고른 음 가운데 손으로 다룬 음이 있을 때만 나옵니다.</td></tr>
+  <tr><td><span class="key">삭제</span></td><td><kbd>Delete</kbd></td><td>고른 음을 Deleted 행으로 보냅니다. 렌더해도 돌아오지 않습니다.</td></tr>
+  <tr><td><span class="key">되살리기</span></td><td><kbd>R</kbd></td><td>지운 음을 되살리고 곧바로 다시 렌더합니다. 지운 음만 골랐을 때 나옵니다.</td></tr>
+</table></div>
+<ul>
+  <li>숫자 키는 글자 위의 것도, 오른쪽 숫자판의 것도 됩니다. 한글 입력 상태에서도 됩니다. 글을 적는 칸 안에서는 그 칸의 키입니다.</li>
+  <li>other 트랙에도 고정할 수 있습니다.</li>
+  <li><strong>두 트랙에 놓인 음</strong>(doubled)은 피아노롤에 보이는 쪽만 다룹니다. 한쪽 행의 view를 꺼 두면 다른 쪽만 옮기거나 지울 수 있습니다.</li>
+</ul>
+
+<h3>지운 음</h3>
+<figure class="wide">
+  <div class="stage"><img data-shot="deleted" alt="Deleted 행과 피아노롤. 지운 음이 속이 빈 빗금 테두리로 보이고, 둘 다 테두리가 쳐져 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>지운 음.</strong> 속이 빈 테두리로 보입니다.</li>
+  <li><strong>Deleted 행.</strong> 음을 지우면 맨 아래에 생깁니다. 지운 음은 들리지 않고, 저장할 때 <strong>deleted 포함</strong>을 켜야 Deleted 트랙으로 함께 저장됩니다.</li>
+</ol>
+
+<h3>되돌리기와 한꺼번에 풀기</h3>
+<figure>
+  <div class="stage"><img data-shot="undo" alt="reset fixed, reset deleted, 되돌리기, 다시 하기 단추에 번호가 붙어 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>reset fixed.</strong> 손으로 고정한 음을 모두 풀고 다시 렌더합니다.</li>
+  <li><strong>reset deleted.</strong> 지운 음을 모두 되살리고 다시 렌더합니다.</li>
+  <li><strong>↶ 되돌리기</strong>(<kbd>Ctrl</kbd>+<kbd>Z</kbd>).</li>
+  <li><strong>↷ 다시 하기</strong>(<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>Y</kbd>).</li>
+</ol>
+<p>되돌리는 것은 음과 타겟 트랙에 한 일입니다: 고정, 삭제, 풀기, 되살리기, reset, 타겟 트랙 추가와 삭제. 한 번에 한 걸음씩, 200걸음까지 갑니다. 자동 구성, Render, 엔진, 곡의 설정, 음역, 소스 트랙의 악기나 use, 타겟 트랙의 악기와 자기 설정을 바꾸는 것은 걸음이 아닙니다. 그래서 자동 구성 바로 뒤에 <kbd>Ctrl</kbd>+<kbd>Z</kbd>를 누르면, 자동 구성과 그 전에 한 마지막 걸음(예: 그 전에 고정한 음)이 함께 되돌아가고, 타겟 트랙과 배치는 그 걸음을 하기 전으로 돌아갑니다. 그런 걸음이 없으면 메시지 줄이 "되돌릴 것이 없습니다."라고 말합니다. 타겟 트랙과 그 악기, 손으로 다룬 음, 배치가 그 전으로 돌아가고, 곡의 설정과 타겟 트랙마다의 설정은 지금 그대로입니다(그 설정이 그때의 렌더와 다르면 Render가 켜집니다). <span class="key">처음 상태로</span>를 되돌리면 설정까지 모두 그 전으로 돌아갑니다. 되돌리기 기록은 창을 닫으면 남지 않습니다.</p>
+
+<!-- ============================================================================================ -->
+<h2 id="score">악보</h2>
+<p>피아노롤 아래의 악보 칸은 피아노롤에 보이는 트랙을 그대로 악보로 보여 줍니다. 보기만 하는 곳입니다. 악보에서 음을 고르거나 옮길 수 없고, 악보의 무엇도 렌더나 저장에 영향을 주지 않습니다.</p>
+<figure class="wide">
+  <div class="stage"><img data-shot="score-grand" alt="파일을 막 열고 앞부분을 확대한 악보 칸. 소스 트랙의 음이 큰보표에 적혀 있다"></div>
+  <figcaption>파일을 막 열고 앞부분을 확대했을 때입니다. 소스 트랙의 음이 큰보표(높은음자리표와 낮은음자리표의 두 보표)에 적혀 있습니다. 파일은 곡 전체가 보이게 열리므로, 긴 곡은 처음에 악보 대신 "더 확대하면 악보가 보입니다."가 보입니다.</figcaption>
+</figure>
+<figure class="wide">
+  <div class="stage"><img data-shot="score" alt="자동 구성 뒤 높이를 키운 악보 칸. 소스의 큰보표 아래에 T1 Violin 1부터 T4 Cello까지 보표가 하나씩 있다"></div>
+  <figcaption>자동 구성 뒤, 악보 칸을 높게 키운 모습입니다. 소스의 큰보표 아래에 타겟 트랙마다 보표가 하나씩 있습니다.</figcaption>
+</figure>
+<ul>
+  <li><strong>보표.</strong> 피아노롤의 view에서 source가 켜져 있으면 소스 트랙의 음이 맨 위 큰보표에, 그 아래에 보이는 타겟 트랙마다 보표가 하나씩, Deleted 행이 보이면 맨 아래에 지운 음의 보표가 있습니다. 왼쪽에 이름과 그 자리의 음자리표, 박자표, 조표가 보입니다.</li>
+  <li><strong>음자리표.</strong> 바이올린은 높은음자리표, 비올라는 가온음자리표, 첼로는 낮은음자리표, 콘트라베이스는 낮은음자리표에 실제 소리보다 한 옥타브 높게 적습니다. other 트랙은 마디마다 음의 높이에 따라 높은음자리표나 낮은음자리표로 적습니다.</li>
+  <li><strong>한 보표에 한 성부.</strong> 한 보표의 음은 한 성부로 적습니다. 같은 자리에서 시작하는 음은 화음으로 묶고, 위에서 음이 움직이는 동안 길게 끄는 음은 다음 화음까지의 길이로 적습니다.</li>
+  <li><strong>적는 방법일 뿐입니다.</strong> 음을 16분음표(박에 따라 셋잇단음표)의 자리에 맞춰 적지만, 파일과 결과의 음은 조금도 옮기거나 줄이지 않습니다.</li>
+  <li>그냥 휠로 보표를 위아래로 움직입니다. 피아노롤과 악보 사이의 선을 끝까지 내리면 악보 칸이 접힙니다.</li>
+</ul>
+<figure class="wide">
+  <div class="stage"><img data-shot="score-chosen" alt="피아노롤과 악보. 피아노롤에서 고른 T1의 음과, T1 보표의 같은 음에 번호가 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>피아노롤에서 고른 음.</strong></li>
+  <li><strong>같은 음이 악보에서.</strong> 피아노롤에서 고른 음은 악보에서도 강조색으로 보입니다.</li>
+</ol>
+
+<h3>많이 축소했을 때</h3>
+<figure class="wide">
+  <div class="stage"><img data-shot="score-far" alt="곡 전체를 한눈에 보도록 축소한 악보 칸. 빈 오선만 있고 가운데에 더 확대하면 악보가 보인다는 한 줄이 있다"></div>
+</figure>
+<p>가로로 많이 축소하면 악보는 음표를 그리지 않고 빈 오선과 "더 확대하면 악보가 보입니다." 한 줄만 보입니다. <kbd>Ctrl</kbd>+휠이나 <span class="key">+</span>로 확대하면 다시 그립니다.</p>
+
+<h3>비올라의 음자리표</h3>
+<figure class="wide">
+  <div class="stage"><img data-shot="viola-clef" alt="T3 Viola 행의 음자리표 단추가 눌려 있고, 악보의 T3 Viola 보표가 높은음자리표와 낮은음자리표로 적혀 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>음자리표 단추.</strong> viola 트랙의 행에 있습니다. 꺼 두면 가온음자리표 모양, 누르면 높은음자리표와 낮은음자리표 모양입니다.</li>
+  <li><strong>비올라의 보표.</strong> 단추를 누르면 그 보표를 가온음자리표 대신 음의 높이에 따라 높은음자리표와 낮은음자리표로 적습니다. 보표는 하나 그대로이고, 음자리표가 그 자리에서 바뀝니다. 악보만 바뀌고 렌더는 그대로입니다.</li>
+</ol>
+<p>그림은 보기 쉽도록 피아노롤의 view에서 source를 끈 것입니다. 그래서 악보도 타겟 트랙부터 시작합니다.</p>
+
+<!-- ============================================================================================ -->
+<h2 id="listen">듣기</h2>
+<figure class="wide">
+  <div class="stage"><img data-shot="listen" alt="단추 줄과 첫 트랙 행들. 듣기의 source, target과 T1의 M, S, 음량에 번호가 있고, T2는 M이 켜져 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>듣기의 source, target.</strong> 소스 트랙과 타겟 트랙 가운데 무엇을 들을지 고릅니다. 둘 다 켜면 같은 음이 겹쳐 들립니다. 처음 나눈 뒤에는 target만 켜집니다.</li>
+  <li><strong>M.</strong> 그 트랙의 소리를 끕니다. 그림의 T2처럼 M을 켠 트랙은 흐리게 보입니다.</li>
+  <li><strong>S.</strong> S를 켠 트랙만 들립니다. 여럿 켤 수 있습니다.</li>
+  <li><strong>음량.</strong> 그 트랙의 미리듣기 음량입니다.</li>
+</ol>
+<ul>
+  <li><span class="key">▶</span> 또는 <kbd>Space</kbd>: 재생과 멈춤. 글을 적는 칸 밖이면 어디서든 됩니다. <span class="key">■</span>: 처음으로.</li>
+  <li><strong>눈금자</strong>(마디 번호가 적힌 줄)를 누르면 그 자리로 옮겨 갑니다. 재생하는 동안 화면이 재생 위치를 따라갑니다.</li>
+  <li>단추 줄의 <strong>음량</strong>은 미리듣기 전체의 음량입니다. 저장하는 파일과는 상관없습니다.</li>
+  <li>use를 끈 소스 트랙과 지운 음은 들리지 않습니다.</li>
+</ul>
+<h3>소리</h3>
+<figure>
+  <div class="stage"><img data-shot="sound" alt="재생 묶음. 소리 선택(SoundFont)과 그 옆의 SoundFont 불러오는 중이라는 말에 번호가 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>소리.</strong> <span class="key">SoundFont</span>는 프로그램에 들어 있는 MuseScore의 악기 샘플(MuseScore_General)입니다. 타겟 트랙은 그 악기의 소리(바이올린, 비올라, 첼로, 콘트라베이스, other는 현악 합주)로, 소스 트랙은 파일에 적힌 악기(없으면 피아노)로 들립니다. <span class="key">신스</span>는 프로그램이 만드는 소리입니다. 고른 것은 브라우저가 기억합니다.</li>
+  <li><strong>소리의 상태.</strong> SoundFont는 처음 재생할 때 불러오느라 잠깐 기다립니다. 그동안 "SoundFont 불러오는 중… 다 되면 재생합니다"가 나옵니다. SoundFont를 쓸 수 없으면 신스로 재생하고, 여기에 까닭을 말합니다.</li>
+</ol>
+<p>미리듣기는 나눈 결과를 확인하는 데 씁니다. 실제 소리는 저장한 파일을 DAW의 가상악기로 들어 확인하세요.</p>
+
+<!-- ============================================================================================ -->
+<h2 id="save">저장</h2>
+<figure>
+  <div class="stage"><img data-shot="saving" alt="저장 묶음. 파일 이름, 저장 폴더, incremental, deleted 포함, 저장 단추에 번호가 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>파일 이름.</strong> 처음에는 원본 이름에 <code>_sep</code>를 붙인 이름입니다(<code>곡.mid</code> → <code>곡_sep.mid</code>).</li>
+  <li><strong>저장 폴더.</strong> 전체 경로로 적습니다(예: <code>C:\Music\strings</code>). <code>run.bat 곡.mid</code>로 연 파일이면 그 파일의 폴더, 화면에서 연 파일이면 마지막으로 저장한 폴더(처음에는 내려받기 폴더)가 들어 있습니다.</li>
+  <li><strong>incremental.</strong> 켜면 저장할 때마다 <code>_001</code>, <code>_002</code> …로 새 파일을 만들어 앞의 것을 남깁니다. 폴더에 이미 있는 번호는 건너뜁니다. 끄면 같은 이름의 파일을 덮어씁니다.</li>
+  <li><strong>deleted 포함.</strong> 켜면 지운 음도 Deleted 트랙에 담아 함께 저장합니다.</li>
+  <li><strong>저장.</strong></li>
+</ol>
+<ul>
+  <li><strong>원본은 덮어쓰지 않습니다.</strong> 원본과 같은 이름으로 같은 폴더에 저장하려 하면 거절합니다.</li>
+  <li><strong>저장은 계산에 드는 음이 모두 놓였을 때만 됩니다.</strong> 어느 트랙에도 놓이지 않은 음이 있으면(예: 지운 음을 되살리는 렌더를 취소한 뒤) <span class="key">저장</span>이 꺼지고, 도움말을 켠 채 그 단추에 마우스를 올리면 풍선이 "배치가 없는 음이 있습니다. 먼저 Render를 누르세요"라고 말합니다. 파일이 없거나, 계산할 음이 없거나, 타겟 트랙이 없을 때도 꺼져 있습니다.</li>
+  <li>렌더한 뒤에 설정만 바꾸고 Render를 누르지 않았다면, 지금 화면에 보이는 배치가 그대로 저장됩니다.</li>
+</ul>
+<figure class="wide">
+  <div class="stage"><img class="strip from-end" data-shot="incremental" alt="incremental을 켜고 저장한 뒤. 파일 이름 칸에 _002.mid, 메시지 줄에 _001.mid로 저장했다는 말이 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>다음에 저장할 이름.</strong> 저장하면 칸이 다음 번호로 바뀝니다.</li>
+  <li><strong>incremental.</strong></li>
+  <li><strong>방금 저장한 파일.</strong> 그림의 왼쪽 끝에 있습니다: <code>C:\Music\strings\k525_sep_001.mid</code></li>
+</ol>
+<h3>저장 파일에 들어가는 것</h3>
+<ul>
+  <li>원본의 모든 트랙이 원래 차례대로, 바이트 그대로 들어갑니다(use를 끄거나 뺀 트랙도).</li>
+  <li>그 뒤에 타겟 트랙마다 트랙이 하나씩 붙습니다. 음이 없는 트랙도 붙습니다. 음은 원래 음과 시작, 길이, 세기가 같습니다.</li>
+  <li>deleted 포함을 켰고 지운 음이 있으면 맨 끝에 Deleted 트랙이 붙습니다.</li>
+  <li>이 프로그램이 저장한 파일을 다시 열면, 저장 이름은 <code>_sep</code>를 한 번 더 붙이지 않고 번호를 이어 갑니다(<code>곡_sep.mid</code> → <code>곡_sep_001.mid</code>). 빼 둔 지난 결과 트랙은 새 파일에 다시 들어가지 않습니다.</li>
+</ul>
+
+<!-- ============================================================================================ -->
+<h2 id="kept">작업의 기억</h2>
+<p>화면에서 한 작업은 바뀔 때마다 곡마다 기억해 두고, 같은 곡을 다시 열면 이어서 엽니다. 이어 가려고 따로 할 일은 없습니다. 결과를 MIDI 파일로 남기는 것은 <a href="#save">저장</a>입니다.</p>
+<figure class="wide">
+  <div class="stage"><img data-shot="resumed" alt="전에 작업한 곡을 다시 연 화면. 메시지 줄이 지난 작업을 이어서 연다고 말한다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>메시지 줄.</strong> 기억해 둔 작업이 있으면 "지난 작업을 이어서 엽니다."라고 말합니다. 타겟 트랙과 배치가 그때 그대로입니다.</li>
+</ol>
+<ul>
+  <li><strong>기억하는 것.</strong> 타겟 트랙, 손으로 고정하거나 지운 음, 배치, 곡의 설정과 음역, 엔진, 소스 트랙의 악기와 use, 행마다의 M, S, 음량, view, 듣기, 피아노롤의 view, 비올라의 음자리표, deleted 포함.</li>
+  <li><strong>기억하지 않는 것.</strong> 되돌리기 기록, 고른 음, 엔진마다의 마지막 결과, 확대와 스크롤, 저장할 파일 이름과 폴더와 incremental, 피아노롤의 종류 스위치.</li>
+  <li><strong>곡과 상관없이 브라우저가 기억하는 것.</strong> 언어, 밝게·어둡게, 도움말, 소리, 자동 구성의 세 설정, 마지막 저장 폴더, 칸의 높이.</li>
+  <li><strong>곡은 파일의 내용으로 알아봅니다.</strong> 이름을 바꾸거나 옮긴 파일, 복사본, 그 곡에서 저장한 결과 파일도 같은 작업을 엽니다.</li>
+</ul>
+<h3>있는 곳</h3>
+<p>프로그램 폴더의 <code>user/sessions/</code>입니다. 곡마다 JSON 파일이 하나 있고, 그 안의 <code>name</code>이 곡의 파일 이름입니다.</p>
+<ul>
+  <li><strong>처음부터 다시.</strong> <code>user/sessions/</code>에서 그 곡의 파일을 지우면 그 곡은 처음 상태로 열립니다. 지우는 것은 그 곡을 연 창을 닫은 뒤(또는 서버를 끈 뒤)에 합니다. 곡이 열려 있는 동안 지우면 그 창의 다음 기억이 "다른 창에서 … 바뀌었습니다"라며 거절됩니다. 화면의 <span class="key">처음 상태로</span>도 그 곡을 처음 열었을 때로 돌립니다(행마다의 소리와 view, 피아노롤의 view는 그대로). <span class="key">처음 상태로</span>는 <kbd>Ctrl</kbd>+<kbd>Z</kbd>로 되돌릴 수 있습니다.</li>
+  <li><strong>다른 곳에 두려면</strong> 환경 변수 <code>STRINGS_SEPARATOR_HOME</code>에 폴더를 적습니다. 그 폴더 아래에 <code>sessions/</code>가 생깁니다.</li>
+  <li><strong>새 버전으로 바꿀 때</strong>는 전에 쓰던 프로그램 폴더의 <code>user/</code> 폴더를 새 폴더로 옮깁니다.</li>
+</ul>
+<h3>알아 둘 것</h3>
+<ul>
+  <li><strong>고친 뒤 0.5초가 지나면 기억되어 있습니다.</strong> 작업은 마지막으로 바꾼 뒤 0.5초 만에 기억합니다. 그 전에 창을 닫거나 새로 고치면 브라우저가 떠나는 순간에 남은 것을 보내는데, 음이 약 3,700개를 넘는 곡은 그것이 너무 커서 보내지 못합니다. 그런 곡에서는 창을 닫는 순간의 변경이 빠질 수 있습니다.</li>
+  <li><strong>같은 곡을 두 창에서 열어 두고 양쪽에서 고치면</strong>, 늦게 기억하려는 창이 거절됩니다. 한 창이 곡을 연 뒤에 다른 창이 작업을 기억했으면, 그 창의 다음 기억은 받아들여지지 않습니다. 그 창의 메시지 줄이 "이 화면에서 곡을 연 뒤에 다른 창에서 이 곡의 작업이 바뀌었습니다 …"라고 말하고, 그 창에서 하는 작업은 더는 기억되지 않습니다. 그 창에서도 결과 파일은 그대로 저장할 수 있습니다. 기억된 작업에서 이어 가려면 곡을 다시 엽니다.</li>
+  <li><strong>더 새로운 버전이 기억한 작업</strong>은 이 버전이 건드리지 않습니다. 그 곡은 처음 상태로 열리고, 이 버전은 그 곡의 작업을 기억하지 않습니다.</li>
+  <li>기억해 둔 작업이 그 파일에 맞지 않으면 처음 상태로 열고 그렇게 말합니다. 맞지 않던 작업은 지우지 않고 옆에 따로 둡니다.</li>
+</ul>
+
+<!-- ============================================================================================ -->
+<h2 id="settings">언어, 도움말, 화면</h2>
+<figure>
+  <div class="stage"><img data-shot="settings" alt="메시지 줄 오른쪽 끝. 언어 선택, 도움말 체크, 밝게 단추, 축소, 맞춤, 확대 단추에 번호가 있다"></div>
+</figure>
+<ol class="marks">
+  <li><strong>언어.</strong> 한국어, English, 日本語. 한 번도 고르지 않았으면 브라우저의 언어를 따르고, 그 셋이 아니면 English입니다.</li>
+  <li><strong>도움말.</strong> 단추나 칸에 마우스를 잠깐 올리면 그것이 무엇인지 풍선으로 알려 줍니다. 체크를 끄면 나오지 않습니다.</li>
+  <li><strong>밝게 / 어둡게.</strong> 밝은 화면과 어두운 화면을 바꿉니다. 단추에는 바꿀 쪽이 적혀 있습니다. 한 번도 고르지 않았으면 운영체제의 설정을 따릅니다.</li>
+  <li><strong>−, 맞춤, +.</strong> 가로 축소, 곡 전체 보기, 가로 확대. <kbd>Ctrl</kbd>+휠로도 확대·축소합니다.</li>
+</ol>
+<p>고른 것은 브라우저가 기억합니다.</p>
+<figure>
+  <div class="stage"><img data-shot="balloon" alt="자동 구성 단추에 마우스를 올리자 그 아래에 나온 도움말 풍선"></div>
+  <figcaption>도움말 풍선입니다. 이 설명서에 없는 세부도 풍선에 적혀 있습니다. <kbd>Esc</kbd>로 닫습니다.</figcaption>
+</figure>
+<figure class="wide">
+  <div class="stage"><img data-shot="light" alt="밝은 화면. 자동 구성 뒤의 같은 화면이 흰 바탕에 보인다"></div>
+  <figcaption>밝은 화면입니다. 흰 바탕에서 잘 보이도록 트랙의 색이 같은 차례의 더 진한 색으로 바뀝니다.</figcaption>
+</figure>
+
+<!-- ============================================================================================ -->
+<h2 id="command">명령으로 쓰기</h2>
+<p>화면을 띄우지 않고 명령 한 줄로 나눕니다. 프로그램 폴더에서 <code>uv run strings-separator …</code>로 실행하거나, <code>run.bat</code> 뒤에 같은 말을 적습니다(<code>run.bat list 곡.mid</code>). 명령의 출력은 영어이고, <code>uv run strings-separator render --help</code>가 옵션을 모두 보여 줍니다. 먼저 트랙을 보고, 그다음 나눕니다.</p>
+
+<h3>트랙을 본다</h3>
+<pre><code>uv run strings-separator list 곡.mid</code></pre>
+<pre><code>곡.mid: 9 tracks with notes, 8:21.2, 150 bpm
+# name         instrument notes range   use
+1 Sketch upper other       1851 G3-G6   yes
+2 Sketch lower other       2683 D1-A#4  yes
+3 flauti:      other        523 D#4-A6  yes
+4 oboi:        other        547 C4-D6   yes
+5 clarinetti:  other        564 G3-C6   yes
+6 fagotti:     other        806 D2-A4   yes
+7 corni:       other        396 A#3-A#5 yes
+8 trombe:      other        391 G3-E5   yes
+9 timpani:     other        196 G2-C3   yes</code></pre>
+<p>시험 곡 가운데 베토벤 "코리올란" 서곡의 스케치(<code>samples/sketches/beethoven-coriolan.two.mid</code>)입니다. 현악을 트랙 둘에 몰아 넣은 것에 관악과 팀파니 트랙 일곱이 붙어 있습니다.</p>
+<ul>
+  <li><code>#</code>: 트랙 번호. <code>render</code>의 옵션은 이 번호로 트랙을 가리킵니다.</li>
+  <li><code>instrument</code>: 트랙 이름에서 읽은 현악기(<code>vn1</code>, <code>vn2</code>, <code>va</code>, <code>vc</code>, <code>cb</code>). 읽지 못하면 <code>other</code>이고, 그 트랙의 음은 어느 파트로나 갈 수 있습니다.</li>
+  <li><code>notes</code>: 음의 수. <code>32 +4</code>처럼 나오면 계산에 쓰는 음이 32개, 가려낸 음(키스위치 등)이 4개입니다.</li>
+  <li><code>range</code>: 가장 낮은 음과 가장 높은 음.</li>
+  <li><code>use</code>: 나누는 데 쓰는지. 쓰지 않으면 까닭이 붙습니다: <code>no: drums</code>(드럼 채널), <code>no: no music</code>(음악이 아닌 음뿐), <code>no: result of an earlier save</code>(이 프로그램이 전에 저장한 결과 트랙). 맨 끝에 <code>pedal</code>이 붙은 트랙은 서스테인 페달을 씁니다.</li>
+</ul>
+<p>이 파일에서 관악과 팀파니(3~9번)도 <code>yes</code>이듯, 음악인 음이 있는 트랙은 모두 씁니다. 현악 스케치만 나누려면 <code>--use 1,2</code>로 고릅니다.</p>
+
+<h3>나눈다</h3>
+<pre><code>uv run strings-separator render 곡.mid --use 1,2
+<span class="what">    1·2번 트랙을 자동 구성으로 나눠, 원본 옆에 곡_sep.mid를 씁니다</span>
+
+uv run strings-separator render 곡.mid --use 1,2 --targets vn1,vn2,va,vc,cb --divisi 2
+<span class="what">    다섯 파트로, 한 트랙이 음을 둘까지 함께 낼 수 있게 나눕니다</span>
+
+uv run strings-separator render 곡.mid --use 1,2 --engine model --incremental
+<span class="what">    신경망 엔진으로 나누고, 곡_sep_001.mid, 곡_sep_002.mid …로 앞의 결과를 남기며 씁니다</span>
+
+uv run strings-separator render "*.mid" --out-dir 결과
+<span class="what">    이 폴더의 MIDI 파일을 모두 나눠 결과 폴더에 씁니다 (이 프로그램이 만든 결과 파일은 건너뜁니다)</span></code></pre>
+<p>파일마다 무엇을 했는지 한 줄로 알려 줍니다. 첫 예에서는 이렇습니다.</p>
+<pre><code>곡.mid -> 곡_sep.mid: 4534 notes in 6 tracks (Violin 1, Violin 2, Viola, Cello, Contrabass, Other); 136 to Other (136 short of 3 instruments, 0 out of range, 0 pinned); a divisi of 2 would seat every note that lacks a seat</code></pre>
+<p>몇 음을 어느 트랙에 놓았는지, other로 간 음이 몇 개이고 왜 갔는지(<code>short</code>: 자리가 모자라서, <code>out of range</code>: 모든 타겟 트랙의 음역 밖이라서, <code>pinned</code>: <code>--inst</code>로 정한 악기에 놓을 수 없어서), divisi를 얼마로 하면 자리가 모자랐던 음이 모두 놓이는지입니다. 종료 코드는 모든 파일이 되면 0, 안 된 파일이 있으면 1, 명령을 잘못 쓰면 2입니다.</p>
+
+<h3>결과를 바꾸는 것들</h3>
+<p><code>render</code>의 옵션 전부입니다. 소스 트랙은 <code>list</code>의 번호로, 타겟 트랙마다의 설정은 <code>--targets</code>에 적은 차례(1부터)로 트랙을 가리킵니다. 화면에서 같은 이름으로 정하는 것과 같습니다.</p>
+<div class="scroll"><table class="named">
+  <tr><th>무엇</th><th>명령에서</th><th>안 적으면</th></tr>
+  <tr><td>나눌 소스 트랙</td><td><code>--use 1,3</code>: 이 트랙들만 씁니다. <code>--skip 2</code>: 이 트랙들을 뺍니다. 둘 중 하나만 적습니다</td><td>음악인 음이 있는 트랙은 모두 씀(드럼 채널과 전에 저장한 결과 트랙은 뺌)</td></tr>
+  <tr><td>소스 트랙의 악기</td><td><code>--inst 1=vn1,2=other</code>: 악기로 정하면 그 트랙의 음은 그 악기의 타겟 트랙에만 갑니다</td><td>트랙 이름에서 읽고, 못 읽으면 <code>other</code></td></tr>
+  <tr><td>키스위치 가려내기</td><td><code>--keep-all 2</code>: 이 트랙들에서는 가려내지 않고 모든 음(길이가 없는 음 말고)을 음악으로 봅니다</td><td>가려냄</td></tr>
+  <tr><td>타겟 트랙</td><td><code>--targets vn1,vn2,va,vc</code>: 만들 트랙을 위에서부터. <code>vn1</code> 바이올린 1, <code>vn2</code> 바이올린 2, <code>va</code> 비올라, <code>vc</code> 첼로, <code>cb</code> 콘트라베이스, <code>other</code>(하나만). 같은 악기를 둘 적어도 됩니다</td><td><code>auto</code>: 자동 구성</td></tr>
+  <tr><td>자동 구성: divisi 올리기</td><td><code>--auto-divisi-extend-to 2</code> (0~6)</td><td>0: 쓰지 않음</td></tr>
+  <tr><td>자동 구성: 트랙 더하기</td><td><code>--auto-track-extend-to 6</code></td><td>0: 쓰지 않음</td></tr>
+  <tr><td>자동 구성: safe</td><td><code>--safe</code>: 그래도 other로 갈 음이 남으면 그 파일은 쓰지 않고 까닭을 말합니다</td><td>꺼짐</td></tr>
+  <tr><td>divisi</td><td><code>--divisi 2</code></td><td>1</td></tr>
+  <tr><td>트랙마다의 divisi</td><td><code>--target-divisi 1=2,3=1</code></td><td><code>--divisi</code>의 값</td></tr>
+  <tr><td>doubling</td><td><code>--doubling</code></td><td>꺼짐</td></tr>
+  <tr><td>트랙마다의 doubling</td><td><code>--doubling-main 1=off,2=on</code>, <code>--doubling-sub 3=on</code></td><td><code>--doubling</code>을 따름</td></tr>
+  <tr><td>pedal</td><td><code>--pedal</code></td><td>꺼짐</td></tr>
+  <tr><td>음역</td><td><code>--range vn1=G3-E7,va=48-88</code>: 음이름이나 MIDI 번호</td><td>바이올린 G3~G7, 비올라 C3~A6, 첼로 C2~F#6, 콘트라베이스 C1~G4</td></tr>
+  <tr><td>엔진</td><td><code>--engine model</code>: 신경망. <code>--engine rules</code>: 규칙. <code>--engine deal</code>: 화음마다 음을 나눠 주는 단순한 엔진(견주어 보는 데만 씀)</td><td><code>rules</code></td></tr>
+  <tr><td>저장할 파일</td><td><code>-o 결과.mid</code>(<code>--out</code>): 파일을 하나만 나눌 때. <code>--out-dir 폴더</code>: 그 폴더에 씁니다(없으면 만듦)</td><td>원본 옆의 <code>곡_sep.mid</code></td></tr>
+  <tr><td>번호 붙이기</td><td><code>--incremental</code></td><td>같은 이름의 결과 파일을 덮어씀</td></tr>
+  <tr><td>알리는 모양</td><td><code>--json</code>: 파일마다 JSON 한 줄</td><td>사람이 읽는 한 줄</td></tr>
+</table></div>
+<ul>
+  <li>자동 구성의 세 가지는 <code>--targets</code>를 적지 않았거나 <code>auto</code>일 때만, 타겟 트랙마다의 설정은 <code>--targets</code>에 트랙을 적었을 때만 씁니다. 어긋나면 아무 파일도 건드리지 않고 종료 코드 2로 끝납니다.</li>
+  <li><code>--engine model</code>인데 신경망을 쓸 수 없으면 규칙으로 나누고, 그 까닭을 한 줄로 말합니다.</li>
+  <li>손으로 고정하거나 지우는 일은 화면에서만 합니다.</li>
+</ul>
+
+<!-- ============================================================================================ -->
+<h2 id="start">시작과 끝, 설치</h2>
+<pre><code>run.bat                 <span class="what">화면이 브라우저에 열립니다 (파일 없이)</span>
+run.bat 곡.mid          <span class="what">그 파일이 열린 화면이 뜹니다</span>
+run.bat 곡.mid 5960     <span class="what">포트를 정해서 엽니다 (파일 없이는 run.bat 5960)</span>
+run.bat --version       <span class="what">지금 쓰는 버전</span>
+
+kill.bat list 5959      <span class="what">그 포트에 Strings Separator 서버가 켜져 있는지만 봅니다</span>
+kill.bat 5959           <span class="what">그 포트의 서버를 끕니다 (포트를 여럿 적어도 됩니다)</span></code></pre>
+<ul>
+  <li><strong>포트.</strong> 정하지 않으면 5959를 쓰고, 그 포트가 쓰이고 있으면 5978까지 가운데 비어 있는 다음 포트를 씁니다. 실행한 창에 화면의 주소(<code>http://127.0.0.1:5959/</code>)가 나오고, 다른 포트를 썼으면 그렇다고 알려 줍니다.</li>
+  <li><strong>끝낼 때</strong>는 실행한 창에서 <kbd>Ctrl</kbd>+<kbd>C</kbd>를 누르거나, 창을 찾을 수 없으면 <code>kill.bat 5959</code>처럼 포트를 적어 실행합니다. <code>kill.bat</code>은 그 포트에서 기다리는 프로그램에게 누구인지 물어 Strings Separator라고 답하는 것만 끕니다. 포트를 적지 않으면 켜져 있는 Strings Separator 서버를 모두 끕니다. 화면의 작업은 기억되어 있으므로, 서버를 껐다가 같은 파일을 다시 열면 이어서 할 수 있습니다.</li>
+  <li>MIDI 파일을 <code>run.bat</code> 위로 끌어다 놓아도 그 파일이 열린 화면이 뜹니다.</li>
+  <li><code>run.bat</code> 뒤에는 서버의 옵션도 적을 수 있습니다: <code>--no-open</code>(브라우저를 열지 않음), <code>--engine model</code>(기억된 엔진이 없는 곡을 신경망으로 엶).</li>
+  <li>macOS와 Linux에서는 <code>./run.sh</code>와 <code>./kill.sh</code>를 같은 식으로 씁니다(아래 "아직 확인되지 않은 것"을 보세요).</li>
+</ul>
+
+<h3>받기와 설치</h3>
+<ul>
+  <li><strong>프로그램은 zip 파일 하나로 받습니다.</strong> <a href="https://github.com/incheol-kim/strings-separator/archive/refs/tags/v{{version}}.zip">Strings Separator {{version}}을 여기서 내려받아</a> 압축을 풀면 됩니다. 다른 버전과 버전마다 바뀐 점은 <a href="https://github.com/incheol-kim/strings-separator/releases">릴리스</a>에 있습니다.</li>
+  <li><strong>버전.</strong> 지금 쓰는 버전은 화면 오른쪽 위의 이름 옆에 있고, 명령으로는 <code>run.bat --version</code>(또는 <code>uv run strings-separator --version</code>)입니다.</li>
+  <li><strong>필요한 것은 uv 하나입니다.</strong> Python 3.12와 패키지(mido, NumPy, ONNX Runtime 등)는 처음 실행할 때 uv가 받아 옵니다. 인터넷은 이때만 씁니다. uv가 없으면 <code>run.bat</code>이 설치하는 명령을 알려 줍니다.</li>
+  <li><strong>설치되는 곳.</strong> 신경망을 돌리는 ONNX Runtime은 Windows(x64·ARM64), macOS 14 이상의 Apple Silicon, Linux(x64·ARM64, glibc 2.28 이상)에서 함께 설치됩니다. 인텔 Mac과 macOS 13 이하의 Apple Silicon에서는 ONNX Runtime 없이 설치되어 규칙 엔진으로 나눕니다. glibc가 2.28보다 오래된 Linux와 musl을 쓰는 Linux(Alpine 등)에서는 ONNX Runtime의 설치 파일이 없어서 설치가 멈춥니다.</li>
+  <li><strong>MIDI 파일은 이 컴퓨터 밖으로 나가지 않습니다.</strong> 화면의 서버는 이 컴퓨터 안에서만 통하는 주소(127.0.0.1)로 열리고, 나누기와 저장에 인터넷을 쓰지 않습니다.</li>
+  <li><strong>새 버전으로 바꿀 때</strong>는 새 zip을 받아 풀고, 전에 쓰던 폴더의 <code>user/</code> 폴더(기억해 둔 작업)를 새 폴더로 옮깁니다. 서버는 껐다가 새 폴더에서 다시 띄웁니다.</li>
+  <li><strong>브라우저.</strong> 화면은 Windows의 Edge와 Chrome에서 확인했고, Mac의 Safari와 Naver Whale에서도 써 봤습니다.</li>
+</ul>
+
+<h3>아직 확인되지 않은 것</h3>
+<ul>
+  <li>프로그램은 Windows(x64) 컴퓨터 한 대와 Apple Silicon Mac 한 대(M5, macOS 26 Tahoe)에서만 돌려 봤습니다. 그 Mac에서는 <code>./run.sh</code>, 화면, 두 엔진, <code>./kill.sh</code>와 <kbd>Ctrl</kbd>+<kbd>C</kbd>가 모두 됐고, Python 테스트도 통과했습니다(<code>.bat</code> 파일을 보는 테스트 하나는 Mac에서 건너뜁니다). uv가 없는 Mac, 인텔 Mac, macOS 13 이하, Linux, ARM64의 Windows에서는 해 보지 않았습니다.</li>
+  <li>인텔 Mac과 macOS 13 이하에서 신경망 없이 설치되는 것은 설치 조건과, ONNX Runtime이 없는 것처럼 꾸민 테스트로만 확인했습니다.</li>
+  <li>화면은 Windows의 Edge와 Chrome에서 확인했고, 위의 Mac에서는 Safari와 Naver Whale로 써 봤습니다. Firefox에서는 확인하지 않았습니다.</li>
+  <li>신경망 엔진은 이 프로그램을 만든 컴퓨터에서 테스트에 고정해 둔 결과를 냅니다. 프로세서가 다른 컴퓨터에서는 계산의 작은 차이로 몇 음이 다르게 놓일 수 있습니다.</li>
+  <li>소리는 이 프로그램을 만든 컴퓨터와 위의 Mac에서만 귀로 들어 봤습니다.</li>
+</ul>
+
+<!-- ============================================================================================ -->
+<h2 id="how">어떻게 나누나</h2>
+<p>두 엔진 모두 곡을 처음부터 끝까지 한 번에 보고 나눕니다. 화음 하나씩 따로 나누지 않으므로, 앞뒤의 흐름이 결과에 들어갑니다.</p>
+<ul>
+  <li><strong>규칙</strong>(기본): 트랙마다 선율이 이어지도록 음을 놓습니다. 놓는 방법마다 벌점을 매기고(큰 도약, 빈 트랙에 들어감, 파트끼리 엇갈림, 악기의 편한 높이에서 멀어짐, 한 트랙에 음이 겹침 등) 합이 가장 적은 길을 찾습니다. 벌점의 무게는 현악 악보로 만든 스케치에서 맞췄습니다.</li>
+  <li><strong>신경망</strong>: 같은 방법에, 현악 악보로 학습한 작은 신경망의 점수를 더합니다. 신경망은 프로그램에 든 파일(<code>models/separator.onnx</code>)이고, 이 컴퓨터에서 ONNX Runtime으로 돌아갑니다. 악보에서 만든 스케치로 잰 성적은 규칙보다 높지만, 사람이 건반으로 친 스케치에서는 규칙 엔진보다 낮았습니다. 그래서 기본은 규칙입니다.</li>
+  <li><strong>반드시 지키는 것.</strong> 악기의 음역, 트랙의 divisi, 손으로 고정한 음은 벌점이 아니라 넘을 수 없는 조건입니다. 지킬 수 없는 음은 other로 갑니다.</li>
+  <li><strong>레가토.</strong> 건반으로 레가토로 치면 앞 음이 다음 음과 조금 겹칩니다. 한 트랙 안에서 앞 음이 다음 음의 시작 뒤로 0.1초 안 겹치거나, 0.25초 안 겹치고 다음 음이 앞 음의 끝 뒤로 그보다 길게 이어지면, 앞 음이 거기서 끝난 것으로 봅니다(다음 음은 앞 음의 뒤쪽 절반 안에서 시작해야 합니다). 그래서 이런 겹침은 divisi로 세지 않습니다. 저장되는 음의 길이는 그대로입니다.</li>
+  <li><strong>같은 입력이면 같은 결과.</strong> 나누기에 무작위는 없습니다(신경망을 다른 컴퓨터에서 돌릴 때는 "아직 확인되지 않은 것"을 보세요).</li>
+</ul>
+<p>학습 자료, 재는 법, 두 엔진의 성적은 저장소의 <a href="https://github.com/incheol-kim/strings-separator/blob/main/docs/separation-research.md"><code>docs/separation-research.md</code></a>에, 들어 있는 것들의 라이선스는 <code>docs/licenses.md</code>에 있습니다.</p>
+
+<h3>알려진 한계</h3>
+<ul>
+  <li>음을 옮기거나, 자르거나, 퀀타이즈하거나, 합치지 않습니다. 친 그대로의 음을 트랙에 나눌 뿐이므로, 박자를 맞추거나 악보를 다듬는 일은 결과 파일을 받은 프로그램에서 합니다.</li>
+  <li>한 번 친 음은 한 트랙에 놓입니다. 두 트랙에 함께 놓이는 것은 doubling을 켰을 때와, 손으로 두 트랙에 고정했을 때뿐입니다.</li>
+  <li>현악만 나눕니다. 다른 악기의 트랙을 켜 두면 그 음도 현악 파트로 나뉘므로, 나누지 않을 트랙은 use를 끕니다.</li>
+  <li>결과는 주어진 divisi와 음역에 달려 있습니다. 음역을 바꾸면 음이 갈 수 있는 자리도 바뀝니다.</li>
+</ul>
+
+<!-- ============================================================================================ -->
+<h2 id="trouble">막힐 때</h2>
+<div class="scroll"><table class="named">
+  <tr><th>이럴 때</th><th>이렇게</th></tr>
+  <tr><td>other로 간 음이 많다</td><td>메시지 줄의 divisi 제안을 보고 divisi를 올려 Render합니다. 트랙을 더하거나, 자동 구성의 divisi extend to와 track extend to를 써 봅니다. 음역 밖이라서 간 음이면 <span class="key">음역 ▾</span>을 봅니다.</td></tr>
+  <tr><td>관악이나 피아노의 음까지 현악 트랙에 들어간다</td><td>그 소스 트랙의 use를 끄고 다시 나눕니다. 명령에서는 <code>--use</code>로 현악 트랙만 고릅니다.</td></tr>
+  <tr><td>Render가 눌리지 않는다</td><td>마지막 렌더 뒤로 바뀐 것이 없습니다. 지금 보이는 것이 지금 설정의 결과입니다.</td></tr>
+  <tr><td>저장이 눌리지 않는다</td><td>도움말을 켠 채 단추에 마우스를 올리면 까닭이 나옵니다. 놓이지 않은 음이 있으면 <span class="key">Render</span>를 누릅니다.</td></tr>
+  <tr><td>엔진에서 신경망을 고를 수 없다</td><td>도움말을 켠 채 엔진 칸에 마우스를 올리면 까닭이 나옵니다. ONNX Runtime이 없는 컴퓨터(인텔 Mac 등)이거나 모델 파일이 없습니다. 규칙으로는 그대로 나눌 수 있습니다.</td></tr>
+  <tr><td>differs를 켤 수 없다</td><td>두 엔진으로 지금 곡을 한 번씩 렌더해야 합니다. 그 뒤에 설정이나 손으로 다룬 음을 바꿨으면 다시 두 번 렌더합니다.</td></tr>
+  <tr><td>악보 대신 "더 확대하면 악보가 보입니다."가 나온다</td><td><kbd>Ctrl</kbd>+휠이나 <span class="key">+</span>로 가로로 확대합니다.</td></tr>
+  <tr><td>소리가 나지 않는다</td><td>듣기의 source와 target, 행의 M과 S, 음량을 봅니다. 브라우저 탭이 음소거인지도 봅니다. SoundFont는 처음 재생할 때 잠깐 기다립니다.</td></tr>
+  <tr><td>"다른 창에서 이 곡의 작업이 바뀌었습니다"라고 나온다</td><td>같은 곡이 다른 창에도 열려 있습니다. 쓰지 않는 창을 닫고, 곡을 다시 엽니다(<a href="#kept">작업의 기억</a>).</td></tr>
+  <tr><td>파일이 열리지 않는다</td><td>메시지 줄이 까닭을 말합니다. MIDI 형식 2의 파일, SMPTE 시간 방식의 파일, 음이 든 트랙이 없는 파일은 다룰 수 없습니다.</td></tr>
+  <tr><td>화면이 뜨지 않거나 포트를 쓸 수 없다고 한다</td><td><code>run.bat 곡.mid 5960</code>처럼 다른 포트로 띄웁니다. 전에 띄운 서버가 남아 있는지 <code>kill.bat list 5959</code>로 보고, <code>kill.bat 5959</code>로 끕니다.</td></tr>
+  <tr><td>프로그램을 바꿨는데 그대로다</td><td>서버를 껐다 다시 띄우고, 브라우저에서 새로 고칩니다.</td></tr>
+</table></div>
+
+<footer>
+  <p>Strings Separator {{version}} · <a href="https://github.com/incheol-kim/strings-separator">github.com/incheol-kim/strings-separator</a> · MIT License</p>
+</footer>

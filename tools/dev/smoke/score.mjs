@@ -2,6 +2,7 @@
 // roll's time axis; its border of its own, its own scroll up and down, the playhead through it; what
 // is worked out again and when; a music font that does not come; a long piece.
 
+import { WINDOW } from '../browser.mjs';
 import { LOOK, language, messageNow, pressed, renderIs, said as wording, themed, typed } from './helpers.mjs';
 
 export default function (step, ctx) {
@@ -428,7 +429,7 @@ step('while the score is folded nothing of it is worked out, though notes are fi
 });
 
 step('at 1,000 pixels in the three languages the page holds together with the score', async (page, context) => {
-  await page.size(1000, 950);
+  await page.size(1000, WINDOW.height);
   await page.evaluate('pause(0.3)');
   for (const code of ['ko', 'en', 'ja']) {
     await page.evaluate(language(code));
@@ -437,7 +438,7 @@ step('at 1,000 pixels in the three languages the page holds together with the sc
     await context.shot(`score-1000-${code}`);
   }
   await page.evaluate(language('ko'));
-  await page.size(1600, 950);
+  await page.size(WINDOW.width, WINDOW.height);
   await page.evaluate('pause(0.3)');
 });
 
@@ -663,7 +664,7 @@ step('a fault in the score (its canvas refusing to measure a text) stops nothing
   try {
     // scrolled along: the pane says its sentence and nothing else; the roll is drawn anew, the playhead placed where the view puts it
     const rollBefore = await page.evaluate(ROLL_SIGN);
-    await page.evaluate("(async () => { document.getElementById('hscroll').scrollLeft += 300; await pause(0.3); })()");
+    await page.evaluate("(async () => { document.getElementById('hscroll').scrollLeft += 300; await drawn(); })()");
     const faulted = await page.evaluate(SCORE), playhead = await page.evaluate(PLAYHEAD);
     if (faulted.said !== 'score.fault') throw new Error(`the score's canvas refusing, the pane says ${faulted.said}`);
     if ((await page.evaluate(ROLL_SIGN)) === rollBefore) throw new Error('scrolled along, the roll was not drawn anew');
@@ -682,10 +683,12 @@ step('a fault in the score (its canvas refusing to measure a text) stops nothing
     const afterFix = await messageNow(page);
     if (JSON.stringify(fixed.manual) !== JSON.stringify([fixed.second]) || !afterFix.text.startsWith(fixedSaid) || afterFix.kind !== 'good') throw new Error(`the note fixed: ${JSON.stringify(fixed)}, the message "${afterFix.text}" (${afterFix.kind})`);
     await page.evaluate('separator.choose([])');
-    // Space plays, and the playhead goes along
+    // Space plays, and the playhead goes along (looked at in the frame that has just placed it: between frames the
+    // playing goes on and the place the view gives it is already a pixel further; 0.6 s on: how far it goes is tested)
     await page.key('Space');
-    const playing = await page.evaluate(`(async () => { for (let tries = 0; !separator.player.playing && tries < 300; tries++) await pause(0.1); await pause(0.2); return ${PLAYHEAD}; })()`);
-    const later = await page.evaluate(`(async () => { await pause(0.6); return ${PLAYHEAD}; })()`);
+    const atFrame = `await new Promise((resolve) => requestAnimationFrame(resolve)); return ${PLAYHEAD};`;
+    const playing = await page.evaluate(`(async () => { await until(() => separator.player.playing, 30); await pause(0.2); ${atFrame} })()`);
+    const later = await page.evaluate(`(async () => { await pause(0.6); ${atFrame} })()`);
     await page.key('Space');
     await page.click('#stop');
     if (!playing.playing || !(later.tick > playing.tick) || later.left === playing.left || !later.shown || later.left !== later.want) throw new Error(`Space: ${JSON.stringify(playing)} then ${JSON.stringify(later)}`);

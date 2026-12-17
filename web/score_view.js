@@ -56,7 +56,6 @@ export const GLYPH = {
 };
 // A clef by its code (notation.js's CLEF_CODE, and 'F8' the contrabass's: the bass clef with an 8 under
 // it, SMuFL's fClef8vb): its sign, and the line it stands on (half spaces up from the bottom line).
-// (The keys are quoted: tests/test_public_files.py takes a bare clef code after a comma for a decision.)
 const CLEF = { 'G': [GLYPH.gClef, 2], 'F': [GLYPH.fClef, 6], 'C3': [GLYPH.cClef, 4], 'C4': [GLYPH.cClef, 6], 'G8': [GLYPH.gClef8vb, 2], 'F8': [GLYPH.fClef8vb, 6] };
 // ... and as it is drawn small where a staff goes over to it
 const CLEF_CHANGE = { 'G': [GLYPH.gClefChange, 2], 'F': [GLYPH.fClefChange, 6], 'C3': [GLYPH.cClefChange, 4], 'C4': [GLYPH.cClefChange, 6], 'G8': [GLYPH.gClefChange, 2], 'F8': [GLYPH.fClefChange, 6] };

@@ -4,6 +4,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { WINDOW } from '../browser.mjs';
 import { PIECES } from './machinery.mjs';
 import { settled, LOOK, renderIs, typed, COUNT_REQUESTS, asked, sentence, dropped, drumMidi, messageNow, balloonOf, saveInto, pressSave } from './helpers.mjs';
 
@@ -230,7 +231,7 @@ step('a file of drums alone opens with its source out of use; the message says t
     if (wrong.length) throw new Error(`at ${width} px, ${theme}, ${language}: ${wrong.join('; ')}`);
     await context.shot(`drums-opened-${width}-${theme}-${language}`);
   }
-  await page.size(1600, 950);
+  await page.size(WINDOW.width, WINDOW.height);
   await nothingIsComputed(page, await sentence(page, 'nothing'));
 });
 
@@ -327,7 +328,7 @@ step('while a request runs no drop hint is shown, and a file dropped or chosen m
     }
   } finally {
     await page.evaluate('separator.api.answerDelay = 0');
-    await page.size(1600, 950);
+    await page.size(WINDOW.width, WINDOW.height);
   }
 });
 

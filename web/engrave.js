@@ -23,7 +23,6 @@ const MIDDLE = 4; // the middle line
 // its octave: E4 for 'G'; G2 for 'F'; F3 for the alto clef 'C3'; D3 for the tenor 'C4'; E3 for the
 // treble clef an octave down 'G8'; and for 'F8', the contrabass's bass clef, G2 as for 'F': its
 // notes are written an octave above where they sound, so that it is the bass staff's own.
-// (The keys are quoted: tests/test_public_files.py takes a bare clef code after a comma for a decision.)
 export const BOTTOM_LINE = Object.freeze({ 'G': 30, 'F': 18, 'C3': 24, 'C4': 22, 'G8': 23, 'F8': 18 });
 export function staffPos(note, clef, ottava = 0) {
   return STEPS[note.step] + 7 * note.octave - BOTTOM_LINE[clef] - 7 * ottava;

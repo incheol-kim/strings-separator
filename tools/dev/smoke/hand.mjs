@@ -1,7 +1,8 @@
 // The menu of the chosen notes, its keys, undo and redo; doubling, and a target track's own divisi,
 // doubling main and doubling sub.
 
-import { settled, LOOK, on, renderIs, typed, COUNT_REQUESTS, asked, UNKEPT, sentence, said, themed, language, messageNow, saveInto, pressSave, ownSelect } from './helpers.mjs';
+import { WINDOW } from '../browser.mjs';
+import { CORNER, settled, LOOK, BALLOON, on, renderIs, typed, COUNT_REQUESTS, asked, UNKEPT, sentence, said, themed, language, messageNow, saveInto, pressSave, ownSelect } from './helpers.mjs';
 import { CHOSEN, chosenIs, pressAt, PRESSABLE, ROLL_THERE, MENU, noteNow, targetIds, onOne, handSaid, outOfRangeNow, same, chooseOnly, handStart } from './helpers_roll.mjs';
 
 export default function (step, ctx) {
@@ -70,7 +71,7 @@ step('a chosen note has a menu beside it: a line for every track with its number
   if (wrong.length) throw new Error(wrong.join('; '));
   if (menu.focused) throw new Error('the menu has the focus');
   if (await page.evaluate(on('undo')) || await page.evaluate(on('redo'))) throw new Error('#undo or #redo is on with nothing done');
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('roll-menu');
   await page.evaluate(themed('light'));
   if (!same((await page.evaluate(MENU)).lines, want) || (await menuPlaceWrong(page, [first.id])).length) throw new Error('the menu after the theme changed is not the same');
@@ -97,7 +98,7 @@ step('digit 2 fixes the chosen note to T2 and renders nothing', async (page, con
   if (!(await page.evaluate(on('undo'))) || await page.evaluate(on('redo'))) throw new Error('after a fix #undo is off or #redo on');
   // the fixed note's marks seen plainly, without the ring of a chosen note over them; then chosen again
   await page.key('Escape');
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('roll-fixed');
   const place = await page.evaluate(`separator.roll.placeOf(${JSON.stringify(id)})`);
   await pressAt(page, { x: Math.round(place.x), y: Math.round(place.y) });
@@ -136,7 +137,7 @@ step('Delete sends the note to the deleted row, which appears; its menu has rest
   await chosenIs(page, 'the deleted note pressed', [id], id);
   const lines = (await page.evaluate(MENU)).lines, restore = await sentence(page, 'menu.restore');
   if (!same(lines, [restore])) throw new Error(`the menu of a deleted note: ${JSON.stringify(lines)}`);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await page.evaluate("(async () => { const rows = document.getElementById('tracks'); rows.scrollTop = rows.scrollHeight; await pause(0.1); })()"); // (the deleted row, at the bottom, in the picture)
   await context.shot('roll-deleted');
   await page.evaluate(COUNT_REQUESTS);
@@ -240,7 +241,7 @@ step('a doubled note: with one of its tracks hidden only the shown side is handl
   const two = await page.evaluate(noteNow(note.id));
   if (two.times !== 1 || !two.shown.doubled || !same(two.shown.targets, [targets[0], targets[1]])) throw new Error(`the note on T1 and T2 is shown as ${JSON.stringify(two)}`);
   await chooseOnly(page, note);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('roll-doubled');
   await page.click(`[data-key="t:${targets[1]}"] .view`);
   await chosenIs(page, 'T2 out of view', [note.id], note.id);
@@ -276,7 +277,7 @@ step('the menu stays inside the roll and off the chosen notes at the right end a
   if (Math.abs(box.right - (right.roll.right - 4)) > 2) throw new Error(`the note ends at ${box.right}, not 4 pixels before ${right.roll.right}`);
   const wrongRight = await menuPlaceWrong(page, [note.id]);
   if (wrongRight.length || right.box.left >= box.right) throw new Error(`at the right end: ${wrongRight.join('; ')} (the menu ${JSON.stringify(right.box)}, the note ${JSON.stringify(box)})`);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('roll-menu-right');
   // the wheel over the menu moves the roll as over the roll beside it
   const top = await page.evaluate('separator.S.roll.top');
@@ -347,7 +348,7 @@ step('beside the chosen notes the menu stands where it lies over the fewest othe
   const wrong = await menuPlaceWrong(page, [found.note.id]);
   if (wrong.length) throw new Error(wrong.join('; '));
   console.log(`  (${found.note.id}: the first place beside it lies over ${found.cover.first} notes, the menu stands where it lies over ${found.cover.now})`);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('roll-menu-clear');
 });
 
@@ -593,7 +594,7 @@ step('with the roll at its least height every line of the menu can be reached', 
   if (low.roll.height > 121) throw new Error(`the roll dragged to its least height is ${low.roll.height} pixels high`);
   if (!low.shown || !inside(low.menu, low.roll)) throw new Error(`with the roll ${low.roll.height} pixels high the menu (shown ${low.shown}) is ${JSON.stringify(low.menu)}, the roll ${JSON.stringify(low.roll)}`);
   console.log(`  (the roll ${low.roll.height} pixels high: the menu of ${low.lines} lines is ${Math.round(low.menu.bottom - low.menu.top)} pixels high and ${low.scrolls ? 'scrolls inside itself' : 'fits'})`);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('roll-menu-low');
   // a menu that scrolls keeps the plain wheel from the roll under it
   if (low.scrolls) {
@@ -652,6 +653,38 @@ step('fixing every note of a long piece is done at once', async (page) => {
   if (told !== want) throw new Error(`the message says "${told}", not "${want}"`);
 });
 
+step("the menu speaks the page's language: in Korean, English and Japanese its lines are the page's words, each on one line and none cut, contrabass among them", async (page, context) => {
+  await handStart(page);
+  const targets = await targetIds(page), ppq = await page.evaluate('separator.S.doc.ppq');
+  // (contrabass, the longest name of an instrument, on the first line)
+  await page.evaluate(typed(`[data-key="t:${targets[0]}"] select.instrument`, 'cb'));
+  const instrument = await page.evaluate('separator.S.project.targets[0].instrument');
+  if (instrument !== 'cb') throw new Error(`T1's instrument chosen in its row is ${instrument}, not cb`);
+  const note = (await page.evaluate(PRESSABLE)).find((one) => same(one.targets, [targets[0]]) && one.tick >= ppq * 2);
+  if (!note) throw new Error('the sketch after auto-arrange has no note on T1 alone to press');
+  await chooseOnly(page, note);
+  await page.move(...CORNER);
+  // every line's words against its own width, and its height; the menu's own width (it hides what overflows sideways)
+  const FIT = `(() => {
+    const menu = document.getElementById('menu');
+    return { lines: [...menu.querySelectorAll('button')].map((line) => ({ words: line.textContent, scroll: line.scrollWidth, width: line.clientWidth, height: line.getBoundingClientRect().height })),
+             scroll: menu.scrollWidth, width: menu.clientWidth };
+  })()`;
+  for (const code of ['ko', 'en', 'ja']) {
+    await page.evaluate(language(code));
+    const menu = await page.evaluate(MENU), want = await page.evaluate(LINES(false));
+    if (!menu.shown || !same(menu.lines, want)) throw new Error(`in ${code} the menu (shown ${menu.shown}) has the lines ${JSON.stringify(menu.lines)}, not ${JSON.stringify(want)}`);
+    const fit = await page.evaluate(FIT), first = fit.lines[0].height;
+    const wrong = fit.lines.filter((line) => line.scroll > line.width || line.height !== first);
+    if (wrong.length || fit.scroll > fit.width) throw new Error(`in ${code} lines of the menu are cut or on more than one line: ${JSON.stringify(wrong)} (the first is ${first} pixels high; the menu ${fit.scroll} wide inside ${fit.width})`);
+    const place = await menuPlaceWrong(page, [note.id]);
+    if (place.length) throw new Error(`in ${code}: ${place.join('; ')}`);
+    console.log(`  (${code}: the menu of ${fit.lines.length} lines is ${Math.round(menu.box.right - menu.box.left)}×${Math.round(menu.box.bottom - menu.box.top)} pixels, its first line "${fit.lines[0].words}")`);
+    await context.shot(`menu-${code}`, { selector: '#menu', pad: 6 });
+  }
+  await page.evaluate(language('ko'));
+});
+
 step('with the menu, still no element has a title attribute, and the page has complained of nothing', async (page) => {
   const titled = await page.evaluate('document.querySelectorAll("[title]").length');
   if (titled !== 0) throw new Error(`${titled} elements have a title attribute`);
@@ -673,7 +706,7 @@ step('the global toggle is called doubling', async (page) => {
   if (seen.state !== false || seen.oldState) throw new Error(`the state of a file just arranged: doubling ${seen.state}, unison ${seen.oldState ? 'there' : 'not there'}`);
   await page.move(0, 400);
   await page.hover('#doubling');
-  const shown = await page.evaluate(`(async () => { await pause(0.7); const box = document.getElementById('balloon'); return box.hidden ? null : box.textContent; })()`);
+  const shown = await page.evaluate(BALLOON);
   if (shown !== (await sentence(page, 'tip.doubling'))) throw new Error(`the balloon of #doubling says ${JSON.stringify(shown)}`);
   await page.move(0, 400);
   // pressed, the state says so; pressed again, Render is off as it was
@@ -743,14 +776,14 @@ step('a target row has its own divisi, doubling main and doubling sub, on the gl
     if (wrong.length) throw new Error(`at ${width} px, ${theme}, ${code}: ${wrong.join('; ')}`);
     if (shot) await context.shot(shot);
   }
-  await page.size(1600, 950);
+  await page.size(WINDOW.width, WINDOW.height);
   await page.evaluate(themed('dark'));
   // other's row, the sources' and the deleted row have none
   const without = await page.evaluate(`[...document.querySelectorAll('#tracks .row.source, #tracks .row.deleted, #tracks .row.target')]
     .filter((row) => row.querySelector('select[data-setting]') && (!row.classList.contains('target') || row.querySelector('select.instrument').value === 'other')).length`);
   if (without) throw new Error(`${without} rows that are no string target have settings of their own`);
   await page.evaluate(`(async () => { document.getElementById('tracks').scrollTop = 1e6; await pause(0.2); })()`);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('rows-settings-other');
   await page.evaluate(`document.getElementById('tracks').scrollTop = 0`);
   await page.evaluate(typed(ownSelect(second, 'divisi'), ''));
@@ -926,7 +959,7 @@ step('Escape does one thing at a time: a balloon closes and the chosen note stay
   const note = notes.find((one) => one.tick > 0 && onOne(one));
   await chooseOnly(page, note);
   await page.hover('#doubling');
-  const shown = await page.evaluate(`(async () => { await pause(0.7); return !document.getElementById('balloon').hidden; })()`);
+  const shown = (await page.evaluate(BALLOON)) !== null;
   if (!shown) throw new Error('the balloon of #doubling did not come');
   await page.key('Escape');
   if (!(await page.evaluate("document.getElementById('balloon').hidden"))) throw new Error('Escape left the balloon shown');

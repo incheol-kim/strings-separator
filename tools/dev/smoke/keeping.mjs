@@ -2,7 +2,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { settled, on, renderIs, typed, COUNT_REQUESTS, asked, sentence, listening, messageNow, saveInto, pressSave, ownSelect } from './helpers.mjs';
+import { CORNER, holding, settled, on, renderIs, typed, COUNT_REQUESTS, asked, sentence, listening, messageNow, saveInto, pressSave, ownSelect } from './helpers.mjs';
 import { PRESSABLE, noteNow, targetIds, onOne, handSaid, outOfRangeNow, same, chooseOnly, handStart } from './helpers_roll.mjs';
 import { KEPT, openedAnew, WORK, alike, keptFile, keptOf } from './helpers_keep.mjs';
 
@@ -52,7 +52,7 @@ step('the work on a file is there again after the page is loaded anew', async (p
   if (fresh.join() !== '0,0,0') throw new Error(`opened again: [steps back, steps forward, notes chosen] ${fresh}`);
   // the picture: the fixed and the deleted note in the first bars, T1 pale, the message
   await page.evaluate(PRESSABLE);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('resumed');
 });
 
@@ -140,7 +140,7 @@ step('start over gives the file as it first opens, and Ctrl+Z gives the work bac
     throw new Error(`after #start-over: ${fresh.targets.length} targets, ${Object.keys(fresh.manual).length} notes handled, ${Object.keys(fresh.placement).length} placed, rendered ${JSON.stringify(fresh.rendered)}, ${fresh.chosen} chosen, ${fresh.steps} steps back`);
   }
   if (!fresh.mute || fresh.message !== started) throw new Error(`after #start-over: S1 muted ${fresh.mute}, the message "${fresh.message}"`);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('started-over');
   // Ctrl+Z: the work as it was, T1's own divisi too
   await page.key('KeyZ', { ctrl: true });
@@ -210,7 +210,7 @@ step('work kept by a newer version of the program: the piece opens as new, says 
   const said = await sentence(page, 'opened.newer'), next = await sentence(page, 'opened.next');
   if (opened.work.targets.length || opened.work.divisi !== 1 || opened.session !== null) throw new Error(`opened with work of a newer version: ${opened.work.targets.length} targets, divisi ${opened.work.divisi}, S.session ${JSON.stringify(opened.session)}`);
   if (!opened.message.includes(said) || !opened.message.includes(next) || opened.message.includes(await sentence(page, 'opened.resumed'))) throw new Error(`the message says "${opened.message}"`);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('newer-version');
   // auto-arrange and a fix: no request keeps anything, and what is kept stays as it was, also as the page goes
   await page.evaluate(COUNT_REQUESTS);
@@ -421,14 +421,9 @@ step('an open refused because the work kept for the piece cannot be read names t
 step('start over says what it does while it runs, and an answer of what is no music asked before it does not undo it', async (page) => {
   await page.evaluate(`(async () => { await separator.openPath(${JSON.stringify(piece('sketch'))}); await separator.auto(); })()`);
   const source = await page.evaluate('separator.S.doc.tracks[0].id');
-  // the notes that are no music asked again (the source's instrument changed), their answer held back
-  await page.evaluate(`(() => {
-    window.beforeHold = window.fetch;
-    window.asideAnswered = false;
-    window.fetch = (address, ...rest) => (String(address) === '/api/aside'
-      ? new Promise((resolve) => setTimeout(resolve, 2000)).then(() => window.beforeHold(address, ...rest)).finally(() => { window.asideAnswered = true; })
-      : window.beforeHold(address, ...rest));
-  })()`);
+  // the notes that are no music asked again (the source's instrument changed), their answer held back until the start
+  // over has ended (window.letGo.aside); window.answered.aside once the page has the answer
+  await page.evaluate(holding('separator.api.aside', 'aside'));
   let running, fresh, after;
   try {
     await page.evaluate(typed(`[data-key="s:${source}"] select.instrument`, 'vn1'));
@@ -436,14 +431,15 @@ step('start over says what it does while it runs, and an answer of what is no mu
     await page.click('#start-over');
     running = { ...(await messageNow(page)), busy: await page.evaluate('separator.S.busy') };
     await page.evaluate(`(async () => { ${settled}; separator.api.answerDelay = 0; window.freshAside = separator.S.aside; })()`);
-    fresh = await page.evaluate('({ instrument: separator.S.project.sources[' + JSON.stringify(source) + '].instrument, answered: window.asideAnswered })');
+    fresh = await page.evaluate('({ instrument: separator.S.project.sources[' + JSON.stringify(source) + '].instrument, answered: window.answered.aside })');
+    // (the page takes or leaves the answer as it gets it, before the poll after it looks)
     after = await page.evaluate(`(async () => {
-      for (let tries = 0; !window.asideAnswered && tries < 50; tries++) await pause(0.1);
-      await pause(0.3);
-      return { answered: window.asideAnswered, same: separator.S.aside === window.freshAside };
+      window.letGo.aside();
+      await until(() => window.answered.aside, 10);
+      return { answered: window.answered.aside, same: separator.S.aside === window.freshAside };
     })()`);
   } finally {
-    await page.evaluate('(() => { separator.api.answerDelay = 0; window.fetch = window.beforeHold; })()');
+    await page.evaluate('(() => { separator.api.answerDelay = 0; window.letGo.aside(); window.unheld.aside(); })()');
   }
   const runningSentence = await sentence(page, 'start-over.running');
   if (running.text !== runningSentence || running.busy === null) throw new Error(`while start over runs the message says "${running.text}" (busy ${running.busy}), not "${runningSentence}"`);

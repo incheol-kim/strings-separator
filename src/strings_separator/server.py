@@ -7,6 +7,16 @@ stopped; the name is taken out when the request ends, however it ends, and nothi
 What it keeps on the disk is the work on a file, in the user's folder (POST /api/session). A request that comes from another site
 (another Host, another Origin) is refused, since the server can write files.
 
+It answers HTTP/1.1 and keeps a browser's connections for the requests that follow; the browser closes them when it
+is done. A server that closes each connection itself leaves its side of every loopback connection waiting two minutes
+(TIME_WAIT), and a browser that takes its ports at random now and then lands on one: when the request that left it had
+sent much (the file and the state), Windows drops the browser's connect without an answer, and the request fails
+(net::ERR_CONNECTION_TIMED_OUT). So every answer says its length. A connection still ends where the standard library
+ends it (after its own error answers, when the client says `Connection: close`, after an HTTP/1.0 request, when an
+exception leaves a handler); what the server adds is that it closes a kept connection after a request whose body it
+did not read in full (refused before it is read, a GET that carries one, one sent in chunks), saying
+`Connection: close`: what is left of that body must never be read as the next request.
+
     GET  /api/status          the version, the ranges, the file the program was started with, whether there is a SoundFont,
                               the largest file the page may send, the engine a piece opens with on the page when
                               none is kept for it (engine: the server's own, the rules when that is the model and
@@ -54,6 +64,7 @@ answered 200 {stopped: true}. Without `job` it runs unwatched, as it always did.
 
 import base64
 import binascii
+import errno
 import functools
 import json
 import os
@@ -116,10 +127,13 @@ class _Refused(_Bad):
     status = 409
 
 
-# The language of the page whose request is being answered (each request has a thread of its own):
-# the page says it with every request (X-Language); Korean when nothing is said. And the engine the
-# request asks for: the server's own, or the one a render or auto-arrange names (_asked). And the server
-# itself (`server`), whose jobs a request that carries a `job` enters and a stop reads (_jobbed, _stop).
+# The language of the page whose request is being answered: the page says it with every request
+# (X-Language); Korean when nothing is said. And the engine the request asks for: the server's own, or
+# the one a render or auto-arrange names (_asked). And the server itself (`server`), whose jobs a request
+# that carries a `job` enters and a stop reads (_jobbed, _stop). Each connection has a thread of its own,
+# and the requests of a kept connection are answered one after another on it, so these hold for one
+# request only because _Handler._language sets all three anew at the start of every request: a value
+# added here later is set anew there too, or it would pass on to the next request of the connection.
 _request = threading.local()
 
 # The engines the page offers, in the order it lists them; a server started with another (deal) offers it after them.
@@ -419,20 +433,62 @@ def _downloads() -> str:
     return str(folder if folder.is_dir() else Path.home())
 
 
+def _gone(error: OSError) -> bool:
+    """Whether an error met on a connection says that its other side went away: a ConnectionError (reset, aborted,
+    broken pipe), or EPROTOTYPE, which macOS gives for a write to a connection whose other side is going, and which is
+    no ConnectionError."""
+    return isinstance(error, ConnectionError) or error.errno == errno.EPROTOTYPE
+
+
 class _Handler(BaseHTTPRequestHandler):
     server_version = f"strings-separator/{__version__}"
     sys_version = ""
+    # The connection is kept for the next request (the head of the file says why).
+    protocol_version = "HTTP/1.1"
 
     def log_message(self, format, *args):  # the terminal is for what the program says, not for every request
         pass
+
+    def handle(self) -> None:
+        """The requests of the connection one after another, as the standard library takes them, with one thing more:
+        the wait for the next request is a place where the other side may break the connection (a browser resets one
+        it kept idle). Nothing was asked there and nobody is left to answer, so the connection ends quietly, not in a
+        traceback on the terminal; so it does where an answer is written (_send, _soundfont). The other side's going is
+        told by _gone. Anywhere else a ConnectionError is a fault like any other: a POST answers it (500)."""
+        self.close_connection = False
+        while not self.close_connection:
+            try:
+                # (waits for the request's first byte and takes nothing: the request reads it; nothing at all is the
+                # end of the stream, the other side closed, and the connection ends here: a second read of a closed
+                # connection could meet a reset that came in between, and print its traceback)
+                if not self.rfile.peek(1):
+                    return
+            except OSError as error:
+                if not _gone(error):
+                    raise
+                return
+            self.handle_one_request()
+
+    def _end_headers(self) -> None:
+        """The end of an answer's headers, said after `Connection: close` when the connection closes after it."""
+        if self.close_connection:
+            self.send_header("Connection", "close")
+        self.end_headers()
 
     def _send(self, status: int, body: bytes, content_type: str) -> None:
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(body)
+        try:
+            self._end_headers()
+            self.wfile.write(body)
+        except OSError as error:
+            if not _gone(error):
+                raise
+            # The other side broke the connection (a page left) while its answer was written: nobody is left to read
+            # it, so the connection ends here, quietly, and no next request is read from it.
+            self.close_connection = True
 
     def _json(self, status: int, value) -> None:
         try:  # what is sent is JSON: a number that is none (NaN) would leave the page unable to read the answer
@@ -450,8 +506,13 @@ class _Handler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/octet-stream")
             self.send_header("Content-Length", str(os.fstat(font.fileno()).st_size))
-            self.end_headers()
-            shutil.copyfileobj(font, self.wfile)
+            try:
+                self._end_headers()
+                shutil.copyfileobj(font, self.wfile)
+            except OSError as error:  # (a page that left while the font was sent: as in _send)
+                if not _gone(error):
+                    raise
+                self.close_connection = True
 
     def _from_here(self) -> bool:
         """Whether the request comes from the page this server serves, not from another site."""
@@ -467,7 +528,9 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _discard(self) -> None:
         """Reads and throws away what a refused request sent, up to a bound: a connection closed
-        with unread bytes is reset on Windows, and the client can lose the answer already written."""
+        with unread bytes is reset on Windows, and the client can lose the answer already written.
+        The connection is closed after the answer: what is beyond the bound is no request."""
+        self.close_connection = True
         length = self.headers.get("Content-Length", "")
         # (a client that claims more than it sends, or says no length, is not waited for long)
         left = min(int(length), _DISCARD) if length.isdecimal() else _DISCARD
@@ -483,6 +546,13 @@ class _Handler(BaseHTTPRequestHandler):
         finally:
             self.connection.settimeout(None)
 
+    def _unread_body(self) -> None:
+        """A request whose body the server does not read as it was sent (one a GET carries, one sent in chunks) has
+        its connection closed after the answer."""
+        chunked = self.headers.get("Transfer-Encoding") is not None
+        if chunked or (self.command != "POST" and self.headers.get("Content-Length", "0") != "0"):
+            self.close_connection = True
+
     def _language(self) -> None:
         said = self.headers.get("X-Language", "")
         _request.language = said if said in messages.LANGUAGES else "ko"
@@ -491,6 +561,7 @@ class _Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         self._language()
+        self._unread_body()
         if not self._from_here():
             return self._json(403, {"error": _t("request.elsewhere")})
         path = unquote(self.path.split("?", 1)[0].split("#", 1)[0])
@@ -522,6 +593,7 @@ class _Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         self._language()
+        self._unread_body()
         if not self._from_here():
             self._discard()
             return self._json(403, {"error": _t("request.elsewhere")})
@@ -559,13 +631,15 @@ class _Handler(BaseHTTPRequestHandler):
 
 
 class _Server(ThreadingHTTPServer):
+    # A thread a connection; a kept connection's thread waits for its next request. Daemons, so that
+    # none of them holds up the end of the program (Ctrl+C, kill.bat).
     daemon_threads = True
     # A port that is taken is refused. (With the usual setting a second server on Windows would
     # take the same port and the two would answer by turns.)
     allow_reuse_address = False
-    # How many connections may wait to be taken. The page asks for its scripts over several
-    # connections at once, a new connection a file; with the usual five, one was refused now and
-    # then while the server was busy for a moment, a script did not load and the page never came up.
+    # How many connections may wait to be taken. A page that loads opens several at once for its
+    # scripts (six, before it has any to keep); with the usual five, one could be refused while the
+    # server was busy for a moment, and a script that does not load leaves the page without its code.
     request_queue_size = 128
 
 

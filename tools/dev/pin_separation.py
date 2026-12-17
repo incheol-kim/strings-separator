@@ -13,19 +13,24 @@ no pin of it, and the tool stops. Per file the pin holds
 `notes` (the notes of the answer), `other` (those that went to other only), `right` (those put on
 one of their true instruments) and `placement`, the SHA-256 of the placement: the JSON of
 [note id, the instruments of the tracks it is on] for every note, in the order of the ids. The
-file is written as it is made: the same code gives the same bytes. Then the tool prints `right`
-and `other` of every file beside those of the other engines' pins, with the sums.
+file is written as it is made: the same code gives the same bytes. Beside the model's pin the tool
+writes where it was made (`<pin>.made-on.json`, `made_on`): the network's arithmetic may round
+otherwise on another system, machine, processor or version of ONNX Runtime, and move a note. Then
+the tool prints `right` and `other` of every file beside those of the other engines' pins, with the
+sums.
 
 tests/test_rules_pinned.py, tests/test_deal_pinned.py and tests/test_model_pinned.py make the pins
-again and compare them with the committed files; after a change that is meant to move notes, run
-this, look at the difference and the table before committing it, and say in the commit message how
-`right` moved. The sketches are test pieces: what the table shows is measured, never fitted to.
+again and compare them with the committed files (the model's to the note only on a computer like
+the one it was made on); after a change that is meant to move notes, run this, look at the
+difference and the table before committing it, and say in the commit message how `right` moved. The
+sketches are test pieces: what the table shows is measured, never fitted to.
 """
 
 import argparse
 import dataclasses
 import hashlib
 import json
+import platform
 from pathlib import Path
 
 from strings_separator.instruments import STRINGS
@@ -102,6 +107,31 @@ def pins(engine: str, folder: Path = SKETCHES) -> dict[str, dict]:
     return {path.name: pin(path, engine) for path in sketch_files(folder)}
 
 
+def made_on() -> dict[str, str]:
+    """Where a pin of the engine of the model is made, in what may make the network round otherwise: this computer's
+    system, machine and processor (as `platform` names them) and the version of ONNX Runtime."""
+    import onnxruntime
+
+    return {"system": platform.system(), "machine": platform.machine(), "processor": platform.processor(),
+            "onnxruntime": onnxruntime.__version__}
+
+
+def made_on_file(out: Path) -> Path:
+    """The file beside a pin that says where it was made: <pin>.made-on.json."""
+    return out.with_name(f"{out.stem}.made-on.json")
+
+
+def write(out: Path, made: dict[str, dict], engine: str) -> None:
+    """The pins of an engine written into `out`, and for the engine of the model where they were made beside them.
+    Where they were made is asked before either file is written: when it cannot be said (no ONNX Runtime to ask),
+    nothing is written, and the pin on the disk stays beside the file of where it was made."""
+    where = made_on() if engine == "model" else None
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(made, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    if where is not None:
+        made_on_file(out).write_text(json.dumps(where, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
 def table(pinned: dict[str, dict[str, dict]]) -> list[str]:
     """The lines of a table of the pins of several engines (`pinned`: by engine, in the order of the columns, the
     pins by file name): every file by name with its notes, then its `right` by each engine, then its `other`, and a
@@ -133,13 +163,12 @@ def main() -> None:
     parser.add_argument("--out", type=Path, help="default: tests/pinned/<engine>.json")
     args = parser.parse_args()
     out = args.out or PINNED / f"{args.engine}.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
     try:
         made = pins(args.engine)
     except NotTheEngine as error:
         raise SystemExit(f"nothing written: {error}") from None
-    out.write_text(json.dumps(made, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-    print(f"wrote {out}")
+    write(out, made, args.engine)
+    print(f"wrote {out}" + (f" and {made_on_file(out)}" if args.engine == "model" else ""))
     # beside the pins the other engines have now (those that were written), in the order of ENGINES
     beside = {engine: made if engine == args.engine else json.loads((PINNED / f"{engine}.json").read_text(encoding="utf-8"))
               for engine in ENGINES if engine == args.engine or (PINNED / f"{engine}.json").is_file()}

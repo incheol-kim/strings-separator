@@ -3,7 +3,8 @@
 # environment from this file and uv.lock on its first run (uv fetches Python itself).
 [project]
 name = "strings-separator"
-# The only place where the version is written: the program reads it from here (importlib.metadata).
+# The program reads its version from here (importlib.metadata); tools/dev/set_version.py writes a new one here
+# and into the READMEs.
 version = "0.0.1"
 description = "Separates the notes of a MIDI sketch, lumped together in a few tracks, into string parts (violin 1, violin 2, viola, cello, contrabass)"
 authors = [{ name = "incheol-kim" }]

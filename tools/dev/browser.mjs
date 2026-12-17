@@ -2,8 +2,9 @@
 // protocol: what page_check.mjs (a look at the page) and
 // page_smoke.mjs (the checks of the whole page) both stand on.
 //
-//   const page = await openPage(url, { width: 1600, height: 950, wait: 2 });
+//   const page = await openPage(url, { width: 1600, height: 950, wait: 2 });   (WINDOW: the size when none is given)
 //   await page.evaluate('separator.S.doc.tracks.length')     the value of an expression in the page (a promise is awaited)
+//   await page.size(1000, 800)                               the window's size, waited for until the page has drawn a frame at it
 //   await page.click('#render')                              the real mouse, on the middle of the element (it throws,
 //                                                            pressing nothing, when another element lies over that middle)
 //   await page.mouse('down', x, y, { shift, ctrl, button })  the real mouse: 'down', 'move', 'up' (a drag), the left button or another
@@ -15,8 +16,13 @@
 //   await page.awake()                                       the page kept in front and in focus again (see awake below)
 //   page.complaints                                          what the page threw or logged as an error
 //   await page.close()
+//   await waitUntil(() => condition, { seconds: 5 })         (here, outside the page) until a condition holds, at most so long
 //
-// Inside an expression, `await pause(0.5)` waits and `window.separator` holds the page's state.
+// Inside an expression `window.separator` holds the page's state, and three ways to wait are at hand:
+// `await until(() => condition, 5)` until a condition holds (at most 5 seconds: then what it gave last),
+// `await drawn()` until the page has drawn its next frame and the one after it (what a frame began, such
+// as a drawing put off to the next frame, is then drawn too), and `await pause(0.5)` half a second, for
+// a step whose time is what it tests.
 
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -30,7 +36,33 @@ export function killTree(child) {
   else child.kill('SIGKILL');
 }
 
+// The window a page opens in when openPage is given no size (and the one a first visit of the smoke test has).
+export const WINDOW = Object.freeze({ width: 1600, height: 950 });
+
+// A wait of so many seconds: the turn of a poll (waitUntil, arrived), the moment the page is given to answer an
+// input or a navigation, and a step whose time is what it tests (page.pause).
 const pause = (seconds) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+
+// Waits until a process has ended, at most `seconds` long: true once it has (or when it never started), false when
+// the time ran out first.
+function ended(child, seconds) {
+  return new Promise((resolve) => {
+    if (child.pid === undefined || child.exitCode !== null || child.signalCode !== null) { resolve(true); return; }
+    const late = setTimeout(() => resolve(false), seconds * 1000);
+    child.once('exit', () => { clearTimeout(late); resolve(true); });
+  });
+}
+
+// Waits until `test()` (it may give a promise) gives something true, asking it again every `every` seconds, at most
+// `seconds` long: what it gave last.
+export async function waitUntil(test, { seconds = 30, every = 0.1 } = {}) {
+  const end = Date.now() + seconds * 1000;
+  for (;;) {
+    const value = await test();
+    if (value || Date.now() >= end) return value;
+    await pause(every);
+  }
+}
 
 // What a key gives, by its code: Windows' virtual key code, the event's key (Shift held: the key of
 // a US keyboard), the character it types ('' for none) and whether it lies on the number pad. null
@@ -83,17 +115,27 @@ export async function closeAll() {
   await Promise.all([...live].map((dispose) => dispose()));
 }
 
-export async function openPage(url, { width = 1600, height = 950, wait = 2 } = {}) {
+export async function openPage(url, { width = WINDOW.width, height = WINDOW.height, wait = 2 } = {}) {
   const file = browserFile();
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'page-check-'));
   let browser = null;
-  // The temporary profile never outlives the page, also when the start fails or is interrupted.
+  // The temporary profile goes with the page, also when the start fails or is interrupted. The browser holds its
+  // files until it has ended, so its end is waited for (a few seconds at most) before they are removed. A folder
+  // that still cannot be removed (held a little longer on a slow computer) is named on stderr and left: ending the
+  // page never fails a tool whose checks are done, whose status is theirs.
   let disposing = null;
   const dispose = () => disposing ??= (async () => {
     live.delete(dispose);
-    if (browser) killTree(browser);
-    await pause(0.3);
-    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    if (browser) {
+      const gone = ended(browser, 5);
+      killTree(browser);
+      await gone;
+    }
+    try {
+      fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    } catch (error) {
+      console.error(`the browser's temporary folder could not be removed (${error.code ?? error.message}), and is left: ${profile}`);
+    }
   })();
   live.add(dispose);
   try {
@@ -119,7 +161,7 @@ async function attach(browser, dispose, url, { width, height, wait }) {
     });
     browser.on('error', (error) => reject(new Error(`the browser could not be started: ${error.message}`)));
     browser.on('exit', () => reject(new Error(`the browser ended: ${said.slice(0, 400)}`)));
-    late = setTimeout(() => reject(new Error('the browser did not start in 20 seconds')), 20000);
+    late = setTimeout(() => reject(new Error('the browser did not start in 20 seconds')), 20000); // (a bound, not a wait)
   }).finally(() => clearTimeout(late));
   const port = new URL(listening).port;
   const pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
@@ -144,24 +186,46 @@ async function attach(browser, dispose, url, { width, height, wait }) {
       complaints.push(`log: ${message.params.entry.text} (${message.params.entry.url || ''})`);
     }
   });
-  // (An answer that does not come within a minute is an error here, not a wait without end.)
+  // (An answer that does not come within a minute is an error here, not a wait without end. A call made on a
+  // closed connection is refused at once, and the calls waiting when it closes are refused with it.)
   const send = (method, params = {}) => new Promise((resolve, reject) => {
+    if (socket.readyState !== WebSocket.OPEN) { reject(new Error('the connection to the browser is closed')); return; }
     const id = ++last;
     const late = setTimeout(() => { waiting.delete(id); reject(new Error(`${method} was not answered within a minute`)); }, 60000);
     waiting.set(id, { resolve: (value) => { clearTimeout(late); resolve(value); }, reject: (error) => { clearTimeout(late); reject(error); } });
     socket.send(JSON.stringify({ id, method, params }));
   });
 
-  const size = async (w, h) => send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
-  const prepare = () => send('Runtime.evaluate', { expression: 'window.pause = (seconds) => new Promise((resolve) => setTimeout(resolve, seconds * 1000))' });
+  const resize = (w, h) => send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+  // The ways to wait inside an expression (see the head of the file), given to every document anew.
+  const prepare = () => send('Runtime.evaluate', { expression: `(() => {
+    window.pause = (seconds) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+    window.until = async (test, seconds = 10) => {
+      const end = performance.now() + seconds * 1000;
+      for (;;) {
+        const value = await test();
+        if (value || performance.now() >= end) return value;
+        await pause(0.05);
+      }
+    };
+    window.drawn = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  })()` });
   // Kept in front and in focus: a headless page goes "hidden" after some seconds, and then its
   // timers run once a second, it draws no frame, and a picture is waited for without end. Said
-  // again after every navigation (another site is another process, which knows nothing of it), and
-  // by a tool whenever it likes (page.awake: the smoke test, before every step).
+  // after every navigation (another site is another process, which knows nothing of it), every
+  // second while the page is open (keepingAwake: so that a step that waits a fraction of a second
+  // never meets a hidden page, mid-step either), and by a tool whenever it likes (page.awake).
   const awake = async () => {
     await send('Emulation.setFocusEmulationEnabled', { enabled: true });
     await send('Page.bringToFront');
   };
+  const keepingAwake = setInterval(() => { if (socket.readyState === WebSocket.OPEN) awake().catch(() => {}); }, 1000);
+  keepingAwake.unref();
+  socket.addEventListener('close', () => {
+    clearInterval(keepingAwake);
+    for (const { reject } of [...waiting.values()]) reject(new Error('the connection to the browser is closed'));
+    waiting.clear();
+  });
   // A navigation is over when the new document says it is complete: its module scripts have run by
   // then (they run before the document's load event). The wait after it is for what the page begins
   // on its own; alone it was once too short on a busy computer, and a step used the page's
@@ -194,6 +258,21 @@ async function attach(browser, dispose, url, { width, height, wait }) {
     });
     if (exceptionDetails) throw new Error(exceptionDetails.exception?.description || exceptionDetails.text);
     return result.value;
+  };
+  // The window made w × h, waited for until the page has that size and has drawn a frame at it (what the
+  // new size makes the page draw at its next frame, a ResizeObserver's, is drawn by then).
+  const size = async (w, h) => {
+    await resize(w, h);
+    // (written out, not with `until` and `drawn`: a document the page went to by itself has not been given them)
+    const reached = await evaluate(`(async () => {
+      for (const end = performance.now() + 5000; innerWidth !== ${w} || innerHeight !== ${h};) {
+        if (performance.now() > end) return false;
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      return true;
+    })()`);
+    if (!reached) throw new Error(`the window did not become ${w} × ${h}: the page is ${await evaluate('[innerWidth, innerHeight].join(" × ")')}`);
   };
   const middle = (selector) => evaluate(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
   let held = 0; // the buttons page.mouse holds down, counted as the events' `buttons` count them
@@ -333,7 +412,7 @@ async function attach(browser, dispose, url, { width, height, wait }) {
   await send('Runtime.enable');
   await send('Log.enable');
   await send('Page.enable');
-  await size(width, height);
+  await resize(width, height); // (on the blank page the browser opens with, where nothing is drawn to wait for)
   await go(url);
   return page;
 }

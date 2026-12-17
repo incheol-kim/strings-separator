@@ -136,10 +136,10 @@ const KO = {
   'tip.roll.kind.differs.none': '두 엔진이 다르게 놓은 음을 보입니다. 두 엔진이 지금 곡을 모두 렌더한 뒤에야 쓸 수 있습니다. 한쪽만 렌더했거나, 그 뒤에 곡의 설정(타겟, 음역, 소스 등)이나 손으로 다룬 음이 바뀌어 결과가 지금 곡의 것이 아니면 꺼집니다. 엔진을 바꿔 가며 각각 렌더해 주세요',
   'engines.differ': '두 엔진이 다르게 놓은 음 {count}개.',
   // the menu of the chosen notes, what a hand on them says, undo and redo
-  'menu.fix': 'fix to {track} ({instrument})',
-  'menu.release': 'release',
-  'menu.delete': 'delete',
-  'menu.restore': 'restore',
+  'menu.fix': '{track} ({instrument})에 고정',
+  'menu.release': '고정 풀기',
+  'menu.delete': '삭제',
+  'menu.restore': '되살리기',
   'tip.menu.fix': '고른 음을 이 트랙에 고정합니다. 다시 렌더해도 여기에 남습니다. 두 트랙에 놓인 음은 피아노롤에 보이는 쪽만 옮깁니다. 키: 트랙 번호(1~9)',
   'tip.menu.release': '고른 음의 고정을 풀고 다시 렌더합니다. 키: R',
   'tip.menu.delete': '고른 음을 deleted 행으로 보냅니다. 렌더해도 돌아오지 않고, deleted 포함을 켜야 저장됩니다. 두 트랙에 놓인 음은 피아노롤에 보이는 쪽만 지웁니다. 키: Delete',
@@ -236,7 +236,7 @@ const KO = {
   'tip.cancel': '돌고 있는 렌더나 자동 구성을 취소합니다. 그 결과는 아무것도 놓이지 않고, 배치, 타겟 트랙, 되돌리기 기록은 그것이 시작될 때 그대로입니다',
   'render.cancelled': '렌더를 취소했습니다. 배치는 그대로입니다.',
   'render.cancelled.changed': '렌더를 취소했습니다. 방금 한 변경은 그대로입니다. 음은 있던 자리에 그대로 있고, Render를 누르면 새로 놓입니다. Ctrl+Z로 변경을 되돌릴 수 있습니다.',
-  'render.cancelled.unplaced': '렌더를 취소했습니다. 방금 한 변경은 그대로입니다. 그 변경으로 자리를 잃은 음 {count}개는 Render를 누를 때까지 어느 행에도 없습니다. Ctrl+Z로 변경을 되돌릴 수 있습니다.',
+  'render.cancelled.unplaced': '렌더를 취소했습니다. 방금 한 변경은 그대로입니다. 지금 어느 행에도 없는 음은 {count}개이고, Render를 누르면 놓입니다. Ctrl+Z로 변경을 되돌릴 수 있습니다.',
   'auto.cancelled': '자동 구성을 취소했습니다. 타겟 트랙과 배치는 그대로입니다.',
   // the end of a render
   'render.notes': '음 {n}개',
@@ -477,7 +477,7 @@ const EN = {
   'tip.cancel': 'Cancels the render or auto-arrange that is running: nothing of its result is placed, and the placement, the target tracks and the undo history stay as they were when it began',
   'render.cancelled': 'Render cancelled. The placement is as it was.',
   'render.cancelled.changed': 'Render cancelled. The change just made stands. The notes are where they were; Render places them anew. Ctrl+Z takes the change back.',
-  'render.cancelled.unplaced': 'Render cancelled. The change just made stands. Notes it left without a place, in no row until Render places them: {count}. Ctrl+Z takes the change back.',
+  'render.cancelled.unplaced': 'Render cancelled. The change just made stands. Notes in no row now: {count}. Render places them. Ctrl+Z takes the change back.',
   'auto.cancelled': 'Auto-arrange cancelled. The target tracks and the placement are as they were.',
   'render.notes': '{n} notes',
   'render.notes.one': '{n} note',
@@ -622,10 +622,10 @@ const JA = {
   'tip.roll.kind.differs': 'ピアノロールに2つのエンジンが異なるトラックに置いたノートを表示します。ルールエンジンとニューラルネットの最後のレンダリングで、置かれたターゲットトラックが違うノートです（エンジンが自分で作った other トラックはどれも other として扱います）。ノートの右上の角に小さな三角が付き、ノートが小さいときは右端に細い縦線が付きます。これだけを見るには、ほかの種類をオフにしてください。レンダリング、音、保存には関係ありません',
   'tip.roll.kind.differs.none': '2つのエンジンが異なるトラックに置いたノートを表示します。2つのエンジンが今の曲をどちらもレンダリングしてから使えます。片方だけのとき、またはその後に曲の設定（ターゲット、音域、ソースなど）や手で扱ったノートが変わり、結果が今の曲のものでなくなったときはオフになります。エンジンを切り替えて、それぞれレンダリングしてください',
   'engines.differ': '2つのエンジンが異なるトラックに置いたノート: {count}個。',
-  'menu.fix': 'fix to {track} ({instrument})',
-  'menu.release': 'release',
-  'menu.delete': 'delete',
-  'menu.restore': 'restore',
+  'menu.fix': '{track}（{instrument}）に固定',
+  'menu.release': '固定を解除',
+  'menu.delete': '削除',
+  'menu.restore': '復元',
   'tip.menu.fix': '選んだノートをこのトラックに固定します。レンダリングし直してもここに残ります。2つのトラックに置かれたノートは、ピアノロールに表示されている側だけを移します。キー: トラック番号（1〜9）',
   'tip.menu.release': '選んだノートの固定を解除し、もう一度レンダリングします。キー: R',
   'tip.menu.delete': '選んだノートを deleted の行に移します。レンダリングしても戻らず、deleted を含めるをオンにしたときだけ保存されます。2つのトラックに置かれたノートは、ピアノロールに表示されている側だけを削除します。キー: Delete',
@@ -716,8 +716,8 @@ const JA = {
   'cancel': 'キャンセル',
   'tip.cancel': '実行中のレンダリングまたは自動構成をキャンセルします。その結果は何も置かれず、配置、ターゲットトラック、元に戻す履歴は、それが始まったときのままです',
   'render.cancelled': 'レンダリングをキャンセルしました。配置はそのままです。',
-  'render.cancelled.changed': 'レンダリングをキャンセルしました。いま行った変更はそのままです。ノートは元の場所にあり、Render を押すと置き直されます。Ctrl+Z で変更を元に戻せます。',
-  'render.cancelled.unplaced': 'レンダリングをキャンセルしました。いま行った変更はそのままです。その変更で置き場所を失ったノート{count}個は、Render を押すまでどの行にもありません。Ctrl+Z で変更を元に戻せます。',
+  'render.cancelled.changed': 'レンダリングをキャンセルしました。いま行った変更はそのままです。ノートは今の場所にあり、Render を押すと置き直されます。Ctrl+Z で変更を元に戻せます。',
+  'render.cancelled.unplaced': 'レンダリングをキャンセルしました。いま行った変更はそのままです。いまどの行にもないノートは{count}個で、Render を押すと置かれます。Ctrl+Z で変更を元に戻せます。',
   'auto.cancelled': '自動構成をキャンセルしました。ターゲットトラックと配置はそのままです。',
   'render.notes': 'ノート{n}個',
   'render.notes.one': 'ノート{n}個',
@@ -844,9 +844,9 @@ export function progressSentence(name, values = {}) {
 // Auto-arrange is begun only by its button, on the state as it was: its own sentence. A render the person asked
 // for (Render): that the placement is as it was. A render that followed a change the page had just made (`after`:
 // a target removed, notes released or restored, a reset; each a step of the undo history, taken before the
-// change) leaves that change standing: that, where the notes are (`unplaced`: how many notes it left without a
-// place, state.unplaced: in no row until Render places them; none: where they were, until Render places them
-// anew), and that Ctrl+Z takes it back. Render is on after it either way (state.staleRender).
+// change) leaves that change standing: that, where the notes are (`unplaced`: how many notes are in no row now,
+// state.unplaced, which Render places; none: where they were, until Render places them anew), and that Ctrl+Z
+// takes it back. Render is on after it either way (state.staleRender).
 export function cancelledSentence({ kind, after = false, unplaced = 0 }) {
   if (kind === 'auto') return t('auto.cancelled');
   if (!after) return t('render.cancelled');

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Strings Separator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The first page of the project's site. GitHub Pages serves this repository as it is (the empty
+     file .nojekyll asks it to), and what there is to read there is the manual, in Korean, English
+     and Japanese. Whoever comes here is sent on to the one in the language of their browser, by its
+     first two letters (English when it is none of the three), as the program's own page chooses its
+     language. Without scripts the three manuals are links, each named by its language. -->
+<script>
+  const manuals = { ko: 'docs/manual.html', ja: 'docs/manual.ja.html' };
+  location.replace(manuals[(navigator.language || 'en').slice(0, 2).toLowerCase()] || 'docs/manual.en.html');
+</script>
+</head>
+<body>
+<p>Strings Separator:
+  <a href="docs/manual.html" lang="ko" hreflang="ko">한국어</a> ·
+  <a href="docs/manual.en.html" lang="en" hreflang="en">English</a> ·
+  <a href="docs/manual.ja.html" lang="ja" hreflang="ja">日本語</a>
+</p>
+</body>
+</html>

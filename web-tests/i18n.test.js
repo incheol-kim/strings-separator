@@ -237,6 +237,16 @@ test('what a hand on the notes says: how many notes, and the track they were fix
   setLanguage('ko');
 });
 
+test("the menu of the chosen notes speaks the page's language, in the words its balloons use for the four acts", () => {
+  assert.deepEqual(['menu.fix', 'menu.release', 'menu.delete', 'menu.restore'].map((key) => TEXT.ko[key]),
+    ['{track} ({instrument})에 고정', '고정 풀기', '삭제', '되살리기']);
+  assert.deepEqual(['menu.fix', 'menu.release', 'menu.delete', 'menu.restore'].map((key) => TEXT.ja[key]),
+    ['{track}（{instrument}）に固定', '固定を解除', '削除', '復元']);
+  for (const word of ['고정', '삭제', '풀기', '되살리기']) assert.ok(TEXT.ko['tip.undo'].includes(word), word);
+  for (const word of ['固定', '削除', '解除', '復元']) assert.ok(TEXT.ja['tip.undo'].includes(word), word);
+  assert.ok(!TEXT.ja['menu.restore'].includes('戻'));  // 元に戻す is undo's
+});
+
 test('a fix that puts notes out of range says how many, and says nothing of it when none is', () => {
   for (const language of ['ko', 'en', 'ja']) {
     setLanguage(language);
@@ -524,12 +534,12 @@ test('what a cancel says: of a render the person asked for, that the placement i
   setLanguage('ko');
   assert.equal(cancelledSentence({ kind: 'render' }), '렌더를 취소했습니다. 배치는 그대로입니다.');
   assert.equal(cancelledSentence({ kind: 'render', after: true, unplaced: 1234 }),
-    '렌더를 취소했습니다. 방금 한 변경은 그대로입니다. 그 변경으로 자리를 잃은 음 1,234개는 Render를 누를 때까지 어느 행에도 없습니다. Ctrl+Z로 변경을 되돌릴 수 있습니다.');
+    '렌더를 취소했습니다. 방금 한 변경은 그대로입니다. 지금 어느 행에도 없는 음은 1,234개이고, Render를 누르면 놓입니다. Ctrl+Z로 변경을 되돌릴 수 있습니다.');
   setLanguage('en');
   assert.equal(cancelledSentence({ kind: 'render', after: true, unplaced: 0 }),
     'Render cancelled. The change just made stands. The notes are where they were; Render places them anew. Ctrl+Z takes the change back.');
   assert.equal(cancelledSentence({ kind: 'render', after: true, unplaced: 1 }),
-    'Render cancelled. The change just made stands. Notes it left without a place, in no row until Render places them: 1. Ctrl+Z takes the change back.');
+    'Render cancelled. The change just made stands. Notes in no row now: 1. Render places them. Ctrl+Z takes the change back.');
   setLanguage('ko');
 });
 
@@ -643,5 +653,17 @@ test('the sentence of a render ends with how many notes the two engines place di
   assert.equal(renderSentence(counts, null, 8525), 'Render done. 5 notes on 2 tracks. Notes the two engines place differently: 8,525.');
   setLanguage('ja');
   assert.equal(renderSentence(counts, null, 2), 'レンダリングが終わりました。ノート5個を2トラックに配置しました。2つのエンジンが異なるトラックに置いたノート: 2個。');
+  setLanguage('ko');
+});
+
+test('a cancelled render counts the notes that are in no row now, not those a change just cost; the Japanese says the notes are where they are now', () => {
+  const said = { ko: '그 변경으로', en: 'it left', ja: 'その変更で' };
+  for (const language of ['ko', 'en', 'ja']) {
+    setLanguage(language);
+    const sentence = t('render.cancelled.unplaced', { count: '7' });
+    assert.ok(sentence.includes('7') && !sentence.includes(said[language]), `${language}: ${sentence}`);
+  }
+  setLanguage('ja');
+  assert.ok(!t('render.cancelled.changed').includes('元の場所'));
   setLanguage('ko');
 });

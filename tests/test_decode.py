@@ -6,7 +6,6 @@ import itertools
 import math
 import random
 import sys
-import time
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -15,7 +14,7 @@ import numpy as np
 import pytest
 
 import strings_separator.separate.decode as decode_module
-from helpers import make_midi
+from helpers import in_time, make_midi, python_gauge
 from strings_separator.instruments import STRINGS
 from strings_separator.midi_io import parse_midi
 from strings_separator.project import TargetState, default_state, divisi_of, in_score_order, note_id, playing
@@ -181,12 +180,17 @@ EIGHT = tuple(TargetState(f"t{i}", instrument)
               for i, instrument in enumerate(("vn1", "vn1", "vn2", "vn2", "va", "va", "vc", "cb"), 1))
 
 
+# Its limit (helpers.in_time, the best of three renders), measured on 2026-12-17 in the balanced power mode (its file
+# alone three times, all the tests three times): the render 0.045 to 0.062 s. R_max = 0.0624 / 0.0978 = 0.638 (its
+# slowest over the python gauge's fastest). H 4 (the old 2 s over the slowest 0.062 s; at most 4). 4 × 0.638 = 2.55:
+# 2.6. Tenfold: 2.6 / (0.047 / 0.1443) = 8.0.
+TWELVE_TIMES = 2.6
+
+
 def test_a_chord_of_twelve_notes_on_eight_targets_is_decided_in_time():
     doc = doc_of(cluster(12) + cluster(12, low=42, beat=1) + cluster(12, low=41, step_by=5, beat=2, length=2))
     state = replace(default_state(doc), targets=EIGHT)
-    began = time.perf_counter()
-    result = separate(doc, state, engine="rules")
-    assert time.perf_counter() - began < 2
+    result = in_time(lambda: separate(doc, state, engine="rules"), gauge=python_gauge, times=TWELVE_TIMES, runs=3)
     holds(doc, state, result)
     assert result.overflow.short == 3 * 4  # eight of every twelve seated
 
@@ -334,6 +338,22 @@ def test_two_notes_of_one_pitch_and_start_go_to_two_tracks():
     assert sorted(one.placement.values()).count(("t1",)) == 2 and one.overflow.short == 2
 
 
+# Its limits (helpers.in_time, the best of three renders), one for each divisi and pedal: their renders differ some
+# twenty times in length, and one multiple for all would let the shorter grow more than ten times slower and pass.
+# Measured on 2026-12-17 in the balanced power mode (its file alone three times, all the tests three times), R_max the
+# render's slowest over the python gauge's fastest (0.0978 s), H 4 (the old 2 s over less than 0.1 s; at most 4),
+# tenfold over the gauge's slowest (0.1443 s):
+#   divisi 1:            0.024 to 0.032 s; R_max 0.0322 / 0.0978 = 0.329; 4 × 0.329 = 1.32: 1.4; tenfold 6.4
+#   divisi 1, the pedal: 0.003 to 0.004 s; R_max 0.0040 / 0.0978 = 0.041; 4 × 0.041 = 0.16, held at 1; tenfold 38
+#   divisi 3:            0.067 to 0.090 s; R_max 0.0899 / 0.0978 = 0.920; 4 × 0.920 = 3.68: 3.7; tenfold 6.9
+#   divisi 3, the pedal: 0.083 to 0.094 s; R_max 0.0943 / 0.0978 = 0.965; 4 × 0.965 = 3.86: 3.9; tenfold 6.7
+# The one at divisi 1 with the pedal is held at one gauge, as no limit is shorter: its render is far smaller than the
+# gauge, and a limit of a few milliseconds would be the first to fail on a busy or another computer for no fault of the
+# program. What the test guards is a blow-up of the search on thirty notes at once, many times the gauge, which one
+# gauge still catches; that render may grow ten times slower and pass (26 to 38 times, by the gauge's level).
+THIRTY_TIMES = {(1, False): 1.4, (1, True): 1, (3, False): 3.7, (3, True): 3.9}
+
+
 def test_a_note_of_no_length_and_thirty_notes_on_one_tick_are_each_placed_once():
     short = [(0, 1 / 480, 61), (0.5, 1 / 480, 63)]  # a tick long: as near nothing as a note that plays can be
     thirty = cluster(30, low=40, step_by=2, beat=1)  # even pitches: none strikes a key of the short notes again
@@ -341,9 +361,8 @@ def test_a_note_of_no_length_and_thirty_notes_on_one_tick_are_each_placed_once()
     for divisi in (1, 3):
         for pedal in (False, True):
             state = replace(default_state(doc), targets=QUARTET, divisi=divisi, pedal=pedal)
-            began = time.perf_counter()
-            result = separate(doc, state, engine="rules")
-            assert time.perf_counter() - began < 2
+            result = in_time(lambda: separate(doc, state, engine="rules"), gauge=python_gauge,
+                             times=THIRTY_TIMES[divisi, pedal], runs=3)
             holds(doc, state, result)
             assert len(result.placement) == 32
             seated = sum(1 for where in result.placement.values() if where[0] != "t5")
@@ -1283,11 +1302,22 @@ def test_the_rules_place_more_notes_right_than_dealing_on_the_sample_sketches():
     assert right["rules"]["mozart-k525-2.one.mid"] > right["deal"]["mozart-k525-2.one.mid"]
 
 
+# Its limit (helpers.in_time), measured on 2026-12-17 in the balanced power mode (its file alone three times, all the
+# tests three times): 0.71 to 0.74 s. R_max = 0.743 / 0.0978 = 7.60 (its slowest over the python gauge's fastest).
+# H 3.8 (the old 15 s over the slowest seen before, 3.9 s). 3.8 × 7.60 = 28.9: 29. Tenfold: 29 / (0.730 / 0.1443) = 5.7.
+LONG_PIECE_TIMES = 29
+
+
 def test_a_long_piece_is_separated_in_time():
     path = SKETCHES / "beethoven-coriolan.one.mid"
-    began = time.perf_counter()
-    pin_separation.pin(path, "rules")
-    assert time.perf_counter() - began < 15
+    in_time(lambda: pin_separation.pin(path, "rules"), gauge=python_gauge, times=LONG_PIECE_TIMES)
+
+
+# Its limit (helpers.in_time), measured on 2026-12-17 in the balanced power mode (its file alone three times, all the
+# tests three times): the render 2.55 to 2.68 s. R_max = 2.675 / 0.0978 = 27.4 (its slowest over the python gauge's
+# fastest). H 4 (the old 15 s over the slowest 2.68 s is 5.6; at most 4). 4 × 27.4 = 109.4: 110. Tenfold:
+# 110 / (2.611 / 0.1443) = 6.1.
+WIND_PARTS_TIMES = 110
 
 
 def test_the_long_sample_as_it_opens_with_its_wind_parts_is_rendered_in_time():
@@ -1296,28 +1326,26 @@ def test_the_long_sample_as_it_opens_with_its_wind_parts_is_rendered_in_time():
     # of its chords of strings and winds hold more than twice as many notes as there are seats.
     doc = parse_midi((SKETCHES / "beethoven-coriolan.one.mid").read_bytes())
     state = replace(default_state(doc), targets=FIVE)
-    began = time.perf_counter()
-    result = separate(doc, state, engine="rules")
-    assert time.perf_counter() - began < 15
+    result = in_time(lambda: separate(doc, state, engine="rules"), gauge=python_gauge, times=WIND_PARTS_TIMES)
     assert set(result.placement) == {id for id, _ in playing(doc, state)}
 
 
-# Measured, the render with its divisi hint (which searches at the render's width too), the five strings at divisi 2:
-# the long sample 11.4 to 11.9 s in a process of its own and 12.8 s as the third render in a row of one process (a
-# process slows as it goes), the played Hallelujah 12.7 to 13.0 s and 13.7 s. (The same machine has also been seen
-# more than twice as slow for a while: it took 28 s and 34 s then.) The bounds leave about three times the slowest of
-# a quiet machine, as the other time tests do.
-OPENING_SECONDS = 40
-HALLELUJAH_SECONDS = 40
+# Their limits (helpers.in_time): the render with its divisi hint (which searches at the render's width too), the five
+# strings at divisi 2. Measured on 2026-12-17 in the balanced power mode (its file alone three times, all the tests
+# three times), R_max the render's slowest over the python gauge's fastest: the long sample 12.4 to 12.8 s, R_max =
+# 12.814 / 0.0978 = 131.05; the played Hallelujah 13.7 to 14.1 s, R_max = 14.098 / 0.0978 = 144.2. H 2.9 for both (the
+# old 40 s over the slowest seen before, 13.7 s). 2.9 × 131.05 = 380.05: 390; 2.9 × 144.2 = 418.1: 420. Tenfold:
+# 390 / (12.45 / 0.1443) = 4.5 and 420 / (13.73 / 0.1443) = 4.4.
+OPENING_TIMES = 390
+HALLELUJAH_TIMES = 420
 
 
-@pytest.mark.parametrize("name, seconds", (("beethoven-coriolan.one.mid", OPENING_SECONDS),
-                                           ("handel-hallelujah.human.mid", HALLELUJAH_SECONDS)))
-def test_a_long_sample_as_it_opens_at_divisi_2_is_rendered_in_time(name, seconds):
+@pytest.mark.parametrize("name, times", (("beethoven-coriolan.one.mid", OPENING_TIMES),
+                                         ("handel-hallelujah.human.mid", HALLELUJAH_TIMES)),
+                         ids=("beethoven-coriolan.one.mid", "handel-hallelujah.human.mid"))
+def test_a_long_sample_as_it_opens_at_divisi_2_is_rendered_in_time(name, times):
     # The file as it opens (its wind, or wind and choir, parts in use beside the sketch), every track of divisi 2: many
     # chords hold more notes than there are tracks, so that some must share one and pay share.
     doc, state = opening(name, FIVE, 2)
-    began = time.perf_counter()
-    result = separate(doc, state, engine="rules")
-    assert time.perf_counter() - began < seconds
+    result = in_time(lambda: separate(doc, state, engine="rules"), gauge=python_gauge, times=times)
     assert set(result.placement) == {id for id, _ in playing(doc, state)}

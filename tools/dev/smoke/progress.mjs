@@ -2,13 +2,14 @@
 // that remains, the button), a long render watched and cancelled, another sentence said while it runs, a
 // Cancel the server did not take at first, a short render laid once, an answer of the progress that comes
 // after the request's own, a page read again while a render runs, auto-arrange's choice and the steps of
-// its extending, the row in both themes and in three languages.
+// its extending, the row in both themes and in three languages, the connections its questions go over.
 //
 // The long sample renders in about 10 seconds in the machine's balanced power mode and in about 28 in its
 // quiet one: the bounds on what the page does when (the bar, the sentence after Cancel, the server's jobs
 // emptied) are its own and do not depend on that; a bound on a whole piece of work allows for the quiet mode.
 
-import { COUNT_REQUESTS, LOOK, language, themed, typed } from './helpers.mjs';
+import { waitUntil } from '../browser.mjs';
+import { COUNT_REQUESTS, LOOK, holding, language, themed, typed } from './helpers.mjs';
 
 export default function (step, ctx) {
 const { piece } = ctx;
@@ -33,8 +34,8 @@ const STATE = `JSON.stringify({ project: separator.S.project, rendered: separato
                                 results: separator.S.results, mix: separator.S.mix, aside: separator.S.aside })`;
 
 // Waits in the page until `condition` (an expression) holds, at most `seconds`: the page's clock then
-// (performance.now()), or null.
-const until = (condition, seconds) => `(async () => {
+// (performance.now()), or null when the time is up (the page's own `until` gives the last value instead).
+const clockWhen = (condition, seconds) => `(async () => {
   const begun = performance.now();
   while (!(${condition})) {
     if (performance.now() - begun > ${seconds * 1000}) return null;
@@ -86,15 +87,15 @@ async function longSample(page, divisi = 2) {
 async function searching(page) {
   const search = await pattern(page, 'progress.search');
   await page.click('#render');
-  if ((await page.evaluate(until(`!document.getElementById('progress').hidden`, 2))) === null) throw new Error(`2 seconds after Render no bar: ${JSON.stringify(await page.evaluate(ROW))}`);
-  if ((await page.evaluate(until(saying(search), 10))) === null) throw new Error(`10 seconds after Render no chord is counted: ${JSON.stringify(await page.evaluate(ROW))}`);
+  if ((await page.evaluate(clockWhen(`!document.getElementById('progress').hidden`, 2))) === null) throw new Error(`2 seconds after Render no bar: ${JSON.stringify(await page.evaluate(ROW))}`);
+  if ((await page.evaluate(clockWhen(saying(search), 10))) === null) throw new Error(`10 seconds after Render no chord is counted: ${JSON.stringify(await page.evaluate(ROW))}`);
   return search;
 }
 // Cancel pressed, and waited for until the page is no longer busy (within 2 seconds of the press): how long it took.
 async function cancelled(page) {
   await page.evaluate(PRESS_TIMED('cancel'));
   await page.click('#cancel');
-  const ended = await page.evaluate(until('separator.S.busy === null', 2));
+  const ended = await page.evaluate(clockWhen('separator.S.busy === null', 2));
   if (ended === null) throw new Error(`2 seconds after Cancel the page is still busy: ${JSON.stringify(await page.evaluate(ROW))}`);
   return ended - (await page.evaluate('window.pressedAt'));
 }
@@ -107,13 +108,13 @@ step('a long render shows the bar at once, its chords counted up and then the ti
   if ((await page.evaluate(ROW)).shown) throw new Error('the bar is there before anything runs');
   await page.evaluate(PRESS_TIMED('render'));
   await page.click('#render');
-  const shown = await page.evaluate(until(`!document.getElementById('progress').hidden`, 2));
+  const shown = await page.evaluate(clockWhen(`!document.getElementById('progress').hidden`, 2));
   const first = await page.evaluate(ROW);
   if (shown === null || shown - (await page.evaluate('window.pressedAt')) > 2000) throw new Error(`no bar within 2 seconds of Render: ${JSON.stringify(first)}`);
   // before any answer of the progress: the sentence the render began with, the bar's track empty and still
   if (first.message === running && (first.fill !== 0 || first.moving)) throw new Error(`before anything is counted the bar is ${JSON.stringify(first)}`);
   if (first.on.join() !== 'cancel') throw new Error(`while the render runs these are on: ${first.on.join(', ')} (Cancel alone should be)`);
-  const counted = await page.evaluate(until(saying(search), 2));
+  const counted = await page.evaluate(clockWhen(saying(search), 2));
   if (counted === null || counted - (await page.evaluate('window.pressedAt')) > 2000) throw new Error(`no chord counted within 2 seconds of Render: ${JSON.stringify(await page.evaluate(ROW))}`);
   const one = await page.evaluate(ROW);
   await page.evaluate('pause(1)');
@@ -122,7 +123,7 @@ step('a long render shows the bar at once, its chords counted up and then the ti
   if (!(numberOf(doneTwo) > numberOf(doneOne)) || total !== totalTwo || !(two.fill > one.fill) || two.busy !== 'render') {
     throw new Error(`a second later the chords counted do not go up: "${one.message}" (${one.fill}) -> "${two.message}" (${two.fill})`);
   }
-  const timed = await page.evaluate(until(`new RegExp(${JSON.stringify(time.source)}).test(document.getElementById('progress-time').textContent)`, 10));
+  const timed = await page.evaluate(clockWhen(`new RegExp(${JSON.stringify(time.source)}).test(document.getElementById('progress-time').textContent)`, 10));
   const during = await page.evaluate(ROW);
   if (timed === null) throw new Error(`no time that remains is said: ${JSON.stringify(during)}`);
   if (!(numberOf(time.exec(during.time)[1]) >= 1) || !search.test(during.message) || during.on.join() !== 'cancel') throw new Error(`while the render runs: ${JSON.stringify(during)}`);
@@ -166,7 +167,7 @@ step('a render that follows a change, cancelled (× on a target that holds notes
   const asked = await sentenceOf(page, 'render.cancelled');
   const search = await pattern(page, 'progress.search');
   const counted = async (what) => {
-    if ((await page.evaluate(until(saying(search), 10))) === null) throw new Error(`10 seconds after ${what} no note is counted: ${JSON.stringify(await page.evaluate(ROW))}`);
+    if ((await page.evaluate(clockWhen(saying(search), 10))) === null) throw new Error(`10 seconds after ${what} no note is counted: ${JSON.stringify(await page.evaluate(ROW))}`);
   };
   const [target, second] = await page.evaluate('separator.S.project.targets.map((one) => one.id)');
   const rendered = await facts(target);
@@ -211,7 +212,7 @@ step('a render that follows a change, cancelled (× on a target that holds notes
   // again, while the notes stand where the hand put them. (A render laid first, the notes deleted above in it.)
   const rendering = async (what) => {
     await page.click('#render');
-    if ((await page.evaluate(until('separator.S.busy === null', 120))) === null) throw new Error(`${what}: Render did not end in 120 seconds`);
+    if ((await page.evaluate(clockWhen('separator.S.busy === null', 120))) === null) throw new Error(`${what}: Render did not end in 120 seconds`);
   };
   await rendering('before the release');
   const [viola, cello] = await page.evaluate('separator.S.project.targets.slice(2, 4).map((one) => one.id)');
@@ -258,7 +259,7 @@ step('a render that follows a change, cancelled (× on a target that holds notes
   await page.evaluate(`(() => { window.renderWrapped = separator.api.render; separator.api.render = async () => { throw new Error('refused for the smoke test'); }; })()`);
   try {
     await page.evaluate(`(() => { separator.choose(${JSON.stringify(moved)}); separator.hand({ kind: 'release' }); separator.choose([]); })()`);
-    if ((await page.evaluate(until('separator.S.busy === null', 5))) === null) throw new Error('the render that failed did not end');
+    if ((await page.evaluate(clockWhen('separator.S.busy === null', 5))) === null) throw new Error('the render that failed did not end');
     const failedRow = await page.evaluate(ROW);
     if (failedRow.message !== 'refused for the smoke test' || failedRow.kind !== 'bad' || JSON.stringify(await handled(moved)) !== JSON.stringify(released) || !failedRow.on.includes('render')) {
       throw new Error(`after the render that followed release failed: "${failedRow.message}" (${failedRow.kind}), the notes ${JSON.stringify(await handled(moved))}, on ${failedRow.on.join(', ')}`);
@@ -328,7 +329,7 @@ step('a short render ends as before: its result laid once, the undo history one 
   await page.evaluate('separator.api.progressDelay = 1000');
   // (× on a target with notes: a step of the history, and its notes rendered again at once)
   await page.click(`[data-key="t:${first}"] .remove`);
-  const ended = await page.evaluate(until('separator.S.busy === null', 30));
+  const ended = await page.evaluate(clockWhen('separator.S.busy === null', 30));
   if (ended === null) throw new Error('the render did not end in 30 seconds');
   const seen = await page.evaluate(`(async () => {
     const { renderKey } = await import('/state.js');
@@ -377,14 +378,14 @@ step("an answer of the progress that comes after the request's own does not brin
   try {
     await searching(page);
     const held = await page.evaluate('(() => { separator.api.progressDelay = 1500; return performance.now(); })()');
-    if ((await page.evaluate(until(`window.progressAsked.some((at) => at > ${held})`, 2))) === null) throw new Error('no question was asked with its answer held back');
+    if ((await page.evaluate(clockWhen(`window.progressAsked.some((at) => at > ${held})`, 2))) === null) throw new Error('no question was asked with its answer held back');
     // (the server has answered it: the page holds the answer)
     const asked = await page.evaluate(`window.progressAsked.find((at) => at > ${held})`);
-    if ((await page.evaluate(until(`window.progressArrived.some((at) => at > ${asked})`, 2))) === null) throw new Error('the question held back was not answered by the server within 2 seconds');
+    if ((await page.evaluate(clockWhen(`window.progressArrived.some((at) => at > ${asked})`, 2))) === null) throw new Error('the question held back was not answered by the server within 2 seconds');
     await cancelled(page);
     const ended = await page.evaluate('performance.now()');
     const cancelledSentence = await sentenceOf(page, 'render.cancelled');
-    const late = await page.evaluate(until(`window.progressAnswered.some((one) => one.running && one.at > ${ended})`, 3));
+    const late = await page.evaluate(clockWhen(`window.progressAnswered.some((one) => one.running && one.at > ${ended})`, 3));
     if (late === null) throw new Error(`no answer that the job runs came after the render's: ${JSON.stringify(await page.evaluate('window.progressAnswered'))}`);
     for (const wait of [0, 0.4]) {
       await page.evaluate(`pause(${wait})`);
@@ -403,13 +404,8 @@ step("a page read again while a render runs leaves nothing running on the server
   if (!(await onServer(context.base, job)).running) throw new Error(`the job ${job} is not running on the server`);
   // (the server asked from here while the page is read again: the milliseconds from the reading until the job is gone)
   const left = Date.now();
-  const going = (async () => {
-    while (Date.now() - left < 5000) {
-      if (!(await onServer(context.base, job)).running) return Date.now() - left;
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    }
-    return null;
-  })();
+  const going = waitUntil(async () => !(await onServer(context.base, job)).running, { seconds: 5, every: 0.05 })
+    .then((gone) => (gone ? Date.now() - left : null));
   await page.go(`${context.base}/`);
   const gone = await going;
   if (gone === null || gone > 2000) throw new Error(`the page read again, the server ran the job on for ${gone ?? 'more than 5000'} ms`);
@@ -422,12 +418,12 @@ step('auto-arrange with track extend to 8 on the long sample says it chooses the
   const before = await page.evaluate(STATE);
   await page.evaluate(MESSAGES);
   await page.click('#auto');
-  if ((await page.evaluate(until(saying(choice), 10))) === null) throw new Error(`no choice of the ensemble is said: ${JSON.stringify(await page.evaluate(ROW))}`);
+  if ((await page.evaluate(clockWhen(saying(choice), 10))) === null) throw new Error(`no choice of the ensemble is said: ${JSON.stringify(await page.evaluate(ROW))}`);
   const choosing = await page.evaluate(ROW);
   if (!choosing.shown || choosing.on.join() !== 'cancel' || choosing.time !== '') throw new Error(`while auto-arrange chooses: ${JSON.stringify(choosing)}`);
   await context.shot('progress-auto-choice');
   // (the choice takes a minute or more in the quiet power mode)
-  if ((await page.evaluate(until(saying(extend), 240))) === null) throw new Error(`no step of extending is said: ${JSON.stringify(await page.evaluate(ROW))}`);
+  if ((await page.evaluate(clockWhen(saying(extend), 240))) === null) throw new Error(`no step of extending is said: ${JSON.stringify(await page.evaluate(ROW))}`);
   const extending = await page.evaluate(ROW);
   const [, tried, most] = extend.exec(extending.message);
   if (numberOf(most) !== 8 || !(numberOf(tried) >= 0 && numberOf(tried) <= 8) || extending.time !== '') throw new Error(`while auto-arrange extends: ${JSON.stringify(extending)}`);
@@ -444,27 +440,30 @@ step('auto-arrange with track extend to 8 on the long sample says it chooses the
 });
 
 step('while a render runs the message row holds together in both themes and in three languages, its words said again in the language set', async (page, context) => {
-  await longSample(page, 3); // (a longer search: the row is seen in six ways before it ends)
-  await searching(page);
-  const timed = `document.getElementById('progress-time').textContent !== ''`;
-  if ((await page.evaluate(until(timed, 10))) === null) throw new Error(`no time that remains is said: ${JSON.stringify(await page.evaluate(ROW))}`);
-  const height = (await page.evaluate(ROW)).row;
-  const cancelWords = { ko: '취소', en: 'Cancel', ja: 'キャンセル' };
-  // (no answer of the progress comes while the row is looked at, so that what it says in each language is the
-  // page saying the last answer again; the pointer on the message line, where no balloon comes)
-  await page.evaluate('separator.api.progressDelay = 60000');
-  await page.evaluate('pause(0.4)');
-  const [x, y] = await page.evaluate("(() => { const at = document.getElementById('message').getBoundingClientRect(); return [at.left + 300, at.top + 10]; })()");
-  await page.move(x, y);
-  let numbers = null;
+  await longSample(page, 3); // (a longer search: its chords counted and the time that remains said before it ends)
+  // The render's answer held back in the page until the row has been seen in its six ways (window.letGo.render), so
+  // that the page still runs the render then, however soon the server is done with it.
+  await page.evaluate(holding('separator.api.render', 'render', { when: 'after' }));
+  let numbers = null, ended = null;
   try {
+    await searching(page);
+    const timed = `document.getElementById('progress-time').textContent !== ''`;
+    if ((await page.evaluate(clockWhen(timed, 10))) === null) throw new Error(`no time that remains is said: ${JSON.stringify(await page.evaluate(ROW))}`);
+    const height = (await page.evaluate(ROW)).row;
+    const cancelWords = { ko: '취소', en: 'Cancel', ja: 'キャンセル' };
+    // (no answer of the progress comes while the row is looked at, so that what it says in each language is the
+    // page saying the last answer again; the pointer on the message line, where no balloon comes)
+    await page.evaluate('separator.api.progressDelay = 60000');
+    await page.evaluate('pause(0.4)');
+    const [x, y] = await page.evaluate("(() => { const at = document.getElementById('message').getBoundingClientRect(); return [at.left + 300, at.top + 10]; })()");
+    await page.move(x, y);
     for (const theme of ['dark', 'light']) {
       await page.evaluate(themed(theme));
       for (const code of ['ko', 'en', 'ja']) {
         await page.evaluate(language(code));
         const [search, time] = [await pattern(page, 'progress.search'), await pattern(page, 'progress.remaining')];
         const row = await page.evaluate(ROW);
-        if (row.busy !== 'render') throw new Error(`the render ended before the row was seen in ${theme} ${code} (the long sample renders for some seconds)`);
+        if (row.busy !== 'render') throw new Error(`the render ended before the row was seen in ${theme} ${code}, its answer held back`);
         if (!search.test(row.message) || !time.test(row.time)) throw new Error(`in ${theme} ${code} the row says "${row.message}" and "${row.time}"`);
         const said = [...search.exec(row.message).slice(1), time.exec(row.time)[1]].join();
         if (numbers !== null && said !== numbers) throw new Error(`in ${theme} ${code} the row says ${said}, not the last answer's ${numbers}`);
@@ -484,7 +483,31 @@ step('while a render runs the message row holds together in both themes and in t
     await page.evaluate('separator.api.progressDelay = 0');
     await page.evaluate(themed('dark'));
     await page.evaluate(language('ko'));
+    // Cancel, then the answer let go: the render cancelled, or laid when the server was done before the stop came
+    // (Cancel is not there when the render never began)
+    await page.click('#cancel').catch(() => {});
+    await page.evaluate('window.letGo.render()');
+    ended = await page.evaluate(clockWhen('separator.S.busy === null', 30));
+    await page.evaluate('window.unheld.render()');
   }
+  if (ended === null) throw new Error(`the render did not end once its answer was let go: ${JSON.stringify(await page.evaluate(ROW))}`);
+});
+
+// The server answers HTTP/1.1 and keeps the browser's connections: a server that closes each one itself leaves its side
+// of every loopback connection waiting two minutes, and now and then the browser's next connect lands there and is
+// dropped (net::ERR_CONNECTION_TIMED_OUT). Resource Timing tells a request sent over a connection used before: it has
+// no connect of its own, its connect's end being its start. (A few questions may still open a connection of their own.)
+step('the questions of how far a render is go over connections the browser keeps: most answers of the progress come over a connection used before', async (page) => {
+  await longSample(page);
+  await page.evaluate('(() => { performance.setResourceTimingBufferSize(2000); performance.clearResourceTimings(); })()');
+  await searching(page);
+  await page.evaluate('pause(3)');
   await cancelled(page);
+  const seen = await page.evaluate(`(() => {
+    const asked = performance.getEntriesByType('resource').filter((entry) => new URL(entry.name).pathname === '/api/progress');
+    return { asked: asked.length, kept: asked.filter((entry) => entry.connectEnd === entry.fetchStart).length };
+  })()`);
+  console.log(`  (${seen.kept} of the ${seen.asked} questions of the progress over a connection used before)`);
+  if (seen.asked < 5 || seen.kept * 2 <= seen.asked) throw new Error(`${seen.kept} of the ${seen.asked} questions of the progress went over a connection used before`);
 });
 }

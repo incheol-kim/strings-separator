@@ -11,10 +11,11 @@
 // pure modules (state.js, mix.js, geometry.js, i18n.js, soundfont.js, notation.js, engrave.js, progress.js),
 // tested with node --test.
 //
-// The page holds what the server gave it (the shapes are in the contract of stage 3): the file's
-// bytes, the document read from them, the project state, which notes are no music. The server keeps
-// nothing in memory, so every request carries the bytes and the state; it keeps the work on a file in
-// the user's folder (keeping.js), and gives it back when the file opens again (take).
+// The page holds what the server gave it (each answer's shape is said where it is asked for, api.js,
+// and where it is made, strings_separator/server.py): the file's bytes, the document read from them,
+// the project state, which notes are no music. The server keeps nothing in memory, so every request
+// carries the bytes and the state; it keeps the work on a file in the user's folder (keeping.js), and
+// gives it back when the file opens again (take).
 
 import { api, toBase64 } from './api.js';
 import { breakOffGesture, choose, gestureUnderWay, initChoosing } from './choosing.js';
@@ -524,10 +525,10 @@ const renderAfter = () => separate('render', true);
 // A number field of the bar (#divisi, #auto-divisi-to, #auto-tracks-to): `take` is its own work when a value is
 // taken (made whole within its limits, kept, what follows from it); when the field lets go of the focus, so that
 // Space plays, is state.numberFieldFocus's. Two holds are followed here, since the browsers send different events:
-// a pointer held on an arrow (Chrome and Edge send one change at its release, another browser may send one at each
-// step) and an arrow key held (a change at each repeat; letting go of the focus at the first would send the repeats
-// to the window). Either ends at its release, at the press being broken off, or at the window losing the focus (a key
-// also at the field losing it); the end asks the rule, and nothing stays listening after it.
+// a pointer held on an arrow (Chromium sends one change at its release, as measured in headless Edge; another browser
+// may send one at each step) and an arrow key held (a change at each repeat; letting go of the focus at the first
+// would send the repeats to the window). Either ends at its release, at the press being broken off, or at the window
+// losing the focus (a key also at the field losing it); the end asks the rule, and nothing stays listening after it.
 function numberField(id, take) {
   const field = $(id);
   let pointer = false, key = false, stepped = false;

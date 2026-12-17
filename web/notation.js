@@ -685,7 +685,6 @@ export function ottavaBars(ranges, { peak = 93, floor = 79, high = 89 } = {}) {
 
 // The pitch on the bottom line and on the top line of each clef's staff (the clefs by their codes:
 // CLEF_CODE).
-// (Clef codes as keys are quoted: tests/test_public_files.py takes them, bare, for decisions.)
 const STAFF_LINES = { 'G': [64, 77], 'F': [43, 57], 'C3': [53, 67], 'C4': [50, 64], 'G8': [52, 65] };
 // The octave lines of a score's staves, whatever clef a bar is written in: an 8va over the bars
 // whose notes go far above the staff, an 8vb under those that go far below.

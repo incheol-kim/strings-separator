@@ -1,11 +1,12 @@
 // Looks at the page in a headless browser (Edge or Chrome on this computer): a picture, values,
 // and whatever the page's console complained of.
 //
-//   node tools/dev/page_check.mjs <url> [--wait=2] [--size=1600x950] [--shot=<png>]
+//   node tools/dev/page_check.mjs <url> [--wait=2] [--size=<width>x<height>] [--shot=<png>]
 //        [--eval=<expression>] [--click=<selector>] [--key=<code>] ...
 //
-// --eval, --click and --key are done in the order they are written, after the wait. An --eval is
-// a JavaScript expression run in the page; a promise is awaited and the value printed as JSON.
+// --size: the window's size (without it, browser.mjs's WINDOW). --eval, --click and --key are done in
+// the order they are written, after the wait. An --eval is a JavaScript expression run in the page;
+// a promise is awaited and the value printed as JSON.
 // `window.separator` holds the page's state (S) and its player; `await pause(0.5)` waits inside an
 // expression. --click presses the real mouse on the middle of the element, --key presses a real
 // key (Space, Enter, ArrowLeft, KeyZ ...): what a key or a press does where the focus is cannot
@@ -17,7 +18,7 @@
 // The work kept for a piece is found by the file's content: a sample opened through a server with
 // the real folder writes over what the owner kept on that sample.
 
-import { openPage } from './browser.mjs';
+import { openPage, WINDOW } from './browser.mjs';
 
 const args = process.argv.slice(2);
 const url = args.find((word) => !word.startsWith('--'));
@@ -26,12 +27,12 @@ const option = (name, otherwise) => {
   return found ? found.slice(name.length + 3) : otherwise;
 };
 if (!url) {
-  console.error('usage: node tools/dev/page_check.mjs <url> [--wait=2] [--size=1600x950] [--shot=<png>] [--eval=<expression>]...');
+  console.error('usage: node tools/dev/page_check.mjs <url> [--wait=2] [--size=<width>x<height>] [--shot=<png>] [--eval=<expression>]...');
   process.exit(2);
 }
 const steps = args.filter((word) => /^--(eval|click|key)=/.test(word))
   .map((word) => ({ kind: word.slice(2, word.indexOf('=')), what: word.slice(word.indexOf('=') + 1) }));
-const [width, height] = option('size', '1600x950').split('x').map(Number);
+const [width, height] = option('size', `${WINDOW.width}x${WINDOW.height}`).split('x').map(Number);
 
 let page;
 try {

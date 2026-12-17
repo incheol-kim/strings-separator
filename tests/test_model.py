@@ -3,20 +3,22 @@ same to the bit every time; and when it cannot be read (missing, broken, of anot
 problem is said and the rules render. The tests use a tiny untrained model made by the research side's export
 (tests/fixtures/), never the trained one, but for a few tests of the trained one itself: that it is there and scores
 a sample and 60,000 notes in time, and that notes deleted by hand leave the others where they are in the file without
-them. A note fixed by hand onto no string track is not read: the others are scored as in the file without it."""
+them. A note fixed by hand onto no string track is not read: the others are scored as in the file without it. Where
+ONNX Runtime cannot be imported the tests that run a network are skipped (helpers.needs_runtime), and what the program
+does without it is tested still."""
 
 import hashlib
 import json
 import subprocess
 import sys
-import time
 from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-from helpers import RULES_FILE, ROOT, TINY, Failing, changed_description, copy_of_tiny, make_midi, without_notes
+from helpers import (NO_RUNTIME, RULES_FILE, ROOT, TINY, Failing, changed_description, copy_of_tiny, in_time,
+                     make_midi, needs_runtime, runtime_gauge, without_notes)
 from strings_separator.midi_io import parse_midi
 from strings_separator.project import TargetState, default_state
 from strings_separator.separate import auto_targets, model, model_problem, program_engine, separate
@@ -70,6 +72,7 @@ def on_the_grid(values: np.ndarray) -> bool:
     return bool(np.all(np.abs(values * 10_000 - np.round(values * 10_000)) < 1e-6))
 
 
+@needs_runtime
 def test_the_tiny_model_loads_with_its_description():
     found = load(TINY)
     assert isinstance(found, model.Model)
@@ -79,6 +82,7 @@ def test_the_tiny_model_loads_with_its_description():
     assert TINY.stat().st_size < 64 * 1024 and TINY.with_suffix(".json").is_file()
 
 
+@needs_runtime
 def test_scores_are_minus_log_probabilities_on_a_grid_never_below_zero():
     doc = piece(notes_per_track=40)  # 80 notes: some with all their candidates in the piece
     state = state_of(doc)
@@ -112,6 +116,7 @@ def test_scores_are_minus_log_probabilities_on_a_grid_never_below_zero():
     assert np.all(found.candidates[0] == FAR) and np.all(found.candidates[3, 3:] == FAR)
 
 
+@needs_runtime
 def test_scores_are_the_same_twice_and_in_two_processes(tmp_path):
     doc = piece(notes_per_track=1500, tracks=3)  # 4,500 notes: three windows
     first = digest(scored(doc))
@@ -129,6 +134,7 @@ def test_scores_are_the_same_twice_and_in_two_processes(tmp_path):
     assert done.stdout.strip() == first
 
 
+@needs_runtime
 def test_a_long_piece_is_scored_window_by_window_as_training_cuts_it():
     doc = piece(notes_per_track=1700, tracks=3)  # 5,100 notes
     state = state_of(doc)
@@ -208,6 +214,7 @@ def assert_read_as_without(trained, doc, state, gone):
     return found, kept, there, names, alone, left
 
 
+@needs_runtime
 def test_a_note_deleted_by_hand_or_put_on_other_only_is_not_read_and_the_others_score_as_in_the_file_without_it(
         tmp_path, monkeypatch):
     # A person deletes a stray note so that it does not exist: the network reads the piece without it, and without a
@@ -239,6 +246,7 @@ def test_a_note_deleted_by_hand_or_put_on_other_only_is_not_read_and_the_others_
         assert all(found.placement[id] == manual[id] for id in manual)  # deleted: nowhere; on other: on other
 
 
+@needs_runtime
 def test_a_note_fixed_on_a_string_track_is_read_also_when_it_is_on_other_too():
     tiny = load(TINY)
     doc, state, ids = a_piece_taken_from(MOZART)
@@ -253,6 +261,7 @@ def test_a_note_fixed_on_a_string_track_is_read_also_when_it_is_on_other_too():
         assert np.array_equal(getattr(both, name), getattr(alone, name)), name
 
 
+@needs_runtime
 def test_without_such_notes_the_scores_are_those_of_every_note_to_the_bit():
     # With no note fixed by hand onto no string track the network reads every note of the piece: the scores are those
     # of the input of the whole piece (`scores_of`), each note's place its own.
@@ -269,11 +278,10 @@ def test_without_such_notes_the_scores_are_those_of_every_note_to_the_bit():
                    for x in range(0, len(ids), 7) for a in range(max(0, x - 60), min(len(ids), x + 3)))
 
 
+@needs_runtime
 def test_notes_deleted_by_hand_leave_the_others_where_they_are_in_the_file_without_them():
     # Twenty notes of a sample sketch deleted by hand: every other note is placed as in the file without them, by the
     # rules and by the program's own model.
-    pytest.importorskip("onnxruntime", reason="ONNX Runtime has no wheel for this computer, so the program cannot run "
-                                              "its model here and renders with the rules")
     doc, state, ids = a_piece_taken_from(MOZART, QUARTET)
     deleted = {id: () for id in ids[41::82][:20]}
     assert len(deleted) == 20
@@ -303,6 +311,7 @@ def assert_scores_of_sixty_thousand(found):
         assert on_the_grid(values) and values.min() >= 0 and values.max() <= FAR
 
 
+@needs_runtime
 def test_scoring_goes_through_the_windows_with_no_note_one_note_and_sixty_thousand():
     # (How long the program's own model takes for 60,000 notes is the next test's: the tiny model is no measure of it.)
     nothing = scored(parse_midi(make_midi([{"name": "Empty", "notes": []}])))
@@ -314,21 +323,23 @@ def test_scoring_goes_through_the_windows_with_no_note_one_note_and_sixty_thousa
     assert_scores_of_sixty_thousand(scores(load(TINY), prep, state))
 
 
+# Its limit (helpers.in_time), measured on 2026-12-17 in the balanced power mode (its file alone three times, all the
+# tests three times): the scoring 6.77 to 7.24 s. R_max = 7.236 / 0.1094 = 66.2 (its slowest over the runtime gauge's
+# fastest; that gauge read 0.109 to 0.117 s). H 4 (the old 60 s over the slowest seen before, about 6 s, is 10; at most
+# 4). 4 × 66.2 = 264.6: 270. Tenfold: 270 / (6.896 / 0.1171) = 4.6.
+SIXTY_THOUSAND_TIMES = 270
+
+
+@needs_runtime
 def test_the_programs_own_model_scores_sixty_thousand_notes_in_time():
-    # The program's own model (hidden 256, two layers, one thread) took 14.3 to 18.5 s to score these 60,000 notes on
-    # the computer it was made on, on 2026-12-14, a slow day for it (about 6 s on a fast one). The bound is three times
-    # the slowest, so that it holds on such a day, and still says when scoring grows out of proportion to the notes (a
-    # cost that grows faster than they do).
-    pytest.importorskip("onnxruntime", reason="ONNX Runtime has no wheel for this computer, so the program cannot run "
-                                              "its model here and renders with the rules")
+    # The program's own model (hidden 256, two layers, one thread) scoring these 60,000 notes, against ONNX Runtime
+    # running the tiny model: it still says when scoring grows out of proportion to the notes (a cost that grows faster
+    # than they do).
     trained = load()
     assert isinstance(trained, model.Model), trained
     state, prep = sixty_thousand()
-    began = time.perf_counter()
-    found = scores(trained, prep, state)
-    took = time.perf_counter() - began
+    found = in_time(lambda: scores(trained, prep, state), gauge=runtime_gauge, times=SIXTY_THOUSAND_TIMES)
     assert_scores_of_sixty_thousand(found)
-    assert took < 60, f"{took:.1f} s"
 
 
 def test_a_missing_broken_or_other_version_model_is_said_and_rules_render(tmp_path, monkeypatch):
@@ -377,7 +388,9 @@ def test_a_missing_broken_or_other_version_model_is_said_and_rules_render(tmp_pa
             path = copy_of_tiny(tmp_path / f"doubling {name} {fitted}", fitted=fitted)
             changed_description(path, doubling=given)
             cases[f"doubling {name}, {'fitted' if fitted else 'not fitted'}"] = (path, ModelProblem.BROKEN)
-    for name, (path, problem) in cases.items():
+
+    def said_and_rules_render(name):
+        path, problem = cases[name]
         model.forget()
         assert load(path) is problem, name
         monkeypatch.setattr(model, "MODEL_FILE", path)
@@ -385,6 +398,17 @@ def test_a_missing_broken_or_other_version_model_is_said_and_rules_render(tmp_pa
         assert program_engine() == ("rules", problem), name
         result = separate(doc, state, engine="model")
         assert result.engine == "rules" and result == rules, name
+
+    # What is found before ONNX Runtime is asked (no file, a description that cannot be read, another version) is found
+    # on any computer; the rest only where ONNX Runtime reads the model (without it every such model is said RUNTIME).
+    first = ("no model", "no description", "not json", "a field less", "a list", "another input", "other candidates",
+             "other windows", "other context")
+    for name in first:
+        said_and_rules_render(name)
+    pytest.importorskip("onnxruntime", reason=NO_RUNTIME)
+    for name in cases:
+        if name not in first:
+            said_and_rules_render(name)
     # A model whose search has no weights yet (as the export leaves it, before they are fitted) is read, but the
     # program cannot render with it: broken for the program, which renders with the rules.
     model.forget()
@@ -446,6 +470,7 @@ def test_a_test_may_name_another_file_as_the_program_s_model(tmp_path, monkeypat
     monkeypatch.setenv(model.MODEL_ENV, str(tmp_path / "none" / "separator.onnx"))
     assert load() is ModelProblem.MISSING and program_engine() == ("rules", ModelProblem.MISSING)
     assert model_problem("model") is ModelProblem.MISSING and model_problem("rules") is None
+    pytest.importorskip("onnxruntime", reason=NO_RUNTIME)  # (what follows reads a model that works)
     good = copy_of_tiny(tmp_path / "good")
     monkeypatch.setenv(model.MODEL_ENV, str(good))
     assert load().path == good.resolve() and program_engine() == ("model", None) and model_problem("model") is None
@@ -457,6 +482,7 @@ def test_a_test_may_name_another_file_as_the_program_s_model(tmp_path, monkeypat
         assert load().path == TINY.resolve()
 
 
+@needs_runtime
 def test_a_model_that_fails_while_scoring_a_piece_renders_it_with_the_rules_and_says_why(tmp_path, monkeypatch):
     failing = replace(load(copy_of_tiny(tmp_path / "good")), session=Failing())
     monkeypatch.setattr(model, "usable", lambda: failing)
@@ -483,6 +509,7 @@ def test_a_model_that_fails_while_scoring_a_piece_renders_it_with_the_rules_and_
     assert refusals[0] == refusals[1] and refusals[0][0].divisi_hint == 2
 
 
+@needs_runtime
 @pytest.mark.parametrize("output", (0, 1, 2, 3), ids=("instrument", "query", "key", "start"))
 @pytest.mark.parametrize("bad", (float("nan"), float("inf")), ids=("nan", "inf"))
 def test_a_model_whose_numbers_are_not_finite_fails_and_the_rules_render_and_say_why(tmp_path, monkeypatch, output,
@@ -510,6 +537,7 @@ def test_a_model_whose_numbers_are_not_finite_fails_and_the_rules_render_and_say
     assert model_problem("model", found.engine) is ModelProblem.RUNTIME
 
 
+@needs_runtime
 def test_the_program_runs_the_model_on_the_cpu_on_one_thread():
     import onnxruntime
 
@@ -533,6 +561,14 @@ def test_the_trained_models_engine_crosses_parts_by_the_rules_engines_weights():
     assert set(described["fitted"]["crossing"]["searched"]) == set(crossing)
 
 
+# Its limit (helpers.in_time), measured on 2026-12-17 in the balanced power mode (its file alone three times, all the
+# tests three times): the scoring 1.03 to 1.11 s. R_max = 1.110 / 0.1094 = 10.15 (its slowest over the runtime gauge's
+# fastest). H 4 (the old 10 s over the slowest 1.11 s is 9.0; at most 4). 4 × 10.15 = 40.6: 41. Tenfold:
+# 41 / (1.088 / 0.1171) = 4.4.
+SAMPLE_TIMES = 41
+
+
+@needs_runtime
 def test_the_trained_model_is_there_and_scores_a_sample_in_time():
     found = load()
     assert isinstance(found, model.Model), found
@@ -552,8 +588,5 @@ def test_the_trained_model_is_there_and_scores_a_sample_in_time():
     doc = parse_midi((ROOT / "samples" / "sketches" / "beethoven-coriolan.one.mid").read_bytes())
     state = state_of(doc, ("vn1", "vn2", "va", "vc", "cb"))
     prep = prepared(doc, state)
-    began = time.perf_counter()
-    scored_sample = scores(found, prep, state)
-    took = time.perf_counter() - began
+    scored_sample = in_time(lambda: scores(found, prep, state), gauge=runtime_gauge, times=SAMPLE_TIMES)
     assert scored_sample.instrument.shape == (len(prep.notes), 5) and len(spans(len(prep.notes))) >= 3
-    assert took < 10, f"{took:.1f} s"

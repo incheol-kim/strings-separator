@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from helpers import NO_RUNTIME
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "dev"))
 
@@ -72,8 +74,7 @@ LINES = ("rules", "model")  # the engines that follow the lines: the rules, and 
 def engine(request):
     """An engine of LINES; the model's only where ONNX Runtime can run it (else the program renders with the rules)."""
     if request.param == "model":
-        pytest.importorskip("onnxruntime", reason="ONNX Runtime has no wheel for this computer, so the program cannot "
-                                                  "run its model here and renders with the rules")
+        pytest.importorskip("onnxruntime", reason=NO_RUNTIME)
     return request.param
 
 
