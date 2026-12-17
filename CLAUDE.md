@@ -19,7 +19,7 @@ written down, the commands, the layout, the rules, what nobody has confirmed yet
 
 | File | What it is |
 |---|---|
-| `README.md`, `README.en.md`, `README.ja.md` | How to get and use the program, in Korean (`README.md`), English and Japanese: getting started, the page, the command line with every option of `render`, how the notes are separated, where the work is kept, what the program needs, and what is not yet confirmed. |
+| `README.md`, `README.en.md`, `README.ja.md` | How to get and use the program, in Korean (`README.md`), English and Japanese, each with a GIF of the page in its language after its first paragraph (`docs/demo/`): getting started, the page, the command line with every option of `render`, how the notes are separated, where the work is kept, what the program needs, and what is not yet confirmed. |
 | `docs/manual.html`, `docs/manual.en.html`, `docs/manual.ja.html` | The manual in Korean, English and Japanese: every part of the page, with pictures. Each is one file with its pictures inside; the READMEs give the address where it is read on the web. Their sources are in `docs/manual-source/`. |
 | `docs/licenses.md` | Everything that comes from elsewhere, with its licence (Korean). |
 | `docs/separation-research.md` | The training data (sources, what was left out, the split, what the data holds) and the engines' scores so far (Korean). |
@@ -89,6 +89,17 @@ node tools/dev/manual_shots.mjs [--lang=ko|en|ja|all] [--out=temp/manual-shots] 
                                        takes the three; --only: those pictures (their scenes run whole); --list: the
                                        names in order, nothing started; a picture not taken is named, with why, and the
                                        tool ends with status 1 (about a minute a language in the balanced power mode)
+node tools/dev/demo_gif.mjs [--lang=ko|en|ja|all] [--out=temp/demo] [--reuse] [--list]
+                                       make the GIF that introduces the program (for the top of a README) from the
+                                       page itself: a sketch, auto-arrange, a few notes fixed by hand, Render and what
+                                       it moved, the score; <out>/demo.<lang>.gif (1000 × 616, about 32 s, at most 5 MB)
+                                       and beside it <out>/<lang>/ with its plates, frames and a still of each moment;
+                                       it starts its own server as the picture tool does and ends it, and needs ffmpeg
+                                       on the PATH; --lang: ko (the default), en, ja or all; --reuse: the frames and
+                                       the GIF made again from the plates of an earlier run, no server started (the
+                                       stage is still drawn in a headless browser); --list: the moments with their
+                                       seconds and captions, nothing started (about 25 s a language in the balanced
+                                       power mode)
 uv run python tools/dev/build_manual.py [--only ko|en|ja] [--shots FOLDER]
                                        build docs/manual.html, docs/manual.en.html and docs/manual.ja.html from
                                        docs/manual-source/ and the pictures (temp/manual-shots by default), each one file
@@ -204,8 +215,9 @@ when they are built).
 - `web-tests/`: Node tests of the pure modules and of the score's drawer (`score_view.test.js`, on
   a stand-in canvas that records what is drawn); `pieces.js` the seeded random pieces that several
   of them share; `manual_shots.test.js` (the picture tool and `docs/manual-source/shots.json` name the
-  same pictures) and `first_page.test.js` (the root `index.html`'s own script, run with stand-ins for
-  the browser's language). `tests/`: pytest; `tests/pinned/rules.json`,
+  same pictures), `demo_gif.test.js` (the demo GIF's story, cameras, times and captions) and
+  `first_page.test.js` (the root `index.html`'s own script, run with stand-ins for the browser's
+  language). `tests/`: pytest; `tests/pinned/rules.json`,
   `deal.json` and `model.json` what each engine does with every sample sketch
   (`test_rules_pinned.py`, `test_deal_pinned.py`, `test_model_pinned.py`); `tests/pinned/divisi.json`
   which notes the divisi switch shows (`test_divisi_pinned.py`); `tests/pinned/model.made-on.json`
@@ -242,7 +254,8 @@ when they are built).
   protocol: a call on a connection that has closed is refused at once, and so are the calls waiting
   when it closes; the browser's end is waited for, a few seconds at most, before its temporary folder
   is removed, and a folder that still cannot be removed is named on stderr and changes no tool's
-  status), `page_check.mjs`, `page_smoke.mjs` (see Commands) with its steps in `smoke/`: a file a
+  status; a window drawn with more pixels than the page's when asked, for pictures that are enlarged),
+  `page_check.mjs`, `page_smoke.mjs` (see Commands) with its steps in `smoke/`: a file a
   group (`frame`, `rows`, `sound`, `saving`, `roll`, `hand`, `keeping`, `kinds`, `auto`, `engines`,
   `score`, `progress`, `differs`), `machinery.mjs` (the servers, the browser, the run, what a group
   file is given; another tool takes from it the free port, the server of its own with a user's
@@ -250,7 +263,8 @@ when they are built).
   several groups use (`helpers.mjs`, with `holding`, which holds a function of the page, such as a
   request to the server, until the step lets it go; `helpers_roll.mjs` choosing and the menu;
   `helpers_keep.mjs` the work kept); `manual_shots.mjs` (the manual's pictures) and `build_manual.py`
-  (the manuals); `set_version.py` (a new version).
+  (the manuals); `demo_gif.mjs` (the GIF that introduces the program) with `demo_stage.html` (the
+  stage its frames are drawn on); `set_version.py` (a new version).
 - `research/`: the training data, the score sheet, training and the fits, in a uv environment of its
   own (`research/pyproject.toml`; PyTorch only in its `train` group). `lab/` the modules its commands
   use (`fetch`, `musicxml` our MusicXML reader, `strings` instruments from part names, `corpus` the
@@ -272,7 +286,11 @@ when they are built).
   picture shown smaller than it is opens at its own size, by the mouse or the keyboard, its picture
   lent by the picture pressed; `ko.html`, `en.html`, `ja.html` the words, `shots.json`
   the pictures' names, a line each; the pictures themselves go to `temp/manual-shots/`, never into
-  git), `licenses.md`, `separation-research.md`; at the root `index.html` (the first page of the site
+  git), `licenses.md`, `separation-research.md`, and `demo/` (`demo.ko.gif`, `demo.en.gif`,
+  `demo.ja.gif`: the GIF at the top of each README, in its language, made by `tools/dev/demo_gif.mjs`
+  into `temp/demo/` and copied here as they are; made again and copied when a release changes what
+  they show, not for every change of the page, since each remake adds about 13 MB to the history for
+  good); at the root `index.html` (the first page of the site
   on GitHub Pages: it sends a visitor to the manual in the browser's language) and `.nojekyll` (empty).
 - The launchers (`run.bat`, `run.sh`, `kill.bat`, `kill.sh`), `samples/` (the test pieces; their
   sketches in `samples/sketches/`), `LICENSE`.
@@ -368,7 +386,9 @@ when they are built).
   their skeletons to each other. The READMEs give a control's name in square brackets (`[Render]`)
   and use square brackets for nothing else outside code (a link's words are followed by its address):
   `tests/test_readme.py` holds every name in brackets to the page's words in that language and asks
-  for each control it lists.
+  for each control it lists. The one exception is an image's words (`![…](docs/demo/…)`, the README's
+  GIF): they are a link's words, and a control named in them stands without brackets, which would break
+  the Markdown.
 - **The manuals are built, never written**: `docs/manual*.html` are made by `tools/dev/build_manual.py`
   from `docs/manual-source/` and the pictures of `tools/dev/manual_shots.mjs` (`tests/test_manual.py`
   holds each to its source); a change of the page that a picture shows means taking the pictures again

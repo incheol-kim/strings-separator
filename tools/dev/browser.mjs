@@ -3,8 +3,11 @@
 // page_smoke.mjs (the checks of the whole page) both stand on.
 //
 //   const page = await openPage(url, { width: 1600, height: 950, wait: 2 });   (WINDOW: the size when none is given)
+//   const page = await openPage(url, { scale: 2 })           the same window drawn with twice the pixels (a device scale
+//                                                            factor: 1 when none is given), for pictures that are enlarged
 //   await page.evaluate('separator.S.doc.tracks.length')     the value of an expression in the page (a promise is awaited)
 //   await page.size(1000, 800)                               the window's size, waited for until the page has drawn a frame at it
+//   await page.size(1000, 800, { scale: 2 })                 the same, and the device scale factor from now on (kept when not given)
 //   await page.click('#render')                              the real mouse, on the middle of the element (it throws,
 //                                                            pressing nothing, when another element lies over that middle)
 //   await page.mouse('down', x, y, { shift, ctrl, button })  the real mouse: 'down', 'move', 'up' (a drag), the left button or another
@@ -115,7 +118,7 @@ export async function closeAll() {
   await Promise.all([...live].map((dispose) => dispose()));
 }
 
-export async function openPage(url, { width = WINDOW.width, height = WINDOW.height, wait = 2 } = {}) {
+export async function openPage(url, { width = WINDOW.width, height = WINDOW.height, wait = 2, scale = 1 } = {}) {
   const file = browserFile();
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'page-check-'));
   let browser = null;
@@ -143,14 +146,14 @@ export async function openPage(url, { width = WINDOW.width, height = WINDOW.heig
       '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--disable-gpu',
       '--autoplay-policy=no-user-gesture-required', '--mute-audio', `--window-size=${width},${height}`, 'about:blank',
     ], { stdio: ['ignore', 'ignore', 'pipe'] });
-    return await attach(browser, dispose, url, { width, height, wait });
+    return await attach(browser, dispose, url, { width, height, wait, scale });
   } catch (error) {
     await dispose();
     throw error;
   }
 }
 
-async function attach(browser, dispose, url, { width, height, wait }) {
+async function attach(browser, dispose, url, { width, height, wait, scale }) {
   let late;
   const listening = await new Promise((resolve, reject) => {
     let said = '';
@@ -196,7 +199,9 @@ async function attach(browser, dispose, url, { width, height, wait }) {
     socket.send(JSON.stringify({ id, method, params }));
   });
 
-  const resize = (w, h) => send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+  // (the device scale factor: how many of the picture's pixels one of the page's is drawn with; 1 unless asked)
+  let factor = scale;
+  const resize = (w, h) => send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: factor, mobile: false });
   // The ways to wait inside an expression (see the head of the file), given to every document anew.
   const prepare = () => send('Runtime.evaluate', { expression: `(() => {
     window.pause = (seconds) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
@@ -260,8 +265,10 @@ async function attach(browser, dispose, url, { width, height, wait }) {
     return result.value;
   };
   // The window made w × h, waited for until the page has that size and has drawn a frame at it (what the
-  // new size makes the page draw at its next frame, a ResizeObserver's, is drawn by then).
-  const size = async (w, h) => {
+  // new size makes the page draw at its next frame, a ResizeObserver's, is drawn by then). `scale`: the device
+  // scale factor from now on (as it was when not given).
+  const size = async (w, h, { scale: to = factor } = {}) => {
+    factor = to;
     await resize(w, h);
     // (written out, not with `until` and `drawn`: a document the page went to by itself has not been given them)
     const reached = await evaluate(`(async () => {
@@ -375,8 +382,9 @@ async function attach(browser, dispose, url, { width, height, wait }) {
     },
     // A picture into `file` (.png, .webp or .jpg by its name). `selector`: only that element's box,
     // `pad` pixels more on every side; `clip`: [x, y, width, height] of the window; `scale`: how many
-    // times larger the part is taken (with a selector or a clip). Returns the
-    // picture's size.
+    // times larger the part is taken (with a selector or a clip). Returns the picture's size in the
+    // page's pixels; the file holds `scale` times the device scale factor as many pixels each way (the
+    // device scale factor alone for the whole window).
     async shot(file, { selector = null, pad = 0, clip = null, quality = 82, scale = 1 } = {}) {
       const kind = /\.webp$/i.test(file) ? 'webp' : /\.jpe?g$/i.test(file) ? 'jpeg' : 'png';
       let box = clip;

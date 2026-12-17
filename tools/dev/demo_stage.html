@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Strings Separator: the stage of the demo GIF</title>
+<!-- The stage tools/dev/demo_gif.mjs draws its frames on, opened as a file in the tool's headless browser: the
+     pictures of the page (plates) under a camera, the pointer, arrows, rings and tags over them, a caption in a
+     bar below, and the last picture's name and line. It fetches nothing but the plates it is given.
+
+       await stage.begin({ view: { width, height }, bar, window: [x, y, width, height], language, plates: { name: url } })
+       await stage.show(frame)     a frame of the tool's timeline, drawn (resolved once the browser has drawn it)
+
+     Everything of a frame is said in the page's own pixels (the window's); the stage lays it under the camera.
+     Its colours are the page's dark theme (web/style.css) and the amber of the manual's marks; its fonts the page's. -->
+<style>
+  html, body { margin: 0; padding: 0; background: #14161a; overflow: hidden; }
+  body { font-family: "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; color: #d5d9e0; }
+  html[lang="ja"] body { font-family: "Segoe UI", "Yu Gothic UI", "Meiryo UI", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; }
+  #frame { position: relative; overflow: hidden; }
+  #view { position: absolute; left: 0; top: 0; overflow: hidden; background: #14161a; }
+  .layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .layer img { display: block; position: absolute; left: 0; top: 0; }
+  #marks { position: absolute; left: 0; top: 0; overflow: visible; }
+  .tag { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-weight: 700; font-size: 16px; line-height: 23px;
+         padding: 0 10px; border-radius: 6px; color: #111; border: 2px solid #111; box-shadow: 0 2px 8px #000a; }
+  #veil { position: absolute; left: 0; top: 0; background: #0b0c0f; }
+  #title { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  #title .name { font-size: 64px; font-weight: 700; color: #f3f5f8; letter-spacing: 0.5px; }
+  #title .rule { width: 76px; height: 4px; border-radius: 2px; background: #e0a458; margin: 18px 0 20px; }
+  #title .line { font-size: 23px; font-weight: 600; color: #d5d9e0; padding: 0 40px; }
+  #bar { position: absolute; left: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+         background: #101216; border-top: 1px solid #2c313b; font-size: 23px; font-weight: 600; color: #eef1f6; white-space: pre; }
+  #bar .word { display: inline-block; margin: 0 7px; padding: 1px 11px 2px; border-radius: 6px; background: #22262e; border: 1px solid #5d6678;
+               color: #e0a458; font-size: 21px; line-height: 28px; }
+</style>
+</head>
+<body>
+<div id="frame">
+  <div id="view">
+    <div class="layer" id="layer-0"></div>
+    <div class="layer" id="layer-1"></div>
+    <svg id="marks" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="tags"></div>
+    <div id="veil"></div>
+    <div id="title"><div class="name"></div><div class="rule"></div><div class="line"></div></div>
+  </div>
+  <div id="bar"></div>
+</div>
+<script>
+'use strict';
+(() => {
+  const AMBER = '#ffb300', INK = '#1d1300';
+  // The tracks' colours on the dark ground, as the page has them (web/geometry.js).
+  const TRACKS = ['#e0a458', '#6fb1e0', '#8fcf7a', '#e07a9a', '#b79cf0', '#5fd0c0'];
+  const $ = (id) => document.getElementById(id);
+  const drawn = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  let made = null; // what begin was given
+  const images = [{}, {}]; // each layer's pictures, by the plate's name
+
+  // The side an arrow comes from, as the way it points (to its tip) and the place of its tip on the box.
+  const SIDES = { t: [0, 1], b: [0, -1], l: [1, 0], r: [-1, 0], tl: [0.7071, 0.7071], tr: [-0.7071, 0.7071], bl: [0.7071, -0.7071], br: [-0.7071, -0.7071] };
+
+  function svg(name, attributes) {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    return element;
+  }
+
+  window.stage = {
+    async begin(given) {
+      made = given;
+      const { view, bar, window: [, , width, height], plates } = given;
+      document.documentElement.lang = given.language;
+      Object.assign($('frame').style, { width: `${view.width}px`, height: `${view.height + bar}px` });
+      for (const id of ['view', 'veil', 'title']) Object.assign($(id).style, { width: `${view.width}px`, height: `${view.height}px` });
+      $('marks').setAttribute('width', view.width);
+      $('marks').setAttribute('height', view.height);
+      Object.assign($('bar').style, { top: `${view.height}px`, width: `${view.width}px`, height: `${bar}px` });
+      const loading = [];
+      for (const [place, layer] of images.entries()) {
+        Object.assign($(`layer-${place}`).style, { width: `${width}px`, height: `${height}px` });
+        for (const [name, url] of Object.entries(plates)) {
+          const image = new Image();
+          image.width = width;
+          image.height = height;
+          image.src = url;
+          layer[name] = image;
+          loading.push(image.decode().catch(() => { throw new Error(`the plate ${name} could not be read`); }));
+        }
+      }
+      await Promise.all(loading);
+      await document.fonts.ready;
+      return true;
+    },
+
+    async show(frame) {
+      const { view } = made;
+      // the pictures, each under its camera
+      const waiting = [];
+      for (const place of [0, 1]) {
+        const element = $(`layer-${place}`), layer = frame.layers[place];
+        if (!layer) { element.style.display = 'none'; continue; }
+        const image = images[place][layer.plate];
+        if (!image) throw new Error(`no plate ${layer.plate}`);
+        if (element.firstChild !== image) element.replaceChildren(image);
+        waiting.push(image.decode());
+        const [x, y, w] = layer.camera, scale = view.width / w;
+        Object.assign(element.style, { display: '', opacity: String(layer.opacity), transform: `translate(${-x * scale}px, ${-y * scale}px) scale(${scale})` });
+      }
+      await Promise.all(waiting);
+
+      // the marks, where the camera of the picture on top puts them
+      const [cx, cy, cw] = frame.layers.at(-1).camera, scale = view.width / cw;
+      const seen = ([x, y, w, h]) => [(x - cx) * scale, (y - cy) * scale, w * scale, h * scale];
+      const marks = $('marks'), tags = $('tags');
+      marks.replaceChildren();
+      tags.replaceChildren();
+      for (const mark of frame.marks) {
+        const [x, y, w, h] = seen(mark.at);
+        if (mark.kind === 'ring') {
+          const box = { x: x - mark.pad, y: y - mark.pad, width: w + 2 * mark.pad, height: h + 2 * mark.pad, rx: 5, fill: 'none' };
+          marks.append(svg('rect', { ...box, stroke: INK, 'stroke-width': 5, 'stroke-opacity': 0.75 }), svg('rect', { ...box, stroke: AMBER, 'stroke-width': 2.5 }));
+        } else if (mark.kind === 'arrow') {
+          const [dx, dy] = SIDES[mark.from];
+          // its tip: 7 pixels off the box, on the side (or corner) it comes from
+          const tipX = x + w / 2 - Math.sign(dx) * (w / 2 + 7), tipY = y + h / 2 - Math.sign(dy) * (h / 2 + 7);
+          const long = 62, head = 24, half = 13, shaft = 4.5;
+          const px = -dy, py = dx; // (across the arrow)
+          const point = (along, across) => `${(tipX - dx * along + px * across).toFixed(1)},${(tipY - dy * along + py * across).toFixed(1)}`;
+          const shape = [point(0, 0), point(head, half), point(head, shaft), point(long, shaft), point(long, -shaft), point(head, -shaft), point(head, -half)].join(' ');
+          marks.append(svg('polygon', { points: shape, fill: AMBER, stroke: INK, 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+        } else if (mark.kind === 'label') {
+          const tag = document.createElement('div');
+          tag.className = 'tag';
+          tag.textContent = mark.text;
+          Object.assign(tag.style, { left: `${x + w / 2}px`, top: `${y + h / 2}px`, background: TRACKS[(mark.track - 1) % TRACKS.length] });
+          tags.append(tag);
+        }
+      }
+
+      // the pointer, its tip at its place; while it presses, a ring that widens as the press is let go
+      if (frame.pointer) {
+        const [x, y] = seen([...frame.pointer.at, 0, 0]), down = frame.pointer.down;
+        if (down > 0) marks.append(svg('circle', { cx: x, cy: y, r: 9 + 20 * (1 - down), fill: 'none', stroke: AMBER, 'stroke-width': 4, 'stroke-opacity': Math.min(1, 0.35 + down) }));
+        const arrow = svg('path', { d: 'M2 1 L2 17 L6.5 13 L9.5 20 L12.5 18.7 L9.6 12 L15.5 12 Z', fill: '#fff', stroke: '#111', 'stroke-width': 1.3, 'stroke-linejoin': 'round',
+                                    transform: `translate(${x - 3.4}, ${y - 1.7}) scale(${down > 0 ? 1.55 : 1.7})` });
+        marks.append(arrow);
+      }
+
+      // the last picture's name and line, over the picture made dark
+      const title = frame.title;
+      $('veil').style.opacity = String(title ? 0.8 * title.show : 0);
+      $('title').style.opacity = String(title ? title.show : 0);
+      if (title) {
+        $('title').querySelector('.name').textContent = title.name;
+        $('title').querySelector('.line').textContent = title.line;
+      }
+
+      // the caption: its words, a control's name as a key (closer to a stop that follows it)
+      const bar = $('bar'), parts = frame.caption ?? [];
+      bar.replaceChildren(...parts.map((part, place) => {
+        if (typeof part === 'string') return document.createTextNode(part);
+        const word = document.createElement('span');
+        word.className = 'word';
+        word.textContent = part.word;
+        if (/^[.,:;!?。、]/.test(typeof parts[place + 1] === 'string' ? parts[place + 1] : '')) word.style.marginRight = '2px';
+        return word;
+      }));
+      await drawn();
+      // (a caption wider than its bar would be cut: the tool is told)
+      if (bar.scrollWidth > bar.clientWidth) throw new Error(`the caption is wider than its bar: ${bar.textContent}`);
+      return true;
+    },
+  };
+})();
+</script>
+</body>
+</html>

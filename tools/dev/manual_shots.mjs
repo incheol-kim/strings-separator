@@ -316,8 +316,9 @@ const privatePaths = () => [os.homedir(), os.tmpdir(), root, scratch].map((one) 
 
 // What the page shows of a folder of this computer written as SHOWN_FOLDER: in its fields (the save folder), on
 // the message line and in the sound's status (the path of a save). Then whether a path of this computer still
-// shows anywhere in the page's text or fields: the first found, or null.
-const CONCEAL = () => `(() => {
+// shows anywhere in the page's text or fields: the first found, or null. (The demo GIF's tool takes its plates
+// with it too.)
+export const CONCEAL = () => `(() => {
   const pattern = new RegExp('(?:' + ${JSON.stringify(concealed())} + ')([\\\\\\\\/]?)', 'gi');
   const shown = (text) => text.replace(pattern, (whole, slash) => ${JSON.stringify(SHOWN_FOLDER)} + (slash ? '\\\\' : ''));
   for (const field of document.querySelectorAll('input[type="text"]')) {

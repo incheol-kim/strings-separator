@@ -4,6 +4,8 @@
 
 You play a string arrangement on a keyboard into a few MIDI tracks, and Strings Separator sorts the notes onto one track per part (violin 1, violin 2, viola, cello and contrabass), plus an `other` track for any note that fits nowhere. In your browser you can view the result as tracks, a piano roll and a score, listen to it, fix individual notes by hand and save it. The same separation also runs from the command line, in one line.
 
+![One press of Auto-arrange sorts a sketch into parts; then a few notes are fixed to another part, and after another render the notes around them follow](docs/demo/demo.en.gif)
+
 - **Your original file is never overwritten.** The result is saved as a new file (`piece_sep.mid`) that holds the original tracks byte for byte, followed by the separated tracks.
 - **Notes are never moved or cleaned up.** Every separated note keeps the start, length and velocity of the note it came from. Nothing is quantized, trimmed, merged or dropped.
 - **Nothing leaves your computer.** The page's server only accepts connections from this computer (127.0.0.1), and separating and saving don't use the network.

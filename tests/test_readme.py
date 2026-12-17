@@ -142,6 +142,9 @@ def test_the_names_a_readme_gives_in_brackets_are_the_pages_own(language):
 def test_a_name_is_what_stands_in_brackets_outside_code_and_links():
     assert names_in_brackets("press [Render], see [the manual](x.html), `[not]`\n```\n[nor]\n```\n[Save]") == [
         "Render", "Save"]
+    # an image's words are a link's words: the controls they name are not names in brackets (the README's GIF)
+    assert names_in_brackets("![One press of Auto-arrange, then Render again](docs/demo/demo.en.gif)\n\n[Save]") == [
+        "Save"]
 
 
 def test_a_readme_leads_to_the_manual_in_its_language():

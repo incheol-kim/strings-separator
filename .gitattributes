@@ -12,6 +12,7 @@
 *.sf3 binary
 *.pt binary
 *.png binary
+*.gif binary
 *.jpg binary
 *.wav binary
 *.mp3 binary
