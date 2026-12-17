@@ -1,0 +1,735 @@
+<!--
+The manual's words in English. tools/dev/build_manual.py puts them into shell.html (what all
+languages share) and the pictures into them. They follow ko.html element by element (the same
+chapters, blocks, pictures and links in the same order), so a change there is a change here.
+
+title: Strings Separator manual
+description: The manual of Strings Separator, which takes a string arrangement played on a keyboard into a few MIDI tracks and sorts its notes onto one track per part
+contents: Contents
+back: Previous picture
+next: Next picture
+auto: Auto-advance
+stop: Pause
+larger: View at full size
+close: Close
+-->
+<!-- nav -->
+  <a class="name" href="#top">Strings Separator manual</a>
+  <ol>
+    <li class="first"><a href="#quick">Quick start</a></li>
+    <li class="part">The page</li>
+    <li><a href="#window">The page at a glance</a></li>
+    <li><a href="#parts">Sources, targets and other</a></li>
+    <li><a href="#auto">Auto-arrange</a></li>
+    <li><a href="#render">Render and the engines</a></li>
+    <li><a href="#tracks">Track rows</a></li>
+    <li><a href="#sources">The Source tracks panel</a></li>
+    <li><a href="#ranges">Ranges</a></li>
+    <li><a href="#piece">Piece settings</a></li>
+    <li><a href="#roll">Piano roll</a></li>
+    <li><a href="#hand">Editing by hand and undo</a></li>
+    <li><a href="#score">Score</a></li>
+    <li><a href="#listen">Listening</a></li>
+    <li><a href="#save">Saving</a></li>
+    <li><a href="#kept">Keeping your work</a></li>
+    <li><a href="#settings">Language, tips and display</a></li>
+    <li class="part">More</li>
+    <li><a href="#command">On the command line</a></li>
+    <li><a href="#start">Starting, stopping, installing</a></li>
+    <li><a href="#how">How the notes are separated</a></li>
+    <li><a href="#trouble">Troubleshooting</a></li>
+  </ol>
+<!-- main -->
+
+<h1>Strings Separator manual</h1>
+<p class="lead">You play a string arrangement on a keyboard into a few MIDI tracks, and Strings Separator sorts the notes onto one track per part: violin 1, violin 2, viola, cello and contrabass. Notes that fit no part collect on an other track. In your browser you look at the result, listen to it, fix single notes by hand and save it.</p>
+
+<p>This manual describes Strings Separator {{version}}. The pictures show the page in English, in its dark theme; the page also speaks 한국어 and 日本語, and has a light theme. Pictures of the bar of controls keep the page's own size, so scroll them sideways to see all of it. A picture shown smaller than its own size opens at full size when you click or tap it.</p>
+<div class="note">
+  <p><strong>Your original file is never overwritten.</strong> The result is always saved as a separate file, which holds the original's tracks byte for byte. Every note on a separated track has the same start, length and velocity as the note it came from. Notes are never moved, trimmed, quantized, merged or dropped.</p>
+</div>
+
+<!-- ============================================================================================ -->
+<h2 id="quick">Quick start</h2>
+<p>A first run, from opening a file to saving the result: you separate it, listen to it and fix one note by hand.</p>
+
+<h3>Before you start</h3>
+<ol>
+  <li>Download the <a href="https://github.com/incheol-kim/strings-separator/archive/refs/tags/v{{version}}.zip">Strings Separator {{version}} zip file</a> and unzip it.</li>
+  <li>Install <a href="https://docs.astral.sh/uv/">uv</a>. It is the only thing you install yourself: the first time the program runs, uv fetches Python and the packages it needs.</li>
+  <li>Run <code>run.bat</code> in the unzipped folder (double-clicking it works too). The page opens in your browser. The command window that <code>run.bat</code> opens must stay open while you use the page.</li>
+</ol>
+
+<h3>Open, separate, listen, fix, save</h3>
+<figure class="frames wide" data-seconds="4">
+  <div class="stage">
+    <img data-shot="qs-1" alt="The page just after a file was opened. Open and the file's one track (S1 Sketch) are framed">
+    <img data-shot="qs-2" alt="The page after Auto-arrange. Auto-arrange and the new target rows, from T1 Violin 1 down, are framed">
+    <img data-shot="qs-3" alt="The page while the piece plays. The play button and Listen's source and target are framed, and the playhead is near the start of the piece">
+    <img data-shot="qs-4" alt="A note chosen in the piano roll. Its menu is open beside it, and the pointer is on the line fix to T2 (violin2)">
+    <img class="strip" data-shot="qs-5" alt="The bar and the message line after saving. Save and the message line are framed, and the message line gives the path of the saved file">
+  </div>
+  <ol class="said">
+    <li><strong>Open.</strong> Click <span class="key">Open</span> (framed) or drop a MIDI file onto the window. The file's tracks appear as source rows (S1 …), and the message line tells you how many tracks the file has and how long it is.</li>
+    <li><strong>Separate.</strong> Click <span class="key">Auto-arrange</span>. It looks at the notes, picks the string instruments the piece needs, makes a target track for each (T1 Violin 1, T2 Violin 2 …) and sorts the notes onto them. The message line tells you how many notes went onto how many tracks.</li>
+    <li><strong>Listen.</strong> Play with the framed <span class="key">▶</span> (<span class="key">⏸</span> while playing) or <kbd>Space</kbd>. After the first separation only target is checked under Listen, so you hear the result alone. Check source to hear the original tracks as well.</li>
+    <li><strong>Fix.</strong> Click a note in the piano roll and a menu opens beside it. Click <span class="key">fix to T2 (violin2)</span>, where the pointer is, and the note is fixed to T2. A fixed note stays where you put it when you render again.</li>
+    <li><strong>Save.</strong> Click the framed <span class="key">Save</span>, and the message line names the file it saved (in the picture, <code>C:\Music\strings\mozart-k525-2.one_sep.mid</code>). The original file is never overwritten.</li>
+  </ol>
+</figure>
+
+<p>Import the saved file into your DAW and you'll find tracks named Violin 1, Violin 2, Viola, Cello and so on after the original tracks. Route each of them to a string virtual instrument.</p>
+
+<div class="note plain">
+  <p><strong>Defaults</strong></p>
+  <ul>
+    <li>divisi is 1: a target track plays one note at a time.</li>
+    <li>doubling and pedal are off.</li>
+    <li>The engine is Rules.</li>
+    <li>The ranges are violin G3–G7, viola C3–A6, cello C2–F#6 and contrabass C1–G4 (C4 is middle C).</li>
+    <li>Auto-arrange's divisi extend to and track extend to are 0 (off), and safe is off.</li>
+    <li>The save name is <code>piece_sep.mid</code>, and incremental and Include deleted are off.</li>
+  </ul>
+</div>
+<p>If many notes went to other, read the message line first. It often tells you which divisi would give a seat to every note that lacked one (<a href="#parts">Sources, targets and other</a>).</p>
+
+<!-- ============================================================================================ -->
+<h2 id="window">The page at a glance</h2>
+<figure class="wide">
+  <div class="stage"><img data-shot="window" alt="The whole page. The bar of controls, the message line, the track rows, the piano roll and the score are numbered 1 to 5"></div>
+</figure>
+<ol class="marks">
+  <li><strong>The bar of controls.</strong> File, settings, auto-arrange, Render, playing and saving. In a narrow window it wraps onto more rows.</li>
+  <li><strong>The message line.</strong> Tells you what came of what you just did, and any problem. At its right end are the language, Tips, Light or Dark, and the zoom.</li>
+  <li><strong>Tracks.</strong> One row per track: the source tracks (S1 …) at the top and the target tracks (T1 …) below them. Each row has the track's settings on the left and a small view of its notes on the right. Along the top runs a ruler with the bar numbers.</li>
+  <li><strong>Piano roll.</strong> Where you see the notes up close, choose them and fix them (<a href="#roll">Piano roll</a>).</li>
+  <li><strong>Score.</strong> Shows the tracks the piano roll shows, as a score (<a href="#score">Score</a>).</li>
+</ol>
+<p>Drag the lines between the panes to change their heights; the heights are remembered. Horizontally, <kbd>Ctrl</kbd>+wheel zooms in and out, and <kbd>Shift</kbd>+wheel or the scroll bar at the bottom moves along the piece.</p>
+
+<h3>The bar of controls</h3>
+<figure class="wide">
+  <div class="stage"><img class="strip" data-shot="menu" alt="The bar of controls, its nine groups numbered"></div>
+</figure>
+<ol class="marks">
+  <li><strong>File.</strong> <span class="key">Open</span>, the name of the open file, and <span class="key">Start over</span> (<a href="#kept">Keeping your work</a>).</li>
+  <li><strong>Source tracks.</strong> <span class="key">Source tracks ▾</span> (<a href="#sources">The Source tracks panel</a>).</li>
+  <li><strong>Piece settings.</strong> divisi, doubling and pedal (<a href="#piece">Piece settings</a>), and <span class="key">Ranges ▾</span> (<a href="#ranges">Ranges</a>).</li>
+  <li><strong>Auto-arrange.</strong> <span class="key">Auto-arrange</span> and its three settings: divisi extend to, track extend to and safe (<a href="#auto">Auto-arrange</a>).</li>
+  <li><strong>Engine and Render.</strong> (<a href="#render">Render and the engines</a>)</li>
+  <li><strong>Editing by hand.</strong> <span class="key">Reset fixed</span>, <span class="key">Reset deleted</span>, undo <span class="key">↶</span> and redo <span class="key">↷</span> (<a href="#hand">Editing by hand and undo</a>).</li>
+  <li><strong>Playing.</strong> <span class="key">▶</span>, <span class="key">■</span>, the time, Volume, Listen and Sound (<a href="#listen">Listening</a>).</li>
+  <li><strong>Saving.</strong> The file name, the folder, incremental, Include deleted and <span class="key">Save</span> (<a href="#save">Saving</a>).</li>
+  <li><strong>Name and version.</strong> At the right end of the bar. The number next to the name is the version you are running. Click the GitHub mark beside it to open the program's repository in a new tab.</li>
+</ol>
+<p>A control you can't use at the moment is dimmed and off. <span class="key">Render</span>, for example, is off while nothing has changed since the last render. When <span class="key">Save</span> is off and Tips is on, rest the pointer on it to see why.</p>
+
+<h3>The message line and the sound's status</h3>
+<figure class="wide">
+  <div class="stage"><img class="strip" data-shot="message" alt="The bar and the message line. The message line gives the result of auto-arrange, and next to Sound a note says the SoundFont is loading"></div>
+</figure>
+<ol class="marks">
+  <li><strong>Message line.</strong> Says in a sentence or two what came of opening, separating or saving a file. Success is in green, problems in red.</li>
+  <li><strong>Sound status.</strong> Anything about the sound appears next to Sound, not on the message line (in the picture it is on the right, so scroll to see it). The picture was taken while the SoundFont loads, just after play was pressed for the first time. When there is nothing to say, it is empty.</li>
+</ol>
+
+<!-- ============================================================================================ -->
+<h2 id="parts">Sources, targets and other</h2>
+<ul>
+  <li><strong>Source tracks</strong> are the tracks of your file. A source row is labelled S and the track's number in the file (S1, S2 …). The notes you played are here. Separating never changes a source track, and saving writes it back byte for byte.</li>
+  <li><strong>Target tracks</strong> are the tracks of the result. A target row is labelled T and its place from the top (T1, T2 …). Each has one instrument: violin1, violin2, viola, cello, contrabass or other. When saved they become tracks named Violin 1, Violin 2, Viola, Cello, Contrabass and Other, and a second track of the same instrument is named like <code>Violin 1 (2)</code>. You can have several tracks of the same instrument.</li>
+  <li><strong>other</strong> is the target track where notes that fit no string part collect. Only one target track can be other. When some notes have no seat, the engine makes an other track by itself, and removes it again once there are none.</li>
+</ul>
+<p>A note goes to other for one of three reasons. When a render ends, the message line says how many notes went for each.</p>
+<ul>
+  <li><strong>For lack of a seat.</strong> More notes sound at that moment than the tracks that could take them can play. The message "… for lack of 3 instruments" means that, at the moment when the most notes without a seat sounded together, there were three of them.</li>
+  <li><strong>Out of range for every target track.</strong> No target track's instrument can play that pitch (<a href="#ranges">Ranges</a>).</li>
+  <li><strong>Can't go on the instrument set for its track.</strong> The note comes from a track whose instrument you set in its source row, but there is no target track of that instrument, or the note is out of that instrument's range (<a href="#tracks">Track rows</a>).</li>
+</ul>
+<figure class="wide">
+  <div class="stage"><img class="strip" data-shot="divisi-hint" alt="The message line after auto-arrange. 8 notes went to other, and with a divisi of 2 every note that lacked a seat would have one"></div>
+</figure>
+<ol class="marks">
+  <li><strong>The message line after a render.</strong> 1,650 notes went onto 5 tracks, 8 notes went to other for lack of a seat, and with a divisi of 2 every one of them would have a seat. Set divisi to 2 and click <span class="key">Render</span>, and that is what happens (<a href="#piece">Piece settings</a>).</li>
+</ol>
+<p>The divisi suggestion appears only when some notes went to other for lack of a seat and a search of limited length found such a divisi. You can also give those notes a place by adding a track (<span class="key">+ Target track</span>) or by fixing them to another track by hand.</p>
+
+<!-- ============================================================================================ -->
+<h2 id="auto">Auto-arrange</h2>
+<p><span class="key">Auto-arrange</span> looks at the notes, decides on the target tracks (which instruments the ensemble has), then renders. It picks the fewest instruments with which the notes left without a seat grow by no more than 2% of the piece's notes compared with all five strings. Each instrument it picks gets one target track.</p>
+<ul>
+  <li>Target tracks holding notes you fixed by hand stay. A track of an instrument that was already there is used again, with its own settings.</li>
+  <li>If you set an instrument for a source track in its row, that instrument is always included.</li>
+  <li>It never picks violin 2 without violin 1. A single violin is violin 1.</li>
+  <li>To compare ensembles it puts every track at divisi 1; once it has chosen, it separates with the piece's settings (divisi, doubling, pedal).</li>
+</ul>
+
+<h3>Its three settings</h3>
+<figure>
+  <div class="stage"><img data-shot="auto-settings" alt="Auto-arrange, divisi extend to 2, track extend to 5 and safe checked, numbered"></div>
+</figure>
+<ol class="marks">
+  <li><strong>Auto-arrange.</strong></li>
+  <li><strong>divisi extend to.</strong> If notes would go to other with the chosen ensemble, auto-arrange tries raising the divisi of a track that could take them, one step at a time, up to this number (0 to 6). A raised value is written as that track's own divisi. 0 turns it off.</li>
+  <li><strong>track extend to.</strong> If notes would go to other, it tries adding tracks of instruments that could take them until there are this many target tracks. Only tracks that take at least one note are kept. With 0, or a number no larger than the tracks chosen, nothing is added.</li>
+  <li><strong>safe.</strong> If after all that the engine would still send notes to other, auto-arrange does nothing and says why. The target tracks and the placement stay as they were. Notes you put on other, deleted or fixed by hand are not counted.</li>
+</ol>
+<p>Raising and adding go one step at a time, and a step is kept only if fewer notes then go to other. It stops after eight tries at most. The browser remembers the three settings, not each piece, and only auto-arrange uses them (Render doesn't).</p>
+<figure class="wide">
+  <div class="stage"><img class="strip" data-shot="safe" alt="After auto-arrange with safe on. The message line says in red why nothing was arranged"></div>
+</figure>
+<ol class="marks">
+  <li><strong>Message line.</strong> Says how many notes would go to other as things stand and why, whether larger numbers in divisi extend to or track extend to could seat more of them, and which divisi would seat them all.</li>
+  <li><strong>safe.</strong> On the right of the picture.</li>
+</ol>
+
+<!-- ============================================================================================ -->
+<h2 id="render">Render and the engines</h2>
+<p><span class="key">Render</span> separates the notes with the target tracks and settings as they are now. It switches on when something has changed since the last render (the piece's settings, the ranges, the target tracks, a source track's instrument or use, notes you fixed or deleted by hand, the engine), and stays off while nothing has. Nothing you change reaches the result until you click Render.</p>
+<ul>
+  <li>Notes you fixed by hand stay where they are, and deleted notes stay deleted. The rest are separated again.</li>
+  <li>Separation involves no randomness: the same file with the same settings always gives the same result.</li>
+  <li>With no target tracks at all, every note goes to other. Click <span class="key">Auto-arrange</span> first, or make tracks with <span class="key">+ Target track</span>.</li>
+</ul>
+
+<h3>Engine</h3>
+<figure>
+  <div class="stage"><img data-shot="engine" alt="The engine selector set to Neural network, with the Render button beside it"></div>
+</figure>
+<ol class="marks">
+  <li><strong>Engine.</strong> Choose <span class="key">Rules</span> (the default) or <span class="key">Neural network</span>. Render and Auto-arrange separate with this engine.</li>
+  <li><strong>Render.</strong> Switches on when you change the engine. If that engine's last result still fits the piece as it is, the result is shown at once and Render stays off (the picture was taken after a render with the neural network).</li>
+</ol>
+<ul>
+  <li><strong>Rules</strong> goes through the piece from beginning to end and places the notes so that each track carries a continuous line. <strong>Neural network</strong> uses the same method and adds the scores of a small neural network trained on string scores (<a href="#how">How the notes are separated</a>).</li>
+  <li><strong>Why Rules is the default.</strong> On sketches made from scores the neural network got more notes right than the rules, but on a sketch a person played on a keyboard it scored lower than the rules engine.</li>
+  <li><strong>The engine belongs to the piece.</strong> It is kept with your work on the piece, and the piece opens with that engine the next time.</li>
+  <li><strong>Each engine's last result.</strong> Once you have rendered with both engines, switching engines shows that engine's last result at once, as long as the settings and the notes you handled by hand stay as they were. These results are not kept when you close the window.</li>
+  <li><strong>When the neural network can't be used.</strong> If the model file is missing or this computer has no ONNX Runtime, Neural network can't be chosen; with Tips on, rest the pointer on the engine selector and its balloon says why. If the model fails during a render with the neural network, the rules separate the notes instead and the message line says "The trained model cannot be used (…), so the rules engine places the notes." The engine goes back to Rules.</li>
+</ul>
+
+<h3>Progress and Cancel</h3>
+<p>While the notes are being separated, a progress bar appears next to the message line. The longer the piece and the larger the divisi, the longer it takes, and auto-arrange takes longer still with divisi extend to or track extend to, since it then separates several times.</p>
+<figure class="wide">
+  <div class="stage"><img class="strip from-end" data-shot="progress" alt="The bar and the message line during a render, with the progress bar, the time left and the Cancel button"></div>
+</figure>
+<ol class="marks">
+  <li><strong>Progress bar, time left, Cancel.</strong> While the render places the notes, it estimates the time left (an estimate, so it moves a little).</li>
+  <li><strong>Message line.</strong> Says what is being done. At the left end of the picture it says how far the render is ("Rendering: … of 1,839"). Auto-arrange says things like "Auto-arranging: choosing the ensemble, …".</li>
+</ol>
+<figure class="wide">
+  <div class="stage"><img class="strip" data-shot="cancelled" alt="The message line after Cancel. It says the render was cancelled and the placement is as it was"></div>
+</figure>
+<ol class="marks">
+  <li><strong>After Cancel.</strong> When you click <span class="key">Cancel</span>, nothing from that render or auto-arrange is placed. The placement, the target tracks and the undo history are as they were when it began.</li>
+</ol>
+<div class="note">
+  <p><strong>A change you just made stays.</strong> The menu's release and restore, Reset fixed, Reset deleted, and deleting a target track that had notes all render at once. If you cancel that render, the change stands and the notes are where they were (a note that has no place yet, such as one you just restored, is in no row), and Render stays on until you click <span class="key">Render</span>. To take the change itself back, press <kbd>Ctrl</kbd>+<kbd>Z</kbd>. The message line says so as well.</p>
+</div>
+
+<h3>Where the engines differ</h3>
+<p>Once you have rendered with both Rules and Neural network, and while both results belong to the piece as it is now, the piano roll's <span class="key">differs</span> can be used: the notes the two engines put on different tracks get a mark. When a render ends, the message line also says "Notes the two engines place differently: N."</p>
+<figure class="wide">
+  <div class="stage"><img data-shot="differs" alt="The piano roll after renders with both engines. The differs switch and a note with a small triangle at its top right corner are numbered"></div>
+</figure>
+<ol class="marks">
+  <li><strong>differs.</strong> Whether the notes the two engines place differently are shown. To see only those, switch the other kinds off.</li>
+  <li><strong>A note placed differently.</strong> It gets a small triangle at its top right corner, or a thin bar at its right end when the note is small. Switch engines to see which track it goes to with each.</li>
+</ol>
+<p>If you have rendered with one engine only, or changed the piece's settings or a note by hand since, differs is off and can't be used. With Tips on, rest the pointer on the switch and its balloon says why. An other track that each engine made by itself counts as the same track.</p>
+
+<!-- ============================================================================================ -->
+<h2 id="tracks">Track rows</h2>
+<h3>A source track's row</h3>
+<figure class="wide">
+  <div class="stage"><img data-shot="row-source" alt="One source row (S8 violino1:violinoi), with nine places numbered"></div>
+</figure>
+<ol class="marks">
+  <li><strong>Number and name.</strong> S and the track's number in the file, then the track name the file gives. The number's colour is the track's colour.</li>
+  <li><strong>by name.</strong> Shows that the instrument was read from the track name. It goes away when you choose another instrument.</li>
+  <li><strong>Instrument.</strong> When it is other (no instrument could be read from the name), the track's notes may go to any target track. When it is set to an instrument such as violin1, they go only to target tracks of that instrument. If the track holds a single part, it is worth setting.</li>
+  <li><strong>use.</strong> When it is off, the track is left out of the work and isn't heard; its row stays, dimmed.</li>
+  <li><strong>×.</strong> Takes the track off the page and out of the work. Check it again under <span class="key">Source tracks ▾</span> to bring it back.</li>
+  <li><strong>M.</strong> Mutes the track.</li>
+  <li><strong>S.</strong> Only tracks with S on are heard.</li>
+  <li><strong>Volume.</strong> The track's volume in the preview.</li>
+  <li><strong>view.</strong> Whether the track is shown in the piano roll and the score.</li>
+</ol>
+<div class="note">
+  <p><strong>Switch use off for tracks you don't want separated.</strong> The program separates every track with at least one musical note. Tracks that aren't strings, such as winds, a choir or a piano, open switched on too, so switch off use in their rows, or their notes are sorted into string parts as well. Tracks on the drum channel and tracks with no musical notes open with use off, and result tracks this program saved earlier open left out.</p>
+</div>
+
+<h3>A target track's row</h3>
+<figure class="wide">
+  <div class="stage"><img data-shot="row-target" alt="One target row (T1 Violin 1), with four places numbered"></div>
+</figure>
+<ol class="marks">
+  <li><strong>Number and name.</strong> T and the track's place from the top, then the name the track gets when saved. The number's colour marks the track's notes in the piano roll and in the menu.</li>
+  <li><strong>Instrument.</strong> violin1, violin2, viola, cello, contrabass or other. Changing it switches Render on. Only one track can be other.</li>
+  <li><strong>×, M, S, volume, view.</strong> × deletes this target track; if it had notes, the piece is rendered again at once. The rest work as in a source row.</li>
+  <li><strong>The track's own settings.</strong> divisi, doubling main and doubling sub. A value in parentheses, like "(global 1)", means the track follows the setting of the whole piece (<a href="#piece">Piece settings</a>). An other track has no such line.</li>
+</ol>
+<ul>
+  <li><span class="key">+ Target track</span> adds a violin1 track at the bottom. Change its instrument and click <span class="key">Render</span>.</li>
+  <li>A viola track has a button next to its instrument that changes its clef in the score (<a href="#score">Score</a>).</li>
+  <li>When you delete notes, a <strong>Deleted</strong> row appears at the bottom. It has view only (<a href="#hand">Editing by hand and undo</a>).</li>
+  <li>Each row's M, S, volume and view are kept with your work on the piece.</li>
+</ul>
+
+<!-- ============================================================================================ -->
+<h2 id="sources">The Source tracks panel</h2>
+<p>Click <span class="key">Source tracks ▾</span> in the bar, and every track of the file is listed below it. Click it again, click elsewhere or press <kbd>Esc</kbd> to close it.</p>
+<figure>
+  <div class="stage"><img data-shot="sources" alt="The Source tracks panel. Each of twelve tracks has a Shown checkbox and a Sift out key switches checkbox"></div>
+  <figcaption>The panel for a file with twelve tracks (Beethoven's Coriolan overture).</figcaption>
+</figure>
+<ul>
+  <li><strong>Shown.</strong> Uncheck it, and the track leaves the page and the work (the same as × in its row). Check it again to bring it back. The saved file holds it as it was in the original.</li>
+  <li><strong>Sift out key switches.</strong> While it is checked (the default), clusters of notes that stand apart from the others and lie beyond the strings' ranges are taken as not music: key switches that tell a sample library how to play, or a note put at the very start of a track to hold its place in time. Such notes are left out of the work and the sound, are drawn as thin grey lines in the piano roll, and stay in the saved file as they are. Unchecked, every note of the track (except notes with no length) counts as music.</li>
+  <li><strong>earlier result.</strong> When you reopen a file this program saved, the result tracks it added then (Violin 1 …) open left out and are listed here, marked "earlier result". The message line also says how many were left out. Check one and it becomes an ordinary source track.</li>
+</ul>
+
+<!-- ============================================================================================ -->
+<h2 id="ranges">Ranges</h2>
+<p>Click <span class="key">Ranges ▾</span> in the bar to see the lowest and highest note each of the five strings may play. The engines never place a note out of range.</p>
+<figure>
+  <div class="stage"><img data-shot="ranges" alt="The Ranges panel. The lowest and highest notes of violin1 through contrabass, written as pitch names, and the Defaults button below them"></div>
+</figure>
+<ul>
+  <li><strong>Lowest, Highest.</strong> Type a pitch name and press <kbd>Enter</kbd>. C4 is middle C; write <code>F#6</code>, <code>Bb2</code> and so on. A MIDI number works too. Anything that isn't a pitch name, or a lowest note above the highest, is refused, and the field turns red.</li>
+  <li><strong>Defaults.</strong> Puts the five instruments' ranges back to how they were at first.</li>
+  <li>There is one range per instrument, so several tracks of the same instrument all use it. Changing a range switches Render on.</li>
+</ul>
+<h3>Notes out of range</h3>
+<p>The engines never place a note out of range, but you can by hand. A note beyond the range of the track it is on has a dashed red border in the piano roll, and when you fix it, the message line says "It is out of range." After you change a range or a track's instrument, notes the engine placed can look like this too, until you render again.</p>
+<figure class="wide">
+  <div class="stage"><img data-shot="out" alt="The piano roll. A low note fixed to violin 1 has a dashed red border"></div>
+</figure>
+<ol class="marks">
+  <li><strong>A note out of range.</strong> A note below the violin's range (which starts at G3), fixed to T1 Violin 1.</li>
+</ol>
+
+<!-- ============================================================================================ -->
+<h2 id="piece">Piece settings: divisi, doubling, pedal</h2>
+<p>divisi, doubling and pedal in the bar are settings for the whole piece. Each target track can also have its own, set in its row. Changing one switches Render on, and clicking Render brings it into the result.</p>
+
+<h3>divisi</h3>
+<p>The most notes one target track may play at once. At 1 a track plays one note at a time, so in a chord with more notes than there are target tracks, the extra notes go to other. At 2 a track may play up to two notes together. Type a number or use the arrows.</p>
+<figure class="wide">
+  <div class="stage"><img data-shot="row-own" alt="The row of T1 Violin 1. Its own divisi is set to 2, and that line is framed"></div>
+</figure>
+<p>A target track's own divisi is chosen on the third line of its row. "(global 1)" means it follows the piece's divisi; choose 1 to 6 and that track alone uses the value. In the picture, 2 is chosen for T1.</p>
+
+<h3>doubling</h3>
+<p>When it is on, a target track that is resting may play a whole phrase of another track along with it, at the same pitch. Those notes go on both tracks. Octave doublings are never made.</p>
+<figure class="wide">
+  <div class="stage"><img data-shot="doubled" alt="The piano roll after a render with doubling on. A note striped in the colours of two tracks is numbered"></div>
+</figure>
+<ol class="marks">
+  <li><strong>A note on two tracks.</strong> Striped in the colours of the tracks it is on (doubled in the piano roll).</li>
+</ol>
+<p>Each target track has two settings of its own for this. <strong>doubling main</strong> says whether other tracks may play this track's notes along with it, and <strong>doubling sub</strong> whether this track, while it rests, may play other tracks' notes along with them. "(global off)" means it follows the piece's doubling.</p>
+
+<h3>pedal</h3>
+<p>This setting is for source tracks you recorded on a piano using the sustain pedal. Taken at the lengths you played, the notes of such a track come out shorter than you meant: a note should end where, after your hand has left the key, the pedal is lifted too. When pedal is on, the computation reads the notes that way (if the same key is struck again before the pedal is lifted, the note ends there). More notes then sound together, which changes what divisi counts. The saved notes keep their lengths. When you open a file that uses the sustain pedal, the message line suggests switching pedal on.</p>
+
+<!-- ============================================================================================ -->
+<h2 id="roll">Piano roll</h2>
+<figure class="wide">
+  <div class="stage"><img data-shot="roll" alt="The piano roll. The view switches at the top left, the kinds of result notes, the keyboard and the notes are numbered 1 to 4"></div>
+</figure>
+<ol class="marks">
+  <li><strong>view: source, target.</strong> Whether the source tracks' notes (outlines) and the target tracks' notes (filled bars) are shown. The score follows them too. They have nothing to do with rendering or the sound.</li>
+  <li><strong>Kinds of result notes.</strong> Each kind has its own switch (below).</li>
+  <li><strong>Keyboard.</strong> Every C is labelled (C4 is middle C).</li>
+  <li><strong>Notes.</strong> A target track's notes are filled with the track's colour, and the source tracks' notes show behind them as outlines.</li>
+</ol>
+<ul>
+  <li>The plain wheel scrolls up and down. Horizontally, <kbd>Ctrl</kbd>+wheel zooms and <kbd>Shift</kbd>+wheel scrolls. <span class="key">Fit</span> brings the whole piece and every note into view.</li>
+  <li>The notes of a track whose view is off in its row are hidden. The notes of tracks you can't hear because of M or S are drawn faded.</li>
+  <li>Notes that aren't music (key switches and the like) are drawn as thin grey lines (<a href="#sources">The Source tracks panel</a>).</li>
+</ul>
+
+<h3>Kinds of result notes</h3>
+<figure>
+  <div class="stage"><img data-shot="kinds" alt="The top left of the piano roll: view's source and target, then the normal, divisi, doubled, fixed, out, deleted and differs switches, each with a sample of its mark"></div>
+</figure>
+<div class="scroll"><table class="named">
+  <tr><th>Kind</th><th>Which notes</th><th>In the piano roll</th></tr>
+  <tr><td><strong>normal</strong></td><td>None of the kinds below</td><td>Filled with the track's colour</td></tr>
+  <tr><td><strong>divisi</strong></td><td>Sounds together with another note on the track it is on</td><td>No mark of its own</td></tr>
+  <tr><td><strong>doubled</strong></td><td>On two target tracks or more (by doubling, or by hand)</td><td>Striped in the colours of its tracks</td></tr>
+  <tr><td><strong>fixed</strong></td><td>Fixed by hand</td><td>A bar a little taller than the note at its left end; when the note is large enough, an inner frame too</td></tr>
+  <tr><td><strong>out</strong></td><td>Out of the range of the track it is on</td><td>Dashed red border</td></tr>
+  <tr><td><strong>deleted</strong></td><td>Deleted (the Deleted row)</td><td>Hollow outline; when the note is large enough, thin hatching inside too</td></tr>
+  <tr><td><strong>differs</strong></td><td>Put on different tracks by the two engines</td><td>Small triangle at the top right corner</td></tr>
+</table></div>
+<p>A note can be of several kinds, and it is shown while any one of them is on. These switches change only what is shown, never the render, the sound or the save. They are all on again each time a file opens.</p>
+
+<!-- ============================================================================================ -->
+<h2 id="hand">Editing by hand and undo</h2>
+<p>When you don't like where a note went, choose it in the piano roll and fix it to another track or delete it. Only the target tracks' notes can be chosen, never the source tracks'.</p>
+<figure class="frames wide" data-seconds="4">
+  <div class="stage">
+    <img data-shot="choose" alt="Drawing a box with the mouse in the piano roll. The notes inside it are chosen and have white outlines">
+    <img data-shot="hand-menu" alt="The piano roll with notes chosen. Beside them is a menu from 'fix to T1 (violin1)' down to 'delete'">
+    <img data-shot="fixed" alt="The piano roll after a T1 note was fixed to T2. The note has T2's colour and the fixed mark at its left end">
+  </div>
+  <ol class="said">
+    <li><strong>Choose.</strong> Click a note to choose it, or drag from an empty spot to draw a box and choose the notes inside. Chosen notes get a white outline.</li>
+    <li><strong>Menu.</strong> A menu opens beside the chosen notes: a line like <span class="key">fix to T1 (violin1)</span> for each target track, and <span class="key">delete</span> at the bottom.</li>
+    <li><strong>Fix.</strong> Click <span class="key">fix to T2 (violin2)</span>, and the note moves to T2 and gets the fixed mark at its left end. It stays there when you render again.</li>
+  </ol>
+</figure>
+
+<h3>Choosing</h3>
+<div class="scroll"><table class="named">
+  <tr><th>Do this</th><th>What is chosen</th></tr>
+  <tr><td>Click a note</td><td>That note alone</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+click</td><td>Adds the note, or takes it away if it was chosen</td></tr>
+  <tr><td><kbd>Shift</kbd>+click</td><td>The notes in the box that joins the note you clicked before and this one</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+click</td><td>Adds the notes in that box</td></tr>
+  <tr><td>Drag</td><td>The notes in the box</td></tr>
+  <tr><td><kbd>Shift</kbd>+drag</td><td>Adds the notes in the box</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+drag</td><td>Adds each note in the box, or takes it away if it was chosen</td></tr>
+  <tr><td>Click an empty spot, <kbd>Esc</kbd></td><td>Nothing: clears the choice</td></tr>
+</table></div>
+<p>Choosing changes nothing, and you can choose notes while a render runs too. While <kbd>Shift</kbd> or <kbd>Ctrl</kbd> is held down, the menu hides for a moment.</p>
+
+<h3>Menu and keys</h3>
+<div class="scroll"><table class="named">
+  <tr><th>Menu line</th><th>Key</th><th>What it does</th></tr>
+  <tr><td><span class="key">fix to T2 (violin2)</span></td><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Fixes the chosen notes to the track of that number. Render switches on; clicking it separates the rest again and leaves the fixed notes where they are.</td></tr>
+  <tr><td><span class="key">release</span></td><td><kbd>R</kbd></td><td>Releases the chosen notes and renders again at once. Shown only when some of the chosen notes were handled by hand.</td></tr>
+  <tr><td><span class="key">delete</span></td><td><kbd>Delete</kbd></td><td>Sends the chosen notes to the Deleted row. A render doesn't bring them back.</td></tr>
+  <tr><td><span class="key">restore</span></td><td><kbd>R</kbd></td><td>Brings deleted notes back and renders again at once. Shown when only deleted notes are chosen.</td></tr>
+</table></div>
+<ul>
+  <li>The number keys work both above the letters and on the numeric keypad, also while an input method is on. Inside a text field, they type into the field.</li>
+  <li>You can fix notes to the other track too.</li>
+  <li>Of a <strong>note on two tracks</strong> (doubled), only the side the piano roll shows is affected. Switch off view in one of the two rows to move or delete the other side alone.</li>
+</ul>
+
+<h3>Deleted notes</h3>
+<figure class="wide">
+  <div class="stage"><img data-shot="deleted" alt="The Deleted row and the piano roll. A deleted note is drawn hollow, with hatching; both are framed"></div>
+</figure>
+<ol class="marks">
+  <li><strong>A deleted note.</strong> Drawn as a hollow outline.</li>
+  <li><strong>Deleted row.</strong> Appears at the bottom when you delete notes. Deleted notes aren't heard, and they are saved, in a Deleted track, only when <strong>Include deleted</strong> is on.</li>
+</ol>
+
+<h3>Undo and the resets</h3>
+<figure>
+  <div class="stage"><img data-shot="undo" alt="The Reset fixed, Reset deleted, undo and redo buttons, numbered"></div>
+</figure>
+<ol class="marks">
+  <li><strong>Reset fixed.</strong> Releases every note fixed by hand, and renders again.</li>
+  <li><strong>Reset deleted.</strong> Brings back every deleted note, and renders again.</li>
+  <li><strong>↶ Undo</strong> (<kbd>Ctrl</kbd>+<kbd>Z</kbd>).</li>
+  <li><strong>↷ Redo</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>Y</kbd>).</li>
+</ol>
+<p>Undo takes back what you did to the notes and the target tracks: fixing, deleting, releasing, restoring, the resets, and adding or deleting a target track. It goes one step at a time, up to 200 steps. Auto-arrange, Render, the engine, the piece's settings, the ranges, a source track's instrument or use, and a target track's instrument and own settings are not steps. So when you press <kbd>Ctrl</kbd>+<kbd>Z</kbd> right after auto-arrange, auto-arrange and your last step before it (a note you fixed earlier, say) are taken back together, and the target tracks and the placement return to how they were before that step. If there was no such step, the message line says "There is nothing to undo." The target tracks and their instruments, the notes you handled by hand and the placement go back, while the piece's settings and each target track's own stay as they are now (if they differ from that render's, Render switches on). Taking back <span class="key">Start over</span> brings everything back, the settings too. The undo history is not kept when you close the window.</p>
+
+<!-- ============================================================================================ -->
+<h2 id="score">Score</h2>
+<p>The score pane below the piano roll shows the tracks the piano roll shows, as a score. It is for reading only: you can't choose or move notes in it, and nothing in it affects rendering or saving.</p>
+<figure class="wide">
+  <div class="stage"><img data-shot="score-grand" alt="The score pane of a file just opened, zoomed in on the beginning. The source tracks' notes are on a grand staff"></div>
+  <figcaption>Just after opening a file, zoomed in on the beginning. The source tracks' notes are written on a grand staff (a treble and a bass staff joined). A file opens with the whole piece in view, so for a long piece the score at first says "Zoom in to see the score." instead.</figcaption>
+</figure>
+<figure class="wide">
+  <div class="stage"><img data-shot="score" alt="The score pane made taller after auto-arrange. Below the source's grand staff is one staff each for T1 Violin 1 through T4 Cello"></div>
+  <figcaption>After auto-arrange, with the score pane made taller. Below the source's grand staff there is one staff for each target track.</figcaption>
+</figure>
+<ul>
+  <li><strong>Staves.</strong> With source on under the piano roll's view, the source tracks' notes are on the grand staff at the top. Below it comes one staff for each target track shown and, when the Deleted row is shown, a staff of deleted notes at the bottom. On the left are each staff's name and the clef, time signature and key signature at that point.</li>
+  <li><strong>Clefs.</strong> Violins are written in the treble clef, the viola in the alto clef and the cello in the bass clef; the contrabass is written in the bass clef an octave above how it sounds. An other track is written in the treble or the bass clef bar by bar, by the height of its notes.</li>
+  <li><strong>One voice per staff.</strong> The notes of a staff are written as one voice. Notes that start together are written as a chord, and a long note held while others move above it is written as lasting up to the next chord.</li>
+  <li><strong>Only a way of writing it down.</strong> The notes are written on a grid of sixteenths (or triplets, by the beat), but the notes of the file and of the result are never moved or shortened.</li>
+  <li>The plain wheel moves the staves up and down. Drag the line between the piano roll and the score all the way down to fold the score away.</li>
+</ul>
+<figure class="wide">
+  <div class="stage"><img data-shot="score-chosen" alt="The piano roll and the score. A T1 note chosen in the roll and the same note on T1's staff are numbered"></div>
+</figure>
+<ol class="marks">
+  <li><strong>The note chosen in the piano roll.</strong></li>
+  <li><strong>The same note in the score.</strong> A note chosen in the piano roll is shown in the highlight colour in the score as well.</li>
+</ol>
+
+<h3>Zoomed far out</h3>
+<figure class="wide">
+  <div class="stage"><img data-shot="score-far" alt="The score pane zoomed out to the whole piece. Only empty staves, with one line in the middle saying to zoom in"></div>
+</figure>
+<p>When you zoom far out horizontally, the score draws no notes, only empty staves and the line "Zoom in to see the score." Zoom in with <kbd>Ctrl</kbd>+wheel or <span class="key">+</span>, and it draws them again.</p>
+
+<h3>The viola's clef</h3>
+<figure class="wide">
+  <div class="stage"><img data-shot="viola-clef" alt="The clef button of the T3 Viola row is pressed, and T3 Viola's staff in the score is written in the treble and bass clefs"></div>
+</figure>
+<ol class="marks">
+  <li><strong>Clef button.</strong> In a viola track's row. When it is off it shows an alto clef, and when it is pressed a treble and a bass clef.</li>
+  <li><strong>The viola's staff.</strong> With the button pressed, the staff is written in the treble or the bass clef by the height of the notes, instead of the alto clef. It stays one staff, and the clef changes where the notes call for it. Only the score changes; the render stays as it is.</li>
+</ol>
+<p>To keep the picture clear, source was switched off under the piano roll's view, so the score begins with the target tracks.</p>
+
+<!-- ============================================================================================ -->
+<h2 id="listen">Listening</h2>
+<figure class="wide">
+  <div class="stage"><img data-shot="listen" alt="The bar and the first track rows. Listen's source and target and T1's M, S and volume are numbered, and T2 has M on"></div>
+</figure>
+<ol class="marks">
+  <li><strong>Listen: source, target.</strong> Choose whether you hear the source tracks, the target tracks or both. With both on, the same notes are heard twice. After the first separation only target is on.</li>
+  <li><strong>M.</strong> Mutes the track. A muted track, like T2 in the picture, is drawn faded.</li>
+  <li><strong>S.</strong> Only tracks with S on are heard. You can switch it on in several rows.</li>
+  <li><strong>Volume.</strong> The track's volume in the preview.</li>
+</ol>
+<ul>
+  <li><span class="key">▶</span> or <kbd>Space</kbd>: play and pause, from anywhere outside a text field. <span class="key">■</span>: back to the beginning.</li>
+  <li>Click the <strong>ruler</strong> (the line with the bar numbers) to move to that point. While playing, the view follows the playhead.</li>
+  <li><strong>Volume</strong> in the bar is the volume of the whole preview. It has nothing to do with the saved file.</li>
+  <li>Source tracks with use off, and deleted notes, are not heard.</li>
+</ul>
+<h3>Sound</h3>
+<figure>
+  <div class="stage"><img data-shot="sound" alt="The playing group. The sound selector (SoundFont) and the note beside it that the SoundFont is loading are numbered"></div>
+</figure>
+<ol class="marks">
+  <li><strong>Sound.</strong> <span class="key">SoundFont</span> is MuseScore's instrument samples (MuseScore_General), which come with the program. Target tracks play with their instrument's sound (violin, viola, cello, contrabass; other as a string ensemble), and source tracks with the instrument the file gives them (piano if it gives none). <span class="key">Synth</span> is a sound the program makes itself. The browser remembers your choice.</li>
+  <li><strong>Sound status.</strong> The first time you play, the SoundFont takes a moment to load, and meanwhile it says "Loading the SoundFont… plays when ready". If the SoundFont can't be used, playback goes on with the synth and the reason appears here.</li>
+</ol>
+<p>The preview is for checking the separation. To hear how it really sounds, play the saved file through the virtual instruments in your DAW.</p>
+
+<!-- ============================================================================================ -->
+<h2 id="save">Saving</h2>
+<figure>
+  <div class="stage"><img data-shot="saving" alt="The saving group. The file name, the folder, incremental, Include deleted and the Save button are numbered"></div>
+</figure>
+<ol class="marks">
+  <li><strong>File name.</strong> At first, the original's name with <code>_sep</code> added (<code>piece.mid</code> → <code>piece_sep.mid</code>).</li>
+  <li><strong>Folder.</strong> Written as a full path (for example <code>C:\Music\strings</code>). For a file you opened with <code>run.bat piece.mid</code> it is that file's folder; for a file opened on the page, the folder you last saved to (your Downloads folder the first time).</li>
+  <li><strong>incremental.</strong> When on, each save makes a new file, <code>_001</code>, <code>_002</code> …, and keeps the earlier ones. Numbers already in the folder are skipped. When off, a file of the same name is overwritten.</li>
+  <li><strong>Include deleted.</strong> When on, the deleted notes are saved too, in a Deleted track.</li>
+  <li><strong>Save.</strong></li>
+</ol>
+<ul>
+  <li><strong>Your original file is never overwritten.</strong> Saving under the original's name in its own folder is refused.</li>
+  <li><strong>Save works only when every note that is computed has a place.</strong> When a note is on no track (for instance after you cancelled the render that follows a restore), <span class="key">Save</span> is off; with Tips on, rest the pointer on it and its balloon says "Some notes have no place yet. Press Render first". It is also off when no file is open, when there are no notes to compute, and when there are no target tracks.</li>
+  <li>If you changed only settings after a render and didn't click Render, the placement you see is what gets saved.</li>
+</ul>
+<figure class="wide">
+  <div class="stage"><img class="strip" data-shot="incremental" alt="After a save with incremental on. The name field shows _002.mid, and the message line says the file was saved as _001.mid"></div>
+</figure>
+<ol class="marks">
+  <li><strong>The name of the next save.</strong> After you save, the field moves on to the next number.</li>
+  <li><strong>incremental.</strong></li>
+  <li><strong>The file just saved.</strong> <code>C:\Music\strings\k525_sep_001.mid</code></li>
+</ol>
+<h3>What the saved file holds</h3>
+<ul>
+  <li>Every track of the original, in its order and byte for byte (tracks with use off or taken off the page too).</li>
+  <li>After them, one track for each target track, even one with no notes. Its notes have the start, length and velocity of the notes they came from.</li>
+  <li>With Include deleted on and deleted notes present, a Deleted track at the very end.</li>
+  <li>When you reopen a file this program saved, the save name doesn't get <code>_sep</code> again but goes on numbering (<code>piece_sep.mid</code> → <code>piece_sep_001.mid</code>). The earlier result tracks that were left out are not written into the new file.</li>
+</ul>
+
+<!-- ============================================================================================ -->
+<h2 id="kept">Keeping your work</h2>
+<p>Your work on the page is kept for each piece every time it changes, and the piece reopens where you left off. There is nothing you need to do to carry on. Keeping the result as a MIDI file is what <a href="#save">saving</a> is for.</p>
+<figure class="wide">
+  <div class="stage"><img data-shot="resumed" alt="A piece worked on before, opened again. The message line says the earlier work is taken up again"></div>
+</figure>
+<ol class="marks">
+  <li><strong>Message line.</strong> When work was kept for the piece, it says "The earlier work on this file is taken up again." The target tracks and the placement are as you left them.</li>
+</ol>
+<ul>
+  <li><strong>What is kept.</strong> The target tracks, the notes you fixed or deleted by hand, the placement, the piece's settings and ranges, the engine, the source tracks' instruments and use, each row's M, S, volume and view, Listen, the piano roll's view, the viola's clef and Include deleted.</li>
+  <li><strong>What is not kept.</strong> The undo history, the chosen notes, each engine's last result, the zoom and scroll position, the save name, folder and incremental, and the piano roll's switches of the kinds of notes.</li>
+  <li><strong>What the browser remembers, the same for every piece.</strong> The language, Light or Dark, Tips, the sound, auto-arrange's three settings, the last save folder and the pane heights.</li>
+  <li><strong>A piece is recognized by the file's contents.</strong> A renamed or moved file, a copy, or a result file saved from the piece all open the same work.</li>
+</ul>
+<h3>Where it is kept</h3>
+<p>In the program's folder, under <code>user/sessions/</code>. There is one JSON file per piece, and its <code>name</code> is the piece's file name.</p>
+<ul>
+  <li><strong>Starting afresh.</strong> Delete the piece's file in <code>user/sessions/</code>, and the piece opens as it did the first time. Do it after closing the window the piece is open in (or after stopping the server): if you delete it while the piece is open, that window's next attempt to keep its work is refused with "The work on this piece was changed in another window …". <span class="key">Start over</span> on the page also takes the piece back to how it first opened (each row's sound and view, and the piano roll's view, stay as they are). <span class="key">Start over</span> can be taken back with <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</li>
+  <li><strong>To keep it elsewhere</strong>, set the environment variable <code>STRINGS_SEPARATOR_HOME</code> to a folder; <code>sessions/</code> is made inside it.</li>
+  <li><strong>When you upgrade</strong>, move the <code>user/</code> folder from the old program folder into the new one.</li>
+</ul>
+<h3>Good to know</h3>
+<ul>
+  <li><strong>Half a second after a change, it is kept.</strong> Work is kept 0.5 seconds after your last change. If you close or reload the window before then, the browser sends what is left as the page goes, but for a piece of more than about 3,700 notes that is too large to send. With such a piece, a change made just as you close the window can be lost.</li>
+  <li><strong>If the same piece is open in two windows and you work in both</strong>, the window that keeps its work second is refused. When another window has kept work on the piece since this window opened it, this window's next attempt is turned down: its message line says "The work on this piece was changed in another window since this page opened it …", and nothing more you do there is kept. You can still save result files from that window. To go on from the kept work, open the piece again.</li>
+  <li><strong>Work kept by a newer version</strong> is left alone by this one. The piece opens as new, and this version keeps no work for it.</li>
+  <li>If the kept work doesn't fit the file, the file opens as new and the page says so. The work that didn't fit is not deleted but set aside.</li>
+</ul>
+
+<!-- ============================================================================================ -->
+<h2 id="settings">Language, tips and display</h2>
+<figure>
+  <div class="stage"><img data-shot="settings" alt="The right end of the message line. The language selector, the Tips checkbox, the Light button and the zoom out, Fit and zoom in buttons are numbered"></div>
+</figure>
+<ol class="marks">
+  <li><strong>Language.</strong> 한국어, English, 日本語. Until you choose one, the page follows the browser's language, and English if that is none of the three.</li>
+  <li><strong>Tips.</strong> Rest the pointer on a button or a field for a moment, and a balloon says what it is. Uncheck it and no balloons appear.</li>
+  <li><strong>Light / Dark.</strong> Switches between the light and the dark theme; the button names the theme it switches to. Until you choose one, the page follows your operating system's setting.</li>
+  <li><strong>−, Fit, +.</strong> Zoom out, show the whole piece, zoom in (horizontally). <kbd>Ctrl</kbd>+wheel zooms too.</li>
+</ol>
+<p>The browser remembers what you choose.</p>
+<figure>
+  <div class="stage"><img data-shot="balloon" alt="A help balloon that appeared under Auto-arrange when the pointer rested on it"></div>
+  <figcaption>A help balloon. Balloons also give details this manual leaves out. <kbd>Esc</kbd> closes one.</figcaption>
+</figure>
+<figure class="wide">
+  <div class="stage"><img data-shot="light" alt="The light theme: the same page after auto-arrange, on a white background"></div>
+  <figcaption>The light theme. So that they read well on white, the tracks' colours change to darker ones, in the same order.</figcaption>
+</figure>
+
+<!-- ============================================================================================ -->
+<h2 id="command">On the command line</h2>
+<p>You can separate a file with one command, without the page. Run <code>uv run strings-separator …</code> in the program's folder, or write the same after <code>run.bat</code> (<code>run.bat list piece.mid</code>). The command line speaks English, and <code>uv run strings-separator render --help</code> lists every option. Look at the tracks first, then separate.</p>
+
+<h3>Look at the tracks</h3>
+<pre><code>uv run strings-separator list piece.mid</code></pre>
+<pre><code>piece.mid: 9 tracks with notes, 8:21.2, 150 bpm
+# name         instrument notes range   use
+1 Sketch upper other       1851 G3-G6   yes
+2 Sketch lower other       2683 D1-A#4  yes
+3 flauti:      other        523 D#4-A6  yes
+4 oboi:        other        547 C4-D6   yes
+5 clarinetti:  other        564 G3-C6   yes
+6 fagotti:     other        806 D2-A4   yes
+7 corni:       other        396 A#3-A#5 yes
+8 trombe:      other        391 G3-E5   yes
+9 timpani:     other        196 G2-C3   yes</code></pre>
+<p>This is the sketch of Beethoven's Coriolan overture among the test pieces (<code>samples/sketches/beethoven-coriolan.two.mid</code>): the strings squeezed into two tracks, followed by seven tracks of winds and timpani.</p>
+<ul>
+  <li><code>#</code>: the track number. The options of <code>render</code> refer to tracks by it.</li>
+  <li><code>instrument</code>: the string instrument read from the track name (<code>vn1</code>, <code>vn2</code>, <code>va</code>, <code>vc</code>, <code>cb</code>). If none could be read it is <code>other</code>, and the track's notes may go to any part.</li>
+  <li><code>notes</code>: the number of notes. <code>32 +4</code> would mean 32 notes that are computed and 4 that were sifted out (key switches and the like).</li>
+  <li><code>range</code>: the lowest and the highest note.</li>
+  <li><code>use</code>: whether the track is separated. If not, the reason follows: <code>no: drums</code> (the drum channel), <code>no: no music</code> (only notes that aren't music), <code>no: result of an earlier save</code> (a result track this program saved earlier). A track with <code>pedal</code> at the end uses the sustain pedal.</li>
+</ul>
+<p>As the <code>yes</code> of the winds and timpani (tracks 3 to 9) shows, every track with musical notes is used. To separate only the string sketch, pick its tracks with <code>--use 1,2</code>.</p>
+
+<h3>Separate</h3>
+<pre><code>uv run strings-separator render piece.mid --use 1,2
+<span class="what">    separates tracks 1 and 2 with auto-arrange and writes piece_sep.mid next to the original</span>
+
+uv run strings-separator render piece.mid --use 1,2 --targets vn1,vn2,va,vc,cb --divisi 2
+<span class="what">    into five parts, each track playing up to two notes at once</span>
+
+uv run strings-separator render piece.mid --use 1,2 --engine model --incremental
+<span class="what">    with the neural network engine, writing piece_sep_001.mid, piece_sep_002.mid … so the earlier results stay</span>
+
+uv run strings-separator render "*.mid" --out-dir results
+<span class="what">    separates every MIDI file in this folder into the results folder (result files this program made are skipped)</span></code></pre>
+<p>For each file it prints one line saying what it did. For the first example:</p>
+<pre><code>piece.mid -> piece_sep.mid: 4534 notes in 6 tracks (Violin 1, Violin 2, Viola, Cello, Contrabass, Other); 136 to Other (136 short of 3 instruments, 0 out of range, 0 pinned); a divisi of 2 would seat every note that lacks a seat</code></pre>
+<p>It says how many notes went onto which tracks, how many went to other and why (<code>short</code>: for lack of a seat, <code>out of range</code>: out of the range of every target track, <code>pinned</code>: they can't go on the instrument set with <code>--inst</code>), and which divisi would seat every note that lacked a seat. The exit code is 0 when every file was done, 1 when any wasn't, and 2 when the command was used wrongly.</p>
+
+<h3>What changes the result</h3>
+<p>These are all the options of <code>render</code>. Source tracks are named by their numbers in <code>list</code>, and a target track's own settings name the track by its place in <code>--targets</code> (counting from 1). Each does what the setting of the same name does on the page.</p>
+<div class="scroll"><table class="named">
+  <tr><th>What</th><th>On the command line</th><th>When not given</th></tr>
+  <tr><td>Source tracks to separate</td><td><code>--use 1,3</code>: only these tracks. <code>--skip 2</code>: all but these. Give one or the other</td><td>Every track with musical notes (except drum-channel tracks and result tracks of an earlier save)</td></tr>
+  <tr><td>A source track's instrument</td><td><code>--inst 1=vn1,2=other</code>: set to an instrument, the track's notes go only to target tracks of that instrument</td><td>Read from the track name, otherwise <code>other</code></td></tr>
+  <tr><td>Sifting out key switches</td><td><code>--keep-all 2</code>: these tracks are not sifted, and every note (except notes with no length) counts as music</td><td>Sifted</td></tr>
+  <tr><td>Target tracks</td><td><code>--targets vn1,vn2,va,vc</code>: the tracks to make, from the top. <code>vn1</code> violin 1, <code>vn2</code> violin 2, <code>va</code> viola, <code>vc</code> cello, <code>cb</code> contrabass, <code>other</code> (once at most). An instrument may appear twice</td><td><code>auto</code>: auto-arrange</td></tr>
+  <tr><td>Auto-arrange: raising divisi</td><td><code>--auto-divisi-extend-to 2</code> (0 to 6)</td><td>0: off</td></tr>
+  <tr><td>Auto-arrange: adding tracks</td><td><code>--auto-track-extend-to 6</code></td><td>0: off</td></tr>
+  <tr><td>Auto-arrange: safe</td><td><code>--safe</code>: if notes would still go to other, the file is not written and the reason is given</td><td>Off</td></tr>
+  <tr><td>divisi</td><td><code>--divisi 2</code></td><td>1</td></tr>
+  <tr><td>A target track's own divisi</td><td><code>--target-divisi 1=2,3=1</code></td><td>The <code>--divisi</code> value</td></tr>
+  <tr><td>doubling</td><td><code>--doubling</code></td><td>Off</td></tr>
+  <tr><td>A target track's own doubling</td><td><code>--doubling-main 1=off,2=on</code>, <code>--doubling-sub 3=on</code></td><td>Follows <code>--doubling</code></td></tr>
+  <tr><td>pedal</td><td><code>--pedal</code></td><td>Off</td></tr>
+  <tr><td>Ranges</td><td><code>--range vn1=G3-E7,va=48-88</code>: pitch names or MIDI numbers</td><td>Violin G3–G7, viola C3–A6, cello C2–F#6, contrabass C1–G4</td></tr>
+  <tr><td>Engine</td><td><code>--engine model</code>: the neural network. <code>--engine rules</code>: the rules. <code>--engine deal</code>: a simple engine that deals out each chord (kept only for comparison)</td><td><code>rules</code></td></tr>
+  <tr><td>The file to write</td><td><code>-o result.mid</code> (<code>--out</code>): when separating a single file. <code>--out-dir folder</code>: writes into that folder (made if missing)</td><td><code>piece_sep.mid</code> next to the original</td></tr>
+  <tr><td>Numbering</td><td><code>--incremental</code></td><td>A result file of the same name is overwritten</td></tr>
+  <tr><td>How it reports</td><td><code>--json</code>: one line of JSON per file</td><td>One line for people to read</td></tr>
+</table></div>
+<ul>
+  <li>The three auto-arrange settings work only when <code>--targets</code> is left out or is <code>auto</code>, and a target track's own settings only when <code>--targets</code> lists the tracks. Used any other way, the command touches no file and ends with exit code 2.</li>
+  <li>If you ask for <code>--engine model</code> and the neural network can't be used, the rules separate the notes, and one line says why.</li>
+  <li>Fixing and deleting notes by hand is done on the page only.</li>
+</ul>
+
+<!-- ============================================================================================ -->
+<h2 id="start">Starting, stopping, installing</h2>
+<pre><code>run.bat                  <span class="what">opens the page in your browser (no file)</span>
+run.bat piece.mid        <span class="what">opens the page with that file</span>
+run.bat piece.mid 5960   <span class="what">on the port you give (without a file: run.bat 5960)</span>
+run.bat --version        <span class="what">the version you are running</span>
+
+kill.bat list 5959       <span class="what">only checks whether a Strings Separator server is running on that port</span>
+kill.bat 5959            <span class="what">stops the server on that port (you can give several ports)</span></code></pre>
+<ul>
+  <li><strong>Port.</strong> Without one, the page uses 5959, or, if that is taken, the next free port up to 5978. The window you started it from shows the page's address (<code>http://127.0.0.1:5959/</code>) and tells you when it used another port.</li>
+  <li><strong>To stop it</strong>, press <kbd>Ctrl</kbd>+<kbd>C</kbd> in the window you started it from, or, if you can't find that window, run <code>kill.bat</code> with the port, like <code>kill.bat 5959</code>. <code>kill.bat</code> asks the program listening on that port what it is, and stops it only if it answers that it is Strings Separator. Without a port, it stops every Strings Separator server that is running. Your work on the page is kept, so after stopping the server you can open the same file again and carry on.</li>
+  <li>You can also drop a MIDI file onto <code>run.bat</code>, and the page opens with that file.</li>
+  <li>After <code>run.bat</code> you can also give the server's options: <code>--no-open</code> (don't open the browser) and <code>--engine model</code> (a piece with no engine kept opens with the neural network).</li>
+  <li>On macOS and Linux, <code>./run.sh</code> and <code>./kill.sh</code> are used the same way (see "Not yet confirmed" below).</li>
+</ul>
+
+<h3>Getting it and installing</h3>
+<ul>
+  <li><strong>The program comes as one zip file.</strong> <a href="https://github.com/incheol-kim/strings-separator/archive/refs/tags/v{{version}}.zip">Download Strings Separator {{version}} here</a> and unzip it. Other versions, and what changed in each, are under <a href="https://github.com/incheol-kim/strings-separator/releases">Releases</a>.</li>
+  <li><strong>Version.</strong> The version you are running is shown next to the name at the top right of the page; on the command line, run <code>run.bat --version</code> (or <code>uv run strings-separator --version</code>).</li>
+  <li><strong>uv is all you need.</strong> The first time you run the program, uv fetches Python 3.12 and the packages (mido, NumPy, ONNX Runtime and others). That is the only time the network is used. If uv is missing, <code>run.bat</code> shows you the command that installs it.</li>
+  <li><strong>Where it installs.</strong> ONNX Runtime, which runs the neural network, is installed along with the rest on Windows (x64 and ARM64), on Apple Silicon with macOS 14 or later, and on Linux (x64 and ARM64, glibc 2.28 or later). On an Intel Mac, and on Apple Silicon with macOS 13 or older, the program installs without ONNX Runtime and separates with the rules engine. On Linux with a glibc older than 2.28, or with musl (Alpine, for example), installation stops, because ONNX Runtime has no installable file for those systems.</li>
+  <li><strong>Your MIDI files never leave this computer.</strong> The page's server listens on an address that only this computer can reach (127.0.0.1), and separating and saving use no network.</li>
+  <li><strong>When you upgrade</strong>, download and unzip the new zip file, and move the <code>user/</code> folder (your kept work) from the old folder into the new one. Stop the server and start it again from the new folder.</li>
+  <li><strong>Browser.</strong> The page has been checked in Edge and Chrome on Windows, and used in Safari and Naver Whale on a Mac.</li>
+</ul>
+
+<h3>Not yet confirmed</h3>
+<ul>
+  <li>The program has been run on one Windows (x64) computer and one Apple Silicon Mac (M5, macOS 26 Tahoe) only. On that Mac, <code>./run.sh</code>, the page, both engines, <code>./kill.sh</code> and <kbd>Ctrl</kbd>+<kbd>C</kbd> all worked, and the Python tests passed (one test, of a <code>.bat</code> file, is skipped on a Mac). It has not been tried on a Mac without uv, an Intel Mac, macOS 13 or older, Linux, or Windows on ARM64.</li>
+  <li>That an Intel Mac, or macOS 13 or older, installs without the neural network is known only from the install conditions and from tests that pretend ONNX Runtime is missing.</li>
+  <li>The page has been checked in Edge and Chrome on Windows and used in Safari and Naver Whale on the Mac above. It has not been checked in Firefox.</li>
+  <li>On the computer the program was made on, the neural network engine gives exactly the results pinned in the tests. On a computer with a different processor, tiny differences in the arithmetic may place a few notes differently.</li>
+  <li>The sound has only been listened to on the computer the program was made on and on the Mac above.</li>
+</ul>
+
+<!-- ============================================================================================ -->
+<h2 id="how">How the notes are separated</h2>
+<p>Both engines look at the whole piece, from beginning to end, in one go. They don't separate one chord at a time on its own, so what comes before and after shapes the result.</p>
+<ul>
+  <li><strong>Rules</strong> (the default) places the notes so that each track carries a continuous line. Every way of placing them costs penalty points (a large leap, entering an empty track, parts crossing, straying from the instrument's comfortable register, notes piling up on one track and so on), and it finds the path with the lowest total. The weights of the penalties were tuned on sketches made from string scores.</li>
+  <li><strong>Neural network</strong> uses the same method and adds the scores of a small neural network trained on string scores. The network is a file that comes with the program (<code>models/separator.onnx</code>) and runs on this computer with ONNX Runtime. Measured on sketches made from scores it scores higher than the rules, but on a sketch a person played on a keyboard it scored lower than the rules engine. That is why Rules is the default.</li>
+  <li><strong>What is never broken.</strong> The instruments' ranges, the tracks' divisi and the notes you fixed by hand are not penalties but limits that can't be crossed. A note that can't be placed within them goes to other.</li>
+  <li><strong>Legato.</strong> When you play legato on a keyboard, each note overlaps the next a little. Within one track, if a note overlaps the next by less than 0.1 s, or by less than 0.25 s while the next one goes on past the first one's end for longer than the overlap, the first note is taken to end where the next begins (the next note must begin in the later half of the first). So such overlaps don't count against divisi. The saved notes keep their lengths.</li>
+  <li><strong>The same input gives the same result.</strong> Separation involves no randomness (for the neural network on another computer, see "Not yet confirmed").</li>
+</ul>
+<p>The training data, how the engines were measured and their scores are in the repository's <a href="https://github.com/incheol-kim/strings-separator/blob/main/docs/separation-research.md"><code>docs/separation-research.md</code></a> (in Korean), and the licences of what comes with the program in <code>docs/licenses.md</code>.</p>
+
+<h3>Known limits</h3>
+<ul>
+  <li>Notes are never moved, trimmed, quantized or merged. The program only distributes the notes as you played them; aligning them to the beat or tidying up the notation is for the program you open the result in.</li>
+  <li>A note you played once goes onto one track. It goes onto two only with doubling on, or when you fix it to two tracks by hand.</li>
+  <li>Only strings are separated. If a track of another instrument is switched on, its notes are sorted into string parts too, so switch use off for tracks you don't want separated.</li>
+  <li>The result depends on the divisi and the ranges you give. When you change a range, the places a note can go change with it.</li>
+</ul>
+
+<!-- ============================================================================================ -->
+<h2 id="trouble">Troubleshooting</h2>
+<div class="scroll"><table class="named">
+  <tr><th>If</th><th>Try this</th></tr>
+  <tr><td>Many notes went to other</td><td>Read the divisi suggestion on the message line, raise divisi and Render. Add tracks, or try auto-arrange's divisi extend to and track extend to. If the notes went for being out of range, check <span class="key">Ranges ▾</span>.</td></tr>
+  <tr><td>Wind or piano notes end up on string tracks</td><td>Switch off use for that source track and separate again. On the command line, pick only the string tracks with <code>--use</code>.</td></tr>
+  <tr><td>Render can't be clicked</td><td>Nothing has changed since the last render. What you see is the result of the current settings.</td></tr>
+  <tr><td>Save can't be clicked</td><td>With Tips on, rest the pointer on the button to see why. If some notes have no place, click <span class="key">Render</span>.</td></tr>
+  <tr><td>Neural network can't be chosen as the engine</td><td>With Tips on, rest the pointer on the engine selector to see why. The computer has no ONNX Runtime (an Intel Mac, for example), or the model file is missing. You can still separate with Rules.</td></tr>
+  <tr><td>differs can't be switched on</td><td>Render the piece as it is now once with each engine. If you changed settings or notes by hand since, render with each engine again.</td></tr>
+  <tr><td>The score says "Zoom in to see the score." instead of notes</td><td>Zoom in horizontally with <kbd>Ctrl</kbd>+wheel or <span class="key">+</span>.</td></tr>
+  <tr><td>There is no sound</td><td>Check Listen's source and target, the rows' M and S, and the volume. Check that the browser tab isn't muted. The first time you play, the SoundFont takes a moment.</td></tr>
+  <tr><td>It says the work on this piece was changed in another window</td><td>The same piece is open in another window as well. Close the window you aren't using and open the piece again (<a href="#kept">Keeping your work</a>).</td></tr>
+  <tr><td>A file won't open</td><td>The message line says why. Files in MIDI format 2, files with SMPTE time and files with no track that holds notes can't be handled.</td></tr>
+  <tr><td>The page doesn't appear, or a port can't be used</td><td>Start it on another port, like <code>run.bat piece.mid 5960</code>. See with <code>kill.bat list 5959</code> whether a server you started earlier is still running, and stop it with <code>kill.bat 5959</code>.</td></tr>
+  <tr><td>You updated the program but nothing changed</td><td>Stop the server, start it again, and reload the page in the browser.</td></tr>
+</table></div>
+
+<footer>
+  <p>Strings Separator {{version}} · <a href="https://github.com/incheol-kim/strings-separator">github.com/incheol-kim/strings-separator</a> · MIT License</p>
+</footer>

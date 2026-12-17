@@ -5,7 +5,6 @@ A beat is a quarter note and half a second (120 a minute)."""
 
 import itertools
 import random
-import time
 from dataclasses import replace
 from pathlib import Path
 
@@ -13,7 +12,7 @@ import pytest
 
 import strings_separator.separate.auto as auto
 import strings_separator.separate.decode as decode_module
-from helpers import make_midi
+from helpers import in_time, make_midi, needs_runtime, python_gauge
 from strings_separator.instruments import DEFAULT_RANGES, STRINGS
 from strings_separator.midi_io import parse_midi
 from strings_separator.project import TargetState, default_state, divisi_of, new_target_id, note_id, playing
@@ -141,6 +140,7 @@ def test_candidates_that_cannot_hold_the_notes_are_never_run(monkeypatch):
     assert {width for _, width in runs} == {auto.WIDTH} and auto.WIDTH == decode_module.FAST == 2
 
 
+@needs_runtime
 def test_the_engine_of_the_model_chooses_the_instruments_by_the_rules_trials_and_renders_after_them(monkeypatch):
     # The network's probabilities hang on the instruments it is told, so the cost of one candidate under the network
     # does not compare with another's; the rules' cost does. The engine of the model chooses the instruments by the
@@ -220,14 +220,19 @@ def test_the_count_that_leaves_a_candidate_out_never_exceeds_what_the_search_lea
     assert bounded > 50  # the count is not nothing in most cases
 
 
+# Its limit (helpers.in_time), measured on 2026-12-17 in the balanced power mode (its file alone three times, all the
+# tests three times): the job 5.39 to 5.67 s. R_max = 5.675 / 0.0978 = 58.0 (its slowest over the python gauge's
+# fastest). H 4 (the old 45 s over the slowest seen before, 8.2 s late in a long process, is 5.5; at most 4).
+# 4 × 58.0 = 232.1: 240. Tenfold: 240 / (5.41 / 0.1443) = 6.4.
+AUTO_TIMES = 240
+
+
 def test_auto_arrange_of_the_long_sample_as_it_opens_is_done_in_time():
     # The file as it opens: the sketch track and the seven wind parts the file keeps beside it are all in use. The
     # candidates the count cannot rule out are searched over chords of strings and winds that hold many more notes
     # than seats.
     doc = parse_midi((SKETCHES / "beethoven-coriolan.one.mid").read_bytes())
-    began = time.perf_counter()
-    found = auto_targets(doc, default_state(doc), engine="rules")
-    assert time.perf_counter() - began < 45
+    found = in_time(lambda: auto_targets(doc, default_state(doc), engine="rules"), gauge=python_gauge, times=AUTO_TIMES)
     assert found and all(t.instrument in STRINGS for t in found)
 
 

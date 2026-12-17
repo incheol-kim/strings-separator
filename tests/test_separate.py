@@ -2,14 +2,13 @@ import functools
 import json
 import random
 import sys
-import time
 from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-from helpers import copy_of_tiny, make_midi
+from helpers import copy_of_tiny, in_time, make_midi, needs_runtime, python_gauge, runtime_marked
 from strings_separator.instruments import DEFAULT_RANGES, STRINGS
 from strings_separator.midi_io import parse_midi
 from strings_separator.project import TargetState, default_state, divisi_of, note_id, playing
@@ -99,7 +98,7 @@ def test_divisi_lets_a_track_hold_more(engine):
         assert on(result, doc) == {"t1": [67, 76], "t2": [64, 72]}  # one note a track first
 
 
-@pytest.mark.parametrize("engine", ("rules", "model"))
+@pytest.mark.parametrize("engine", runtime_marked(("rules", "model"), "model"))
 def test_no_divisi_and_no_crowd_of_fixed_notes_ends_a_render_in_an_error(engine, tmp_path, monkeypatch):
     # The search's bound on shares packs the state of a track into one number that counts so many notes at one time
     # (`decode._HELD`); where a divisi, or the notes fixed by hand on a track at one time, are more than it counts, the
@@ -366,7 +365,7 @@ def test_a_pinned_note_gets_its_seat_from_a_free_note(engine):
     assert result.overflow == Overflow()
 
 
-@pytest.mark.parametrize("engine", ENGINES)
+@pytest.mark.parametrize("engine", runtime_marked(ENGINES, "model"))
 def test_no_notes_to_place(engine):
     doc = doc_of({"notes": [(0, 1, 72, 80)]}, {"notes": [(0, 1, 64, 80)]})
     state = default_state(doc)
@@ -687,11 +686,12 @@ def test_a_divisi_the_render_names_seats_every_note_when_the_piece_is_rendered_w
         assert separate(doc, replace(state, divisi=found.divisi_hint), engine="rules", hint=False).overflow.short == 0
 
 
-# Measured (the hint searches as wide as the render): the render with the hint took 2.2 s in a process of its own,
-# 2.6 s with the machine's other cores kept busy and 8.1 s late in a long process that had rendered a hundred pieces
-# before it (a process slows as it goes); the bound of 25 s leaves about three times the slowest, as the file's other
-# time tests do. Without the hint's budget it took 40 s in a process of its own.
-HALLELUJAH_SECONDS = 25
+# Its limit (helpers.in_time), measured on 2026-12-17 in the balanced power mode (its file alone three times, all the
+# tests three times): the render with its hint (which searches as wide as the render) 3.01 to 3.17 s. R_max = 3.169 /
+# 0.0978 = 32.4 (its slowest over the python gauge's fastest). H 3.1 (the old 25 s over the slowest seen before, 8.1 s
+# late in a long process that had rendered a hundred pieces). 3.1 × 32.4 = 100.5: 110. Tenfold: 110 / (3.061 / 0.1443)
+# = 5.2. Without the hint's budget the render took 40 s in a process of its own.
+HALLELUJAH_TIMES = 110
 
 
 def test_the_played_hallelujah_as_it_opens_is_rendered_with_its_hint_in_time():
@@ -700,24 +700,23 @@ def test_the_played_hallelujah_as_it_opens_is_rendered_with_its_hint_in_time():
     # still. Its budget cuts it short: no divisi is named.
     doc = parse_midi((SAMPLES / "sketches" / "handel-hallelujah.human.mid").read_bytes())
     state = replace(default_state(doc), targets=targets(*STRINGS))
-    began = time.perf_counter()
-    result = separate(doc, state, engine="rules")
-    took = time.perf_counter() - began
+    result = in_time(lambda: separate(doc, state, engine="rules"), gauge=python_gauge, times=HALLELUJAH_TIMES)
     assert result.overflow.short > 0 and result.overflow.divisi_hint is None
-    assert took < HALLELUJAH_SECONDS
+
+
+# Its limit (helpers.in_time), measured on 2026-12-17 in the balanced power mode (its file alone three times, all the
+# tests three times): the render and the search of its divisi hint 1.11 to 1.17 s. R_max = 1.166 / 0.0978 = 11.9 (its
+# slowest over the python gauge's fastest). H 3 (the old 10 s over the slowest seen before, 3.3 s in a process slowed
+# by the work it did before). 3 × 11.9 = 35.8: 36. Tenfold: 36 / (1.135 / 0.1443) = 4.6.
+PIECE_TIMES = 36
 
 
 def test_a_piece_is_separated_in_time():
-    # Measured, the render and the search of its divisi hint (as wide as the render's own): 0.9 s in a process of its
-    # own, 3.1 to 3.3 s in one slowed by the work it did before (a process slows as it goes). The bound of 10 s leaves
-    # three times that, as the file's other time tests do.
+    # The render and the search of its divisi hint (as wide as the render's own).
     doc = sample("mozart-k525-1.mid")
     state = replace(default_state(doc), targets=targets("vn1", "vn2", "va", "vc"))
-    began = time.perf_counter()
-    result = separate(doc, state)
-    took = time.perf_counter() - began
+    result = in_time(lambda: separate(doc, state), gauge=python_gauge, times=PIECE_TIMES)
     assert set(result.placement) == {id for id, _ in playing(doc, state)}
-    assert took < 10
 
 
 QUARTET = targets("vn1", "vn2", "va", "vc")
@@ -748,6 +747,7 @@ def test_the_placement_comes_in_the_order_the_notes_play_whatever_the_engine(eng
     assert list(found.placement)[:3] == ["1:0", "2:0", "3:0"]  # (the low note first, though dealt or sought later)
 
 
+@needs_runtime
 def test_the_engine_is_chosen_by_name_and_an_unknown_name_is_refused():
     doc = doc_of({"notes": FOUR})
     state = replace(default_state(doc), targets=targets("vn1"))
@@ -795,6 +795,7 @@ def scored_renders(monkeypatch):
     return made
 
 
+@needs_runtime
 def test_with_model_and_link_at_zero_the_model_engine_is_the_rules_engine(weighed):
     # The engine of the trained model, its search weighed as the rules with the network's two terms at 0: every sample
     # sketch placed as the rules' pins hold it, to the bit (the network's scores are made and given to the search).
@@ -804,6 +805,7 @@ def test_with_model_and_link_at_zero_the_model_engine_is_the_rules_engine(weighe
     assert pin_separation.separated(pin_separation.sketch_files()[0], "model").result.engine == "model"
 
 
+@needs_runtime
 def test_the_model_engine_renders_with_its_models_weights_and_the_scores_of_the_state(monkeypatch, weighed):
     # The search of a render, and those of its divisi hint, are given the model's weights and centres and one set of
     # the network's scores: those of the notes with the state's targets and fixed notes (the divisi is none of its
@@ -826,6 +828,7 @@ def test_the_model_engine_renders_with_its_models_weights_and_the_scores_of_the_
                for settings in asked)
 
 
+@needs_runtime
 def test_the_model_engine_with_no_string_target_or_every_note_fixed_renders_as_rules_would():
     # Where the search has nothing to choose (no target that is not other, or every note fixed by hand or deleted),
     # the engine of the model places what the rules place, and says it ran. (The network still scores the notes.)
@@ -844,6 +847,7 @@ def test_the_model_engine_with_no_string_target_or_every_note_fixed_renders_as_r
         assert found.engine == "model" and replace(found, engine="rules") == separate(doc, trial, engine="rules")
 
 
+@needs_runtime
 def test_a_fixed_note_is_known_to_the_model_and_stays_where_it_was(monkeypatch, weighed):
     # The trained network is told what is known of the notes: a note fixed by hand (here a violin's note put on the
     # viola) and the notes of a source pinned to an instrument. It takes them as that instrument's, and the notes round

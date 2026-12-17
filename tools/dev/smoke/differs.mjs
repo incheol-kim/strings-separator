@@ -1,7 +1,7 @@
 // The notes the two engines place differently: the seventh switch of the roll's kinds, the mark at the corner of
 // those notes, the sentence after a render, and when the comparison cannot be made.
 
-import { settled, typed, COUNT_REQUESTS, UNKEPT, sentence, said, themed, language, messageNow, balloonOf, pressed } from './helpers.mjs';
+import { CORNER, settled, typed, COUNT_REQUESTS, UNKEPT, sentence, said, themed, language, messageNow, balloonOf, pressed } from './helpers.mjs';
 import { same } from './helpers_roll.mjs';
 
 export default function (step, ctx) {
@@ -210,7 +210,7 @@ step('the mark: a triangle of 5 pixels at the top right corner of a note the two
       throw new Error(`in the ${theme} theme, of ${alike.length} notes placed alike some have the mark: ${JSON.stringify(alike.filter((note) => note.corner > 0 || note.whole > 0).slice(0, 4))}`);
     }
     marks[theme] = { triangles: triangles.length, targets: targets.size, alike: alike.length, widths: [Math.min(...triangles.map((note) => note.w)), Math.max(...triangles.map((note) => note.w))] };
-    await page.move(1595, 945);
+    await page.move(...CORNER);
     const at = await page.evaluate(`(() => { const box = document.getElementById('roll').getBoundingClientRect(); return [Math.round(box.left), Math.round(box.top), 420, Math.round(box.height)]; })()`);
     await context.shot(`differs-marks-${theme}`, { clip: at, scale: 3 });
     if (theme === 'dark') await context.shot('differs');
@@ -274,7 +274,7 @@ step('the legend: the sample of differs shows the mark on a note, and no other s
     await page.evaluate(themed(theme));
     const found = await page.evaluate(SAMPLES);
     if (!(found.differs >= 8) || OTHERS.some((kind) => found[kind] > 0)) throw new Error(`in the ${theme} theme the samples hold these pixels of the mark: ${JSON.stringify(found)}`);
-    await page.move(1595, 945);
+    await page.move(...CORNER);
     await context.shot(`differs-legend-${theme}`, { clip: await page.evaluate(`(() => { const at = document.getElementById('roll-row').getBoundingClientRect(); return [at.left, at.top, 760, 150]; })()`) });
   }
   await page.evaluate(themed('dark'));
@@ -315,7 +315,7 @@ step('the mark is told from the note on every colour of the tracks and from the 
   for (const theme of ['dark', 'light']) {
     await page.evaluate(themed(theme));
     const far = await page.evaluate(SHEET(theme));
-    await page.move(1595, 945);
+    await page.move(...CORNER);
     await context.shot(`differs-palette-${theme}`, { clip: [0, 0, 540, 30], scale: 3 });
     await page.evaluate("document.getElementById('differs-sheet').remove()");
     const nearest = Math.min(...far.fromTracks), nearestGround = Math.min(...far.fromGround);
@@ -340,7 +340,7 @@ step('with only differs on the roll shows the notes the engines place differentl
   const seen = await page.evaluate(ZOOM(window.start, window.low, window.low + 15));
   const triangles = (await page.evaluate(MARKS)).marked.filter((note) => note.w >= 6 && note.h >= 6 && note.corner > 0);
   if (seen.pxPerKey < 8 || triangles.length < 3) throw new Error(`differs alone, zoomed: rows of ${seen.pxPerKey} pixels, ${triangles.length} notes with a triangle in view`);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('differs-only');
   // a row not viewed: the notes of the set that lie on the rows viewed
   const row = every[0];

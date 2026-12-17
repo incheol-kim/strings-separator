@@ -2,7 +2,8 @@
 // engine a server opens a piece with: --engine model, and a model the program cannot use.
 
 import fs from 'node:fs';
-import { renderIs, typed, COUNT_REQUESTS, UNKEPT, sentence, themed, language, pressed, balloonOf, ENGINE_SHOWN, statusOf } from './helpers.mjs';
+import { waitUntil, WINDOW } from '../browser.mjs';
+import { CORNER, renderIs, typed, COUNT_REQUESTS, UNKEPT, sentence, themed, language, pressed, BALLOON, balloonOf, ENGINE_SHOWN, statusOf } from './helpers.mjs';
 import { same } from './helpers_roll.mjs';
 import { KEPT, openedAnew, WORK, alike, keptOf } from './helpers_keep.mjs';
 
@@ -53,7 +54,7 @@ step("the engine is a setting of the piece: a file first opens with the server's
   await page.evaluate(`separator.openPath(${JSON.stringify(piece('sketch'))})`);
   const first = await page.evaluate(ENGINE_SHOWN);
   if (first.off || first.chosen !== 'rules' || first.value !== 'rules' || first.tip !== null) throw new Error(`as the file first opens: ${JSON.stringify(first)}`);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('engine-select', { selector: '#controls' });
   // the rules (the server's): auto-arrange, asked with their name
   await page.evaluate(WATCH_ENGINE);
@@ -169,7 +170,7 @@ step("a switch of engine: what is remembered of a render is of the state it was 
     if (shown.label !== words[0] || shown.options.map((option) => option[1]).join() !== words.slice(1, 3).join() || !message.startsWith(words[3])) {
       throw new Error(`in ${code}: ${JSON.stringify({ label: shown.label, options: shown.options, message })}`);
     }
-    await page.move(1595, 945);
+    await page.move(...CORNER);
     await context.shot(`engine-select-${code}`, { selector: '#controls' });
   }
   // a narrow window: the engine and Render on one row, in sight
@@ -185,7 +186,7 @@ step("a switch of engine: what is remembered of a render is of the state it was 
     await page.move(width - 5, 795);
     await context.shot(`engine-bar-${width}`, { selector: '#controls' });
   }
-  await page.size(1600, 950);
+  await page.size(WINDOW.width, WINDOW.height);
   // another file (nothing kept for it: the server's engine) arranged: nothing remembered of the first is shown for it
   await page.evaluate(`(async () => { await separator.openPath(${JSON.stringify(piece('sketchTwo'))}); await separator.auto(); })()`);
   const two = { placed: await page.evaluate(PLACED), results: await page.evaluate('Object.keys(separator.S.results)'), chosen: await page.evaluate('separator.S.engine') };
@@ -281,9 +282,9 @@ const extraKeptOf = (name, key) => (fs.existsSync(extraKeptFile(name, key)) ? JS
 const modelSaid = (page, problem) => page.evaluate(`(async () => (await import('/i18n.js')).modelSentence(${JSON.stringify(problem)}))()`);
 const MESSAGE = `document.getElementById('message').textContent`;
 const times = (text, part) => text.split(part).length - 1;
-// What a server printed, once it has printed `text` (waited for a few seconds: its lines come through a pipe).
+// What a server printed, once it has printed `text` (waited for at most 5 seconds: its lines come through a pipe).
 async function printed(started, text) {
-  for (let tries = 0; tries < 50 && !started.said().includes(text); tries++) await new Promise((resolve) => setTimeout(resolve, 100));
+  await waitUntil(() => started.said().includes(text), { seconds: 5 });
   return started.said();
 }
 const BOTH = [{ name: 'rules', problem: null }, { name: 'model', problem: null }];
@@ -309,7 +310,7 @@ step("a server started with --engine model opens a piece with the neural network
     if (rendered.engine !== 'model' || rendered.placed === 0 || (await renderIs(page)) !== 'off' || rendered.message.includes(words.runtime) || rendered.asked.join() !== 'model') {
       throw new Error(`after auto-arrange: ${JSON.stringify(rendered)}, #render ${await renderIs(page)}`);
     }
-    await page.move(1595, 945);
+    await page.move(...CORNER);
     await context.shot('model-engine-rendered');
     // the work kept, its render as the rules had made it (the model chosen): its placement shown, Render on until Render
     await page.evaluate(KEPT);
@@ -323,7 +324,7 @@ step("a server started with --engine model opens a piece with the neural network
     if (!alike(opened.work.placement, kept.state.placement) || opened.shown === 0 || opened.render !== 'on' || opened.chosen !== 'model') {
       throw new Error(`opened with a render by the rules: ${Object.keys(opened.work.placement).length} notes placed (kept ${Object.keys(kept.state.placement).length}), ${opened.shown} shown in the roll, #render ${opened.render}, the engine ${opened.chosen}`);
     }
-    await page.move(1595, 945);
+    await page.move(...CORNER);
     await context.shot('model-engine-kept-rules');
     await pressed(page, '#render');
     await page.evaluate(KEPT);
@@ -347,7 +348,7 @@ step("a server started with --engine model opens a piece with the neural network
       await pressed(page, '#render');
       failed.push({ ...(await page.evaluate(SWITCHED)), placed: undefined });
       if (divisi === 2) {
-        await page.move(1595, 945);
+        await page.move(...CORNER);
         await context.shot('model-runtime-said');
       }
     }
@@ -400,9 +401,9 @@ step("a server asked for the model when the model is not there: the neural netwo
     const balloon = await balloonOf(page);
     if (balloon !== tip) throw new Error(`the balloon of #engine says ${JSON.stringify(balloon)}, not ${JSON.stringify(tip)}`);
     await page.hover('#engine');
-    await page.pause(0.7);
+    await page.evaluate(BALLOON);
     await context.shot('engine-balloon-missing');
-    await page.move(1595, 945);
+    await page.move(...CORNER);
     await context.shot('model-missing-said');
     await page.evaluate(COUNT_REQUESTS);
     await page.evaluate(chosenBy('model'));

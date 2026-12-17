@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<title>{{title}}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{{description}}">
+<meta name="color-scheme" content="light dark">
+<!--
+  What the manuals in all languages share: the page's frame, its looks and its script (the contents
+  that follow the reading, the pictures of the quick start that go on by themselves, and a picture
+  shown smaller than it is opening at its own size).
+  tools/dev/build_manual.py makes docs/manual.html (Korean), docs/manual.en.html and
+  docs/manual.ja.html from this and the words in ko.html, en.html and ja.html, and puts the pictures
+  in (an <img data-shot> gets the picture of that name, taken from the page as it speaks that
+  language by tools/dev/manual_shots.mjs). When the page changes: change the words in all three,
+  take the pictures anew, build.
+-->
+<style>
+  /* The page's own colours (web/style.css), so that the manual and the program are one thing: its
+     light theme here, its dark one when the reader's computer is set to dark. The pictures are of the
+     dark page and stand on its dark ground in both. */
+  :root {
+    --paper: #fbfcfe; --panel: #eef1f5; --raised: #ffffff; --ink: #1c2330; --dim: #5b6474; --line: #d2d8e1;
+    --amber: #e0a458; --amber-ink: #96580a; --mark-ink: #1a1408; --stage: #14161a; --stage-line: #2c313b;
+    --code-ink: #d5d9e0; --code-dim: #8a909c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #14161a; --panel: #1b1e24; --raised: #22262e; --ink: #d5d9e0; --dim: #8a909c; --line: #2c313b;
+      --amber: #e0a458; --amber-ink: #e0a458; --mark-ink: #1a1408; --stage: #101216; --stage-line: #2c313b;
+      --code-ink: #d5d9e0; --code-dim: #8a909c;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.78 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif;
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  /* Japanese is set in a Japanese face and broken between phrases where the browser knows them (auto-phrase),
+     else between any two letters; English has shorter lines */
+  html[lang="ja"] body { font-family: "Yu Gothic UI", "Hiragino Sans", "Meiryo", "Noto Sans JP", sans-serif; word-break: normal; word-break: auto-phrase; line-break: strict; }
+  html[lang="en"] body { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif; word-break: normal; line-height: 1.68; }
+  html[lang="en"] p, html[lang="en"] ul, html[lang="en"] ol, html[lang="en"] .note { max-width: 43em; }
+  a { color: var(--amber-ink); text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--amber-ink); outline-offset: 2px; border-radius: 3px; }
+
+  .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1240px; margin: 0 auto; }
+  /* The contents stay beside the reading, the chapter being read marked */
+  nav.contents {
+    position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+    padding: 34px 18px 40px 26px; border-right: 1px solid var(--line); font-size: 14px; line-height: 1.5;
+  }
+  nav.contents .name { font-weight: 800; font-size: 16px; letter-spacing: -.01em; margin-bottom: 16px; display: block; color: var(--ink); text-decoration: none; }
+  nav.contents ol { list-style: none; margin: 0; padding: 0; }
+  nav.contents li { margin: 0; }
+  nav.contents a { display: block; padding: 5px 8px; border-radius: 5px; color: var(--dim); text-decoration: none; }
+  nav.contents a:hover { background: var(--panel); color: var(--ink); }
+  nav.contents a.here { background: var(--panel); color: var(--ink); box-shadow: inset 3px 0 0 var(--amber); }
+  nav.contents .first a { color: var(--ink); font-weight: 700; }
+  nav.contents .part { margin: 16px 8px 4px; font-size: 12px; color: var(--dim); }
+  /* the manual in another language: the same place in the other file */
+  nav.contents .languages { display: flex; gap: 2px; width: fit-content; margin: 0 0 18px; padding: 3px; background: var(--panel); border-radius: 7px; }
+  nav.contents .languages a { display: inline; padding: 4px 9px; border-radius: 5px; font-size: 13px; color: var(--dim); }
+  nav.contents .languages a[aria-current] { background: var(--raised); color: var(--ink); font-weight: 700; box-shadow: 0 0 0 1px var(--line); }
+
+  main { padding: 46px 44px 120px; max-width: 960px; min-width: 0; }
+  h1 { font-size: 40px; line-height: 1.15; letter-spacing: -.03em; margin: 0 0 10px; font-weight: 800; }
+  h2 { font-size: 27px; line-height: 1.3; letter-spacing: -.02em; margin: 84px 0 14px; padding-top: 26px; border-top: 1px solid var(--line); font-weight: 800; }
+  h3 { font-size: 19px; line-height: 1.4; letter-spacing: -.01em; margin: 40px 0 8px; font-weight: 700; }
+  p, ul, ol, table, figure, pre, .note { max-width: 46em; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 16px; padding-left: 1.35em; }
+  li { margin: 4px 0; }
+  li > ul, li > ol { margin-top: 4px; }
+  strong { font-weight: 700; }
+  .lead { font-size: 18px; color: var(--dim); max-width: 38em; }
+  kbd, .key {
+    font: 600 13px/1 "Segoe UI", "Malgun Gothic", "Yu Gothic UI", sans-serif; padding: 3px 7px 4px; border: 1px solid var(--line);
+    border-bottom-width: 2px; border-radius: 5px; background: var(--raised); color: var(--ink); white-space: nowrap;
+  }
+  .key { border-bottom-width: 1px; background: var(--panel); }
+  code, pre { font-family: "Cascadia Mono", "D2Coding", Consolas, "SF Mono", Menlo, monospace; font-size: 14px; }
+  code { background: var(--panel); padding: 1px 5px; border-radius: 4px; }
+  pre {
+    background: var(--stage); color: var(--code-ink); padding: 14px 16px; border-radius: 8px; overflow-x: auto;
+    line-height: 1.6; margin: 0 0 16px; white-space: pre; border: 1px solid var(--stage-line);
+  }
+  pre .what { color: var(--code-dim); }
+  pre code { background: none; padding: 0; }
+
+  figure { margin: 22px 0 26px; }
+  figure .stage { background: var(--stage); border: 1px solid var(--stage-line); border-radius: 9px; padding: 10px; overflow: hidden; }
+  figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 4px; }
+  figcaption { color: var(--dim); font-size: 14px; margin-top: 8px; line-height: 1.55; }
+  figure.wide, figure.wide + ol.marks { max-width: 60em; }
+  /* A strip of the page (as wide as its window, a row or two high, its words the point) keeps its own size, so
+     that its words read as on the page: its left end, where the message line begins, is in view (its right end
+     when what matters most lies there: .from-end, which the script scrolls to), and the rest is moved sideways in
+     its frame. */
+  figure.wide .stage { overflow-x: auto; }
+  figure .stage img.strip { max-width: none; width: auto; margin: 0; }
+
+  /* The numbers that stand on the pictures, and what each is */
+  ol.marks { list-style: none; padding: 0; counter-reset: mark; margin: 0 0 20px; }
+  ol.marks > li { counter-increment: mark; position: relative; padding-left: 34px; margin: 8px 0; }
+  ol.marks > li::before {
+    content: counter(mark); position: absolute; left: 0; top: 3px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--amber); color: var(--mark-ink); font: 700 12.5px/22px "Segoe UI", sans-serif; text-align: center; border: 1.5px solid var(--mark-ink);
+  }
+
+  /* Pictures that follow each other: one is shown at a time, with what it shows beside it */
+  .frames .said { list-style: none; counter-reset: step; padding: 0; margin: 12px 0 0; }
+  .frames .said li { counter-increment: step; position: relative; padding: 7px 10px 7px 40px; margin: 2px 0; border-radius: 7px; color: var(--dim); }
+  .frames .said li::before {
+    content: counter(step); position: absolute; left: 9px; top: 9px; width: 21px; height: 21px; border-radius: 50%;
+    border: 1.5px solid var(--line); font: 700 12px/19px "Segoe UI", sans-serif; text-align: center; color: var(--dim); background: var(--raised);
+  }
+  .frames.moving .stage img { display: none; }
+  .frames.moving .stage img.now { display: block; }
+  .frames.moving .said li { cursor: pointer; }
+  .frames.moving .said li:focus-visible { outline: 2px solid var(--amber-ink); outline-offset: 2px; }
+  .frames.moving .said li.now { background: var(--panel); color: var(--ink); }
+  .frames.moving .said li.now::before { background: var(--amber); border-color: var(--mark-ink); color: var(--mark-ink); }
+  .frames:not(.moving) .stage img + img { margin-top: 10px; }
+  .frames .turn { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .frames .turn button {
+    font: inherit; font-size: 14px; line-height: 1; padding: 7px 11px; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--raised); color: var(--ink); cursor: pointer;
+  }
+  .frames .turn button:hover { border-color: var(--dim); }
+  .frames .turn .where { color: var(--dim); font-size: 14px; margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+  table { border-collapse: collapse; margin: 6px 0 22px; font-size: 15px; line-height: 1.6; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); }
+  th { font-weight: 700; border-bottom: 2px solid var(--ink); white-space: nowrap; }
+  td code { white-space: nowrap; }
+  .scroll { overflow-x: auto; max-width: 60em; }
+  .scroll table { max-width: none; }
+  table.named td:first-child { min-width: 8.5em; }
+
+  /* A picture shown smaller than it is opens at its own size over the page (the script marks such a picture with
+     .opens). The overlay is never larger than the window: a larger picture is moved sideways and down inside it.
+     The close button stands in a band of its own above the picture, at its right, and stays at the top right of
+     what is seen when the picture is moved (its grid area is the band and the picture together, which is what
+     a sticky box keeps within), so that no part of the picture lies under it for good. */
+  main img.opens { cursor: zoom-in; }
+  main img.opens:focus-visible { outline: 2px solid var(--amber-ink); outline-offset: 3px; }
+  #larger {
+    max-width: 100%; max-height: 100%; overflow: auto; overscroll-behavior: contain; padding: 0;
+    border: 1px solid var(--stage-line); border-radius: 6px; background: var(--stage); color: var(--code-ink);
+  }
+  #larger[open] { display: grid; grid-template-rows: 48px auto; }
+  #larger img { grid-area: 2 / 1; display: block; max-width: none; width: auto; height: auto; }
+  #larger .close {
+    grid-area: 1 / 1 / 3 / 2; position: sticky; top: 4px; right: 6px; justify-self: end; align-self: start; z-index: 1;
+    width: 40px; height: 40px; padding: 0; font: 400 26px/1 "Segoe UI", sans-serif; cursor: pointer;
+    border: 1px solid var(--stage-line); border-radius: 50%; background: rgb(20 22 26 / .85); color: var(--code-ink);
+  }
+  #larger .close:hover { border-color: var(--code-dim); }
+  #larger::backdrop { background: rgb(0 0 0 / .72); }
+  /* While it is open the manual behind stays where it is: a wheel or a touch beside the overlay, or at its end,
+     moves nothing (its scrollbar's room is kept, so that nothing behind is set anew and the place is the same
+     when the overlay closes). */
+  html:has(#larger[open]) { overflow: hidden; scrollbar-gutter: stable; }
+
+  .note { border-left: 4px solid var(--amber); background: var(--panel); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 18px 0 22px; }
+  .note p:last-child, .note ul:last-child { margin-bottom: 0; }
+  .note.plain { border-left-color: var(--line); }
+  footer { margin-top: 90px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--dim); font-size: 14px; max-width: 46em; }
+
+  @media (max-width: 900px) {
+    .layout { display: block; }
+    nav.contents { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 20px 20px 14px; }
+    nav.contents ol { columns: 2; column-gap: 12px; }
+    nav.contents .languages { margin-bottom: 12px; }
+    nav.contents .part { break-after: avoid; }
+    main { padding: 30px 20px 80px; }
+    h1 { font-size: 32px; }
+    h2 { font-size: 23px; margin-top: 60px; }
+    /* a picture of the whole window is not pressed into a narrow one: it is moved sideways */
+    figure.wide .stage img:not(.strip) { max-width: none; width: 680px; }
+  }
+  @media print {
+    nav.contents, .frames .turn { display: none; }
+    .layout { display: block; }
+    .frames.moving .stage img { display: block; margin-top: 8px; }
+    h2 { break-after: avoid; }
+    figure { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="contents" aria-label="{{contents}}">
+{{languages}}
+{{nav}}</nav>
+
+<main id="top">
+{{main}}</main>
+<dialog id="larger" aria-label="{{larger}}"><button type="button" class="close" aria-label="{{close}}">×</button><img alt=""></dialog>
+<span id="opens-larger" hidden>{{larger}}</span>
+</div>
+
+<script>
+const WORDS = {{words}};  // what the buttons under the pictures say, in the manual's language
+// The other languages: the same part of the manual in the other file.
+for (const link of document.querySelectorAll('.languages a')) {
+  link.addEventListener('click', () => { link.href = link.getAttribute('href').split('#')[0] + location.hash; });
+}
+
+// The contents follow the reading: the chapter whose heading was passed last is marked, and kept in
+// sight while the contents stand beside the text (in a narrow window they stand above it, and are left
+// where they are).
+const nav = document.querySelector('nav.contents');
+const chapters = [...document.querySelectorAll('main h2[id]')];
+const linkTo = new Map([...nav.querySelectorAll('ol a[href^="#"]')].map((link) => [link.getAttribute('href').slice(1), link]));
+let marked = null;
+function follow() {
+  const line = innerHeight * 0.3;
+  let now = null;
+  for (const chapter of chapters) if (chapter.getBoundingClientRect().top <= line) now = chapter.id;
+  const link = linkTo.get(now) ?? null;
+  if (link === marked) return;
+  marked?.classList.remove('here');
+  marked = link;
+  if (!link) return;
+  link.classList.add('here');
+  if (getComputedStyle(nav).position === 'sticky') {
+    const box = link.getBoundingClientRect(), frame = nav.getBoundingClientRect();
+    if (box.top < frame.top + 40) nav.scrollTop -= frame.top + 40 - box.top;
+    else if (box.bottom > frame.bottom - 40) nav.scrollTop += box.bottom - (frame.bottom - 40);
+  }
+}
+addEventListener('scroll', follow, { passive: true });
+addEventListener('resize', follow);
+follow();
+
+// A strip of the page whose part that matters lies at its right end is shown from there.
+for (const strip of document.querySelectorAll('img.strip.from-end')) {
+  const stage = strip.closest('.stage');
+  stage.scrollLeft = stage.scrollWidth;
+}
+
+// Pictures that follow each other (.frames): one is shown at a time and they go on by
+// themselves; the sentences beside them say what each shows and choose one when pressed, by the
+// mouse or by the keyboard (each is a button in the order of Tab: Enter or Space presses it).
+// Without this script all of them are simply shown, one under the other.
+for (const figure of document.querySelectorAll('.frames')) {
+  const pictures = [...figure.querySelectorAll('.stage img')];
+  const said = [...figure.querySelectorAll('.said li')];
+  if (pictures.length < 2) continue;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const seconds = Number(figure.dataset.seconds) || 3;
+  let now = 0, timer = null;
+
+  const turn = document.createElement('div');
+  turn.className = 'turn';
+  const make = (label, name) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.setAttribute('aria-label', name);
+    turn.appendChild(button);
+    return button;
+  };
+  const back = make('◀', WORDS.back), play = make('', ''), on = make('▶', WORDS.next);
+  const where = document.createElement('span');
+  where.className = 'where';
+  turn.appendChild(where);
+  figure.querySelector('.stage').after(turn);
+
+  const show = (place) => {
+    now = (place + pictures.length) % pictures.length;
+    pictures.forEach((picture, at) => picture.classList.toggle('now', at === now));
+    said.forEach((line, at) => {
+      line.classList.toggle('now', at === now);
+      if (at === now) line.setAttribute('aria-current', 'step');
+      else line.removeAttribute('aria-current');
+    });
+    where.textContent = `${now + 1} / ${pictures.length}`;
+  };
+  const stop = () => { clearInterval(timer); timer = null; play.textContent = WORDS.auto; play.setAttribute('aria-label', WORDS.auto); };
+  const go = () => { timer = setInterval(() => show(now + 1), seconds * 1000); play.textContent = WORDS.stop; play.setAttribute('aria-label', WORDS.stop); };
+  back.addEventListener('click', () => { stop(); show(now - 1); });
+  on.addEventListener('click', () => { stop(); show(now + 1); });
+  play.addEventListener('click', () => (timer ? stop() : go()));
+  // (a picture that the keyboard or the mouse has reached, to open it, is not turned away from under it)
+  figure.querySelector('.stage').addEventListener('focusin', stop);
+  said.forEach((line, at) => {
+    line.tabIndex = 0;
+    line.setAttribute('role', 'button');
+    line.addEventListener('click', () => { stop(); show(at); });
+    line.addEventListener('keydown', (event) => {
+      if (event.code !== 'Enter' && event.code !== 'NumpadEnter' && event.code !== 'Space') return;
+      event.preventDefault();
+      stop();
+      show(at);
+    });
+  });
+
+  figure.classList.add('moving');
+  show(0);
+  if (still) stop(); else go();
+}
+
+// A picture shown smaller than it is (a picture of the whole window in the text's column) opens at its own size
+// in the overlay #larger, which borrows the picture's src (no picture is in the file twice): pressed, or with
+// Enter or Space once Tab has reached it. Which pictures can be pressed is decided when the page has its
+// pictures and again when the window's size changes; a picture that its set (.frames) hides for now is measured
+// as it is shown when its turn comes (shown for the moment of measuring, never painted: a set may hold a strip,
+// which is shown at its own size beside pictures shown smaller). Such a picture keeps its alt as its name, so
+// that a reader hears what it shows; what pressing it does is its description (#opens-larger, never shown,
+// which holds the manual's word for it). The overlay closes with Escape (the browser's own), the close button,
+// or a press outside it, and the picture it was opened from has the focus again. Without this script the
+// pictures are only shown, as they were.
+const larger = document.getElementById('larger');
+const largerPicture = larger.querySelector('img');
+const pictures = [...document.querySelectorAll('main img')];
+let openedFrom = null;
+function pressable() {
+  for (const picture of pictures) {
+    const hidden = !picture.getClientRects().length && picture.closest('.frames');
+    if (hidden) picture.style.display = 'block';
+    const shown = picture.getBoundingClientRect().width;
+    if (hidden) picture.style.display = '';
+    // (a picture with no box, or not yet loaded, is shown at no size at all: it is not pressed)
+    const smaller = picture.naturalWidth > 0 && shown > 0 && Math.round(shown) < picture.naturalWidth;
+    picture.classList.toggle('opens', smaller);
+    if (smaller) {
+      picture.tabIndex = 0;
+      picture.setAttribute('role', 'button');
+      picture.setAttribute('aria-haspopup', 'dialog');
+      picture.setAttribute('aria-describedby', 'opens-larger');
+    } else {
+      for (const name of ['tabindex', 'role', 'aria-haspopup', 'aria-describedby']) picture.removeAttribute(name);
+    }
+  }
+}
+function openLarger(picture) {
+  openedFrom = picture;
+  largerPicture.src = picture.currentSrc || picture.src;
+  largerPicture.alt = picture.alt;
+  larger.showModal();
+  larger.scrollTo(0, 0);
+}
+for (const picture of pictures) {
+  picture.addEventListener('click', () => { if (picture.classList.contains('opens')) openLarger(picture); });
+  picture.addEventListener('keydown', (event) => {
+    if (!picture.classList.contains('opens')) return;
+    if (event.code !== 'Enter' && event.code !== 'NumpadEnter' && event.code !== 'Space') return;
+    event.preventDefault();
+    openLarger(picture);
+  });
+}
+larger.querySelector('.close').addEventListener('click', () => larger.close());
+larger.addEventListener('click', (event) => { if (event.target === larger) larger.close(); });
+larger.addEventListener('close', () => {
+  largerPicture.removeAttribute('src');
+  openedFrom?.focus({ preventScroll: true });
+  openedFrom = null;
+});
+addEventListener('load', pressable);
+addEventListener('resize', pressable);
+pressable();
+</script>
+</body>
+</html>

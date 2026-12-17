@@ -1,7 +1,7 @@
 // The kinds of result notes the roll shows.
 
 import fs from 'node:fs';
-import { settled, LOOK, typed, COUNT_REQUESTS, UNKEPT, sentence, said, themed, language, messageNow, balloonOf } from './helpers.mjs';
+import { CORNER, settled, LOOK, typed, COUNT_REQUESTS, UNKEPT, sentence, said, themed, language, messageNow, balloonOf } from './helpers.mjs';
 import { CHOSEN, chosenIs, pressAt, PRESSABLE, MENU, onOne, handSaid, outOfRangeNow, same, chooseOnly, handStart } from './helpers_roll.mjs';
 import { KEPT, keptOf } from './helpers_keep.mjs';
 
@@ -82,7 +82,7 @@ step("the roll's kinds: seven switches under its view, all on; a fix below the v
     throw new Error(`the notes as the roll has them: ${JSON.stringify(flags)}`);
   }
   sortedNotes = { ...ids, violin };
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('roll-kinds-switches', { clip: await page.evaluate(ROLL_TOP) });
   await page.evaluate(themed('light'));
   await context.shot('roll-kinds-switches-light', { clip: await page.evaluate(ROLL_TOP) });
@@ -100,7 +100,7 @@ step('the kinds sift the result notes: normal, divisi and doubled off leave the 
   };
   await pressKinds(page, 'normal', 'divisi', 'doubled');
   await shows('normal, divisi and doubled off', kindsOn('fixed', 'out', 'deleted'), [inRange, below, deleted]);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('roll-kinds-normal-off');
   await page.evaluate(themed('light'));
   await context.shot('roll-kinds-normal-off-light');
@@ -199,7 +199,7 @@ step('a range narrowed without a render puts notes a render placed out of range:
     return { id: note.id, count };
   })()`);
   if (!border || border.count < 4) throw new Error(`no dashed border about a note out of range and not fixed: ${JSON.stringify(border)}`);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('roll-kinds-out-range');
   // the defaults: only the note fixed below the violin is out again
   await page.click('#ranges');
@@ -268,7 +268,7 @@ step("the kinds' switches stand on three lines (three, three and one) in the thr
       const narrow = await page.evaluate(INSIDE);
       if (narrow.out.length || new Set(narrow.tops).size <= 3) throw new Error(`in ${code}, the left column 250 pixels wide: the switches ${narrow.out.map((place) => KIND_NAMES[place]).join(', ') || 'none'} leave the pane, their tops ${narrow.tops}`);
     }
-    await page.move(1595, 945);
+    await page.move(...CORNER);
     await context.shot('roll-kinds-narrow', { clip: await page.evaluate(ROLL_TOP) });
   } finally {
     await page.evaluate("document.documentElement.style.removeProperty('--left')");
@@ -322,7 +322,7 @@ step("the kinds' switches stand on three lines (three, three and one) in the thr
       .map(([name, has]) => (name === 'bands' ? `${kind} has ${samples[kind].bands} bands of fill, not ${has}` : `${kind} ${has ? 'has no' : 'has'} ${name}`)));
     if (samples.deleted.deleted >= samples.deleted.of / 2) wrong.push('deleted is not hollow');
     if (wrong.length) throw new Error(`in the ${theme} theme the samples: ${wrong.join('; ')} (${JSON.stringify(samples)})`);
-    await page.move(1595, 945);
+    await page.move(...CORNER);
     await context.shot(`roll-kinds-line-${theme}`, { clip: await page.evaluate(ROLL_TOP) });
   }
   await page.evaluate(themed('dark'));
@@ -381,7 +381,7 @@ step('divisi and doubled: the Mozart sketch rendered at divisi 2 with doubling; 
   const doubledPlaced = rendered.placement.filter(([, ids]) => ids.length > 1).length;
   const FLAGS = "separator.roll.shown().results.map((note) => ({ id: note.id, divisi: note.divisi, doubled: note.doubled, fixed: note.fixed, outside: note.outside, deleted: note.targets[0] === 'deleted', targets: note.targets.length }))";
   const shots = async (name) => {
-    await page.move(1595, 945);
+    await page.move(...CORNER);
     await context.shot(name);
     await page.evaluate(themed('light'));
     await context.shot(`${name}-light`);

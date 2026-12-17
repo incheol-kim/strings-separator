@@ -3,7 +3,12 @@
 // helpers_roll.mjs, the work kept between visits in helpers_keep.mjs.
 
 import fs from 'node:fs';
+import { WINDOW } from '../browser.mjs';
 import { scratch } from './machinery.mjs';
+
+// The bottom right corner of a first visit's window (WINDOW), 5 pixels in: where the pointer is put out of the way of
+// what a step looks at or takes a picture of (`page.move(...CORNER)`).
+export const CORNER = [WINDOW.width - 5, WINDOW.height - 5];
 
 // Waits until the page is no longer busy (opening a file is begun by a drop, not awaited).
 export const settled = 'for (let tries = 0; separator.S.busy && tries < 100; tries++) await pause(0.1)';
@@ -201,9 +206,11 @@ export const saveInto = () => {
 
 // What the message line says, and its kind (as `message`).
 export const messageNow = (page) => page.evaluate('({ text: document.getElementById("message").textContent, kind: document.getElementById("message").className })');
-// What the balloon says once it had time to come (null: none), the pointer then moved away.
-export const balloonOf = (page) => page.evaluate(`(async () => { await pause(0.7); const box = document.getElementById('balloon'); return box.hidden ? null : box.textContent; })()`)
-  .then(async (shown) => { await page.move(0, 400); return shown; });
+// What the help balloon says once it has come under the pointer (450 ms after the pointer rests on a thing,
+// tips.js), waited for at most 5 seconds; null when none came.
+export const BALLOON = `(async () => { const box = document.getElementById('balloon'); await until(() => !box.hidden, 5); return box.hidden ? null : box.textContent; })()`;
+// What the balloon says once it has come (BALLOON), the pointer then moved away.
+export const balloonOf = (page) => page.evaluate(BALLOON).then(async (shown) => { await page.move(0, 400); return shown; });
 // #save pressed, waited for until the page is no longer busy.
 export const pressSave = async (page) => {
   await page.click('#save');
@@ -246,3 +253,30 @@ export const ENGINE_SHOWN = `(() => {
 
 // What a server says of itself (/api/status), given its address.
 export const statusOf = async (base) => (await fetch(`${base}/api/status`)).json();
+
+// The source of a script that holds back a function of the page until the step lets it go. `at`: where the
+// function is (an expression the script assigns to: 'separator.api.render', 'window.fetch'); `name`: what the
+// step calls it. window.letGo[name]() lets it go; window.answered[name] turns true once a held call has been
+// answered; window.unheld[name]() puts the function back. `when`: 'before' holds a call before it is made,
+// 'after' holds its answer once it has come. `only`: an expression of the call's arguments (`args`) that a held
+// call meets (others go through at once). For page.evaluate, or for page.beforeEveryLoad.
+export function holding(at, name, { when = 'before', only = 'true' } = {}) {
+  const key = JSON.stringify(name);
+  return `(() => {
+    const original = ${at};
+    const held = new Promise((resolve) => { (window.letGo ??= {})[${key}] = resolve; });
+    (window.answered ??= {})[${key}] = false;
+    (window.unheld ??= {})[${key}] = () => { ${at} = original; };
+    ${at} = async (...args) => {
+      if (!(${only})) return original(...args);
+      try {
+        if (${JSON.stringify(when)} === 'before') await held;
+        const answer = await original(...args);
+        if (${JSON.stringify(when)} === 'after') await held;
+        return answer;
+      } finally {
+        window.answered[${key}] = true;
+      }
+    };
+  })()`;
+}

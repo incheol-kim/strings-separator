@@ -1,0 +1,6 @@
+{
+ "system": "Windows",
+ "machine": "AMD64",
+ "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+ "onnxruntime": "1.32.0"
+}

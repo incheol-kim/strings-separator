@@ -1,6 +1,7 @@
 // The rows' controls, the settings, Render and auto-arrange.
 
-import { settled, LOOK, on, renderIs, typed, COUNT_REQUESTS, asked, sentence, dropped, pedalledMidi } from './helpers.mjs';
+import { WINDOW } from '../browser.mjs';
+import { settled, LOOK, BALLOON, on, renderIs, typed, COUNT_REQUESTS, asked, sentence, dropped, pedalledMidi } from './helpers.mjs';
 
 export default function (step, ctx) {
 const { piece } = ctx;
@@ -299,7 +300,7 @@ step('a control that is off still shows its balloon, and a press does nothing', 
   await page.evaluate(COUNT_REQUESTS);
   await page.move(0, 400);
   await page.hover('#render');
-  const shown = await page.evaluate(`(async () => { await pause(0.7); const box = document.getElementById('balloon'); return box.hidden ? null : box.textContent; })()`);
+  const shown = await page.evaluate(BALLOON);
   const want = await sentence(page, 'tip.render');
   if (shown !== want) throw new Error(`the balloon of #render, which is off, says ${JSON.stringify(shown)}`);
   await page.click('#render');
@@ -416,6 +417,6 @@ step('Coriolan after auto-arrange: rows, panels and the message hold together at
   })()`);
   if (scrolled.off > 1 || scrolled.bar > 1) throw new Error(`scrollToTick(${scrolled.tick}) left the view at tick ${scrolled.at}, the scroll bar ${scrolled.bar} px away`);
   await page.click('#zoom-fit');
-  await page.size(1600, 950);
+  await page.size(WINDOW.width, WINDOW.height);
 });
 }

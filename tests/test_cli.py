@@ -5,14 +5,14 @@ import os
 import socket
 import subprocess
 import sys
-import time
 import tomllib
 import unicodedata
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from helpers import Failing, a_model_that, copy_of_tiny, make_midi
+from helpers import (NO_RUNTIME, Failing, a_model_that, copy_of_tiny, in_time, make_midi, needs_runtime, python_gauge,
+                     runtime_marked)
 
 import strings_separator
 import strings_separator.separate.auto as auto_module
@@ -773,13 +773,19 @@ def test_unison_is_no_option_any_more(tmp_path, run):
     assert not (tmp_path / "piece_sep.mid").exists()
 
 
+# Its limit (helpers.in_time), measured on 2026-12-17 in the balanced power mode (its file alone three times, all the
+# tests three times): the render 6.24 to 6.47 s. R_max = 6.470 / 0.0978 = 66.2 (its slowest over the python gauge's
+# fastest). H 4 (the old 30 s over the slowest 6.47 s is 4.6; at most 4). 4 × 66.2 = 264.7: 270. Tenfold:
+# 270 / (6.29 / 0.1443) = 6.2.
+LARGEST_TIMES = 270
+
+
 def test_the_largest_piece_in_time(tmp_path, run):
     # the sample with the most notes (about 19,000), counted once by hand
     source = write(tmp_path, "big.mid", (ROOT / "samples" / "tchaikovsky-quartet-1.mid").read_bytes())
-    began = time.perf_counter()
-    code, _, err = run("render", str(source), "--targets", "vn1,vn2,va,vc,cb")
+    code, _, err = in_time(lambda: run("render", str(source), "--targets", "vn1,vn2,va,vc,cb"), gauge=python_gauge,
+                           times=LARGEST_TIMES)
     assert code == 0, err
-    assert time.perf_counter() - began < 30
 
 
 def test_a_result_opened_again_does_not_pile_up(tmp_path, run):
@@ -802,6 +808,7 @@ def fresh_model():
     model.forget()
 
 
+@needs_runtime
 def test_render_takes_the_engine_asked_for_and_names_the_one_that_ran(tmp_path, run, monkeypatch, fresh_model):
     source = write(tmp_path, "piece.mid", four_part_piece())
     for engine in ("rules", "deal"):
@@ -823,7 +830,8 @@ MODEL_SAID = {"missing": "is not there", "broken": "cannot be read", "version": 
               "runtime": "ONNX Runtime could not run it"}
 
 
-@pytest.mark.parametrize("problem", sorted(MODEL_SAID))
+# (that a file is no model only ONNX Runtime finds: where it cannot be imported, its absence is the problem said)
+@pytest.mark.parametrize("problem", runtime_marked(sorted(MODEL_SAID), "broken"))
 def test_a_model_that_cannot_be_used_is_said_once_on_stderr_and_the_rules_render(tmp_path, run, monkeypatch, fresh_model,
                                                                                  problem):
     first, second = write(tmp_path, "one.mid", four_part_piece()), write(tmp_path, "two.mid", two_voices())
@@ -843,6 +851,7 @@ def test_a_model_that_cannot_be_used_is_said_once_on_stderr_and_the_rules_render
     assert code == 1 and out == "" and err.count("\n") == 2 and err.endswith(by_rules) and MODEL_SAID[problem] in err
 
 
+@needs_runtime
 def test_a_model_that_fails_while_scoring_a_file_is_said_once_when_it_does(tmp_path, run, monkeypatch, fresh_model):
     failing = replace(model.load(copy_of_tiny(tmp_path / "good")), session=Failing())
     monkeypatch.setattr(model, "usable", lambda: failing)
@@ -873,12 +882,6 @@ def test_serve_takes_the_engine_and_says_once_when_its_model_cannot_be_used(tmp_
     monkeypatch.setattr(cli, "make_server", lambda port, opened, engine: made.append(engine) or Served(engine))
     assert cli.main(["serve", "--port", "5990", "--no-open"]) == 0
     assert made == [DEFAULT_ENGINE] and capsys.readouterr().err == ""
-    monkeypatch.setenv(model.MODEL_ENV, str(copy_of_tiny(tmp_path / "good")))
-    assert cli.main(["serve", "--port", "5990", "--no-open", "--engine", "model"]) == 0
-    out, err = capsys.readouterr()
-    # what --engine of serve means: the engine a piece opens with on the page when none is kept for it
-    assert made[-1] == "model" and err == "" and "A piece opens on the page with the model engine when no engine is kept for it.\n" in out
-    model.forget()
     a_model_that("missing", tmp_path, monkeypatch)
     assert cli.main(["serve", "--port", "5990", "--no-open", "--engine", "model"]) == 0
     out, err = capsys.readouterr()
@@ -886,3 +889,10 @@ def test_serve_takes_the_engine_and_says_once_when_its_model_cannot_be_used(tmp_
     assert "renders with" not in out
     assert err == ("strings-separator: the trained model cannot be used (" + str((tmp_path / "none" / "separator.onnx")
                    .resolve()) + " is not there), so the rules engine renders instead\n")
+    model.forget()
+    pytest.importorskip("onnxruntime", reason=NO_RUNTIME)  # (what follows reads a model that works)
+    monkeypatch.setenv(model.MODEL_ENV, str(copy_of_tiny(tmp_path / "good")))
+    assert cli.main(["serve", "--port", "5990", "--no-open", "--engine", "model"]) == 0
+    out, err = capsys.readouterr()
+    # what --engine of serve means: the engine a piece opens with on the page when none is kept for it
+    assert made[-1] == "model" and err == "" and "A piece opens on the page with the model engine when no engine is kept for it.\n" in out

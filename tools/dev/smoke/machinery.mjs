@@ -23,8 +23,8 @@
 //                    `ctx.shot("name", { clip: [x, y, width, height] })` only that part of the window
 //   ctx.startExtra(name, words, env), ctx.endExtra(started)  more servers (below)
 //   ctx.openPage(url)  a second page, in a browser of its own (browser.mjs)
-//   ctx.begin()      a first visit: nothing kept in the browser, the page loaded anew at 1600 × 950, then
-//                    the dark theme and Korean
+//   ctx.begin()      a first visit: nothing kept in the browser, the page loaded anew at WINDOW's size
+//                    (browser.mjs), then the dark theme and Korean
 // The server keeps what it remembers of a file in <scratch>/home, emptied before every step.
 // The server is the one this test started (`uv run strings-separator serve`); it is ended when
 // the test ends, also after a failure or an interrupt, and the port is checked to be free again.
@@ -33,6 +33,11 @@
 // <scratch>/home-<name>, ended by the step (endExtra) or, after a failure or an interrupt, at the end.
 // STRINGS_SEPARATOR_MODEL, for tests only, names another file as the program's model: a server given
 // one that is not there is the program without its model.
+//
+// Another tool that works on the page as this test does (tools/dev/manual_shots.mjs, the manual's
+// pictures) takes its parts from here: makeScratch() and freshScratch() (the temporary folder and the
+// copies of the pieces: piece(name), PIECES, scratch), freePort(), spawnServer() and ended() (a server
+// of the program, and its end), firstVisit() (the state of a first visit, in a language and at a size).
 
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -40,7 +45,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { openPage, closeAll, killTree } from '../browser.mjs';
+import { openPage, closeAll, killTree, waitUntil, WINDOW } from '../browser.mjs';
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..').replaceAll('\\', '/');
 
@@ -62,18 +67,19 @@ export const PIECES = { sketch: 'samples/sketches/mozart-k525-2.one.mid', sketch
 export let scratch = null;
 export const piece = (name) => `${scratch}/pieces/${path.basename(PIECES[name])}`;
 
-function makeScratch() {
-  scratch = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'separator-smoke-'))).replaceAll('\\', '/');
+// The tool's temporary folder made, in the system's, its name beginning with `prefix`.
+export function makeScratch(prefix = 'separator-smoke-') {
+  scratch = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), prefix))).replaceAll('\\', '/');
 }
 // The tool's temporary folder as every group finds it: the copies of the pieces and nothing else
 // (nothing a step saved, and nothing a server kept).
-function freshScratch() {
+export function freshScratch() {
   for (const entry of fs.readdirSync(scratch)) fs.rmSync(`${scratch}/${entry}`, { recursive: true, force: true });
   fs.mkdirSync(`${scratch}/pieces`);
   for (const name of Object.keys(PIECES)) fs.copyFileSync(`${root}/${PIECES[name]}`, piece(name));
 }
 
-const freePort = () => new Promise((resolve, reject) => {
+export const freePort = () => new Promise((resolve, reject) => {
   const probe = net.createServer();
   probe.on('error', reject);
   probe.listen(0, '127.0.0.1', () => {
@@ -94,7 +100,7 @@ const answers = async (base) => {
 // given after serve and the environment given, its user's folder `home`. `keep` is given the server
 // ({ base, stop, said }: said() is what it printed so far) at once, before the wait, so that an interrupt
 // can end what was spawned.
-async function spawnServer(port, { words = [], env = {}, home = `${scratch}/home` } = {}, keep = () => {}) {
+export async function spawnServer(port, { words = [], env = {}, home = `${scratch}/home` } = {}, keep = () => {}) {
   const command = process.platform === 'win32' ? 'uv.exe' : 'uv';
   const child = spawn(command, ['run', 'strings-separator', 'serve', ...words, '--port', String(port), '--no-open'],
     { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32',
@@ -112,13 +118,10 @@ async function spawnServer(port, { words = [], env = {}, home = `${scratch}/home
   };
   const started = { base, stop, said: () => said };
   keep(started);
-  for (const begun = Date.now(); Date.now() - begun < 30000;) {
-    if (ended) { stop(); throw new Error(`the server ${ended}:\n${said.slice(-800)}`); }
-    if (await answers(base)) return started;
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
+  const answered = await waitUntil(async () => ended !== null || await answers(base), { seconds: 30, every: 0.25 });
+  if (answered && ended === null) return started;
   stop();
-  throw new Error(`the server did not answer in 30 seconds:\n${said.slice(-800)}`);
+  throw new Error(ended !== null ? `the server ${ended}:\n${said.slice(-800)}` : `the server did not answer in 30 seconds:\n${said.slice(-800)}`);
 }
 
 // The server the steps work with.
@@ -131,13 +134,9 @@ async function startExtra(name, words, env = {}) {
   return spawnServer(await freePort(), { words, env, home: `${scratch}/home-${name}` }, (started) => extras.add(started));
 }
 // Ends a server and waits until nothing answers on its port; false when something still does.
-async function ended({ base, stop }) {
+export async function ended({ base, stop }) {
   stop();
-  for (let tries = 0; tries < 20; tries++) {
-    if (!(await answers(base))) return true;
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
-  return false;
+  return waitUntil(async () => !(await answers(base)), { seconds: 10, every: 0.25 });
 }
 async function endExtra(started) {
   extras.delete(started);
@@ -163,24 +162,29 @@ const finish = () => finishing ??= (async () => {
 })();
 
 // The state of a first visit, which every group begins with: nothing kept in the browser (the theme,
-// the language, the settings), the page loaded anew at 1600 × 950; then the dark theme and Korean, set
+// the language, the settings), the page loaded anew at WINDOW's size; then the dark theme and Korean, set
 // with the page's own controls where the browser prefers another (the headless browser prefers light).
-async function begin() {
+const begin = () => firstVisit(page, server.base);
+
+// A first visit of the page (browser.mjs) to the server at `base`: nothing kept in the browser, the page
+// loaded anew at the size given (WINDOW's when none is), then the dark theme and the language given, set
+// with the page's own controls.
+export async function firstVisit(page, base, { language = 'ko', width = WINDOW.width, height = WINDOW.height } = {}) {
   await page.evaluate('localStorage.clear()');
-  await page.size(1600, 950);
-  await page.go(`${server.base}/`);
+  await page.size(width, height);
+  await page.go(`${base}/`);
   const seen = await page.evaluate(`(async () => {
     for (let tries = 0; document.getElementById('language').options.length === 0 && tries < 50; tries++) await pause(0.1); // (the page has begun)
     if (document.documentElement.dataset.theme !== 'dark') document.getElementById('theme').click();
     const select = document.getElementById('language');
-    if (select.value !== 'ko') {
-      select.value = 'ko';
+    if (select.value !== ${JSON.stringify(language)}) {
+      select.value = ${JSON.stringify(language)};
       select.dispatchEvent(new Event('change'));
     }
     await pause(0.3);
     return { theme: document.documentElement.dataset.theme, language: document.documentElement.lang, file: window.separator?.S.file ?? null };
   })()`);
-  if (seen.theme !== 'dark' || seen.language !== 'ko' || seen.file !== null) throw new Error(`a first visit is not dark, Korean and empty: ${JSON.stringify(seen)}`);
+  if (seen.theme !== 'dark' || seen.language !== language || seen.file !== null) throw new Error(`a first visit is not dark, in ${language} and empty: ${JSON.stringify(seen)}`);
 }
 
 const USAGE = 'node tools/dev/page_smoke.mjs [--shots=<folder>] [--only=<group>,<group>] [--list]';
@@ -262,7 +266,8 @@ export async function run(groups) {
         }
         fs.rmSync(`${scratch}/home`, { recursive: true, force: true });
         // (in front and in focus, as after a navigation: a page left some seconds without one may
-        // draw a frame a second, and a step that waits a fraction of a second for it fails)
+        // draw a frame a second, and a step that waits a fraction of a second for it fails; the page
+        // is kept so every second during the step too, browser.mjs)
         await page.awake();
         await run(page, ctx);
         console.log(`${name}: ok`);

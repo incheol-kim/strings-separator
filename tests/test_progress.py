@@ -14,7 +14,7 @@ import pytest
 import strings_separator.separate as separate_module
 import strings_separator.separate.auto as auto
 import strings_separator.separate.decode as decode_module
-from helpers import copy_of_tiny, make_midi
+from helpers import copy_of_tiny, make_midi, needs_runtime, python_gauge, time_limit
 from strings_separator.instruments import DEFAULT_RANGES, STRINGS
 from strings_separator.midi_io import parse_midi
 from strings_separator.project import TargetState, default_state, note_id
@@ -146,6 +146,7 @@ def test_the_hint_tells_its_own_search():
     assert seen.now == ("render", 0, 0, "hint", total, total)
 
 
+@needs_runtime
 def test_the_network_tells_its_windows_before_the_search(tiny):
     # 2,400 notes: more than one window of the network.
     doc = doc_of(chords(79, 72, 64, 48, times=600))
@@ -197,6 +198,7 @@ class AskingToStop:
         return getattr(self.session, name)
 
 
+@needs_runtime
 def test_a_stop_while_the_network_reads_is_not_taken_for_a_failed_model(monkeypatch, tmp_path):
     # A model that fails while it scores leaves the piece to the rules; a stop asked while it scores ends the render
     # there, before any search.
@@ -263,34 +265,67 @@ def test_a_stop_is_heard_inside_a_chord_that_takes_long(monkeypatch):
     assert seen.now == ("render", 0, 0, "search", 0, 1)
 
 
-# Measured in the machine's quiet power mode (about two and a half times slower than its balanced mode; the render
-# took 28 s): stops asked 1 to 7 s in were heard 1 to 9 ms later. The longest chord of the render took 0.34 s, and the
-# longest stretch between two places that hear a stop (each chord, and every 1,024 branches inside one) 0.04 s. The
-# bound leaves room for a slow spell.
-STOP_SECONDS = 1.5
+# The limit (helpers.time_limit) guards that a stop is heard in the middle of a render at all (else the render goes on
+# to its end, many seconds later), not a speed: about the 1.5 s it was when it was written in seconds. Measured on
+# 2026-12-17 in the balanced power mode, the python gauge before this test 0.098 to 0.103 s (its file alone, three
+# runs): 1.5 / 0.0999 = 15. As the gauge reads at two levels there (0.098 to 0.144 s before the tests), the limit is
+# 1.47 to 2.16 s in that mode. (time_limit adds its gauge, multiple and limit to the record STRINGS_SEPARATOR_TEST_TIMES
+# names, so that this can be measured again.) Measured before in the quiet power mode (about two and a half times
+# slower than the balanced; the render took 28 s): stops asked 1 to 7 s in were heard 1 to 9 ms later. The longest
+# chord of the render took 0.34 s, and the longest stretch between two places that hear a stop (each chord, and every
+# 1,024 branches inside one) 0.04 s.
+STOP_TIMES = 15
+
+
+class Searching(Progress):
+    """A progress that tells another thread (`searching`, an event) once the search of a render has told its first
+    chord done."""
+
+    def __init__(self):
+        self.searching = threading.Event()
+        self._now = None
+        super().__init__()
+
+    @property
+    def now(self):
+        return self._now
+
+    @now.setter
+    def now(self, state):
+        self._now = state
+        if state[3] == "search" and state[4] >= 1:
+            self.searching.set()
 
 
 def test_a_stop_is_heard_promptly_on_the_long_sample():
     # The long sample as it opens (its wind parts in use beside the sketch), the five strings at divisi 2: a render
-    # of many seconds, whose chords of strings and winds hold more notes than there are seats. Asked to stop a second
-    # in, from another thread.
+    # of many seconds, whose chords of strings and winds hold more notes than there are seats. Asked to stop from
+    # another thread once its search has told its first chord done (not after a time: on a fast computer the render
+    # could be over by then).
     doc = parse_midi((SKETCHES / "beethoven-coriolan.one.mid").read_bytes())
     state = replace(default_state(doc), targets=FIVE, divisi=2)
-    seen = Progress()
+    limit = time_limit(python_gauge, STOP_TIMES)
+    seen = Searching()
     asked = []
 
     def ask():
+        seen.searching.wait()
         asked.append(time.perf_counter())
         seen.stop()
 
-    timer = threading.Timer(1.0, ask)
-    with watching(seen), pytest.raises(Stopped):
-        timer.start()
-        separate(doc, state, engine="rules")
-    left = time.perf_counter()
-    timer.join()
+    asking = threading.Thread(target=ask)
+    asking.start()
+    try:
+        with watching(seen), pytest.raises(Stopped):
+            separate(doc, state, engine="rules")
+        left = time.perf_counter()
+    finally:
+        seen.searching.set()  # (the thread let go, also when the search never told a chord)
+        asking.join()
     assert seen.now[3] == "search" and 0 < seen.now[4] < seen.now[5]  # in the middle of the search
-    assert left - asked[0] < STOP_SECONDS
+    heard = left - asked[0]
+    assert heard < limit, (f"the stop was heard {heard:.2f} s after it was asked, more than {STOP_TIMES} × the gauge's "
+                           f"{limit / STOP_TIMES:.3f} s ({limit:.2f} s)")
 
 
 # --- watching changes nothing ------------------------------------------------------------------------------------

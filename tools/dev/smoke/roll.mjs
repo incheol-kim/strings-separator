@@ -1,6 +1,7 @@
 // The piano roll under the rows, and choosing result notes on it.
 
-import { LOOK, renderIs, COUNT_REQUESTS, UNKEPT, themed } from './helpers.mjs';
+import { WINDOW } from '../browser.mjs';
+import { CORNER, LOOK, renderIs, COUNT_REQUESTS, UNKEPT, themed } from './helpers.mjs';
 import { CHOSEN, chosenIs, pressAt, PRESSABLE, ROLL_THERE } from './helpers_roll.mjs';
 
 export default function (step, ctx) {
@@ -54,7 +55,7 @@ step("the roll shows the sources' notes of a file just opened, and the result no
   if (placed.results === 0 || placed.results !== placed.notes) throw new Error(`after auto-arrange the roll shows ${placed.results} result notes for ${placed.notes} notes placed`);
   const coloured = await page.evaluate(ROLL_COLOURED);
   if (coloured < 10) throw new Error(`${coloured} pixels about the middle of #roll have a target's colour`);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('roll-auto');
 });
 
@@ -200,7 +201,7 @@ step('the roll in both themes and at 1000 pixels wide', async (page, context) =>
     if (coloured < 10) throw new Error(`at ${width} px, ${theme}: ${coloured} pixels about the middle of #roll have a target's colour`);
     await context.shot(shot);
   }
-  await page.size(1600, 950);
+  await page.size(WINDOW.width, WINDOW.height);
   await page.evaluate(themed('dark'));
 });
 
@@ -268,7 +269,7 @@ step('the roll draws a fixed, a doubled, a deleted, an out-of-range fixed and a 
   const seen = await page.evaluate(`Object.fromEntries(Object.entries(${JSON.stringify(made.ids)}).map(([kind, id]) => [kind, separator.roll.placeOf(id)]))`);
   const unseen = Object.keys(seen).filter((kind) => seen[kind] === null);
   if (unseen.length) throw new Error(`not in the roll's view: ${unseen.join(', ')} (${JSON.stringify(made)})`);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('roll-kinds');
   await page.evaluate(themed('light'));
   await context.shot('roll-kinds-light');
@@ -308,7 +309,7 @@ step('the roll draws a fixed, a doubled, a deleted, an out-of-range fixed and a 
   if (!marks.outside || !marks.fixed || !marks.fixedChosen) throw new Error(`narrow, the marks of the fixed notes are missing: ${JSON.stringify(marks)}`);
   if (!marks.deleted || marks.deletedFilled) throw new Error(`narrow, the deleted note is not drawn hollow: ${JSON.stringify(marks)}`);
   if (marks.doubled.some((count) => count === 0)) throw new Error(`narrow, the doubled note does not show both its targets' colours: ${JSON.stringify(marks)}`);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('roll-kinds-fit');
   await page.evaluate(themed('light'));
   await context.shot('roll-kinds-fit-light');
@@ -393,7 +394,7 @@ step('a note out of range on the orange track (the eighth colour) and on a track
       }
     }
     if (!(found.sample.bad > 0) || !(found.sample.back > 0)) throw new Error(`in the ${theme} theme the legend's out sample has ${found.sample.bad} pixels of the out colour and ${found.sample.back} of the ground line's`);
-    await page.move(1595, 945);
+    await page.move(...CORNER);
     const [x, y, width, height] = await page.evaluate(`(() => { const at = document.getElementById('roll').getBoundingClientRect(); return [at.left, at.top, at.width, at.height]; })()`);
     const near = await page.evaluate(`(() => { const S = separator.S; return [separator.roll.placeOf(${JSON.stringify(made.orange)}), separator.roll.placeOf(${JSON.stringify(made.other)})]; })()`);
     // the picture is of both notes, whole (each with room about it), and the step sees what it photographs: pixels of the eighth
@@ -866,7 +867,7 @@ step('a box over a whole long piece is chosen at once', async (page, context) =>
     if ((await page.evaluate(CHOSEN)).box !== null) throw new Error('the box is still there after the button was let go');
     // the rings, closer
     for (let times = 0; times < 5; times++) await page.click('#zoom-in');
-    await page.move(1595, 945);
+    await page.move(...CORNER);
     await context.shot('roll-chosen');
     await page.click('#zoom-fit');
   } finally {

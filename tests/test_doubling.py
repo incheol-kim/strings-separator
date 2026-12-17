@@ -16,7 +16,7 @@ import numpy as np
 import pytest
 
 import strings_separator.separate.doubling as doubling_module
-from helpers import make_midi
+from helpers import make_midi, needs_runtime, runtime_marked
 from strings_separator.instruments import DEFAULT_RANGES, STRINGS
 from strings_separator.midi_io import parse_midi
 from strings_separator.project import TargetState, default_state, divisi_of, doubling_allowed, note_id
@@ -93,7 +93,7 @@ def network():
     return {"says": network_scores}
 
 
-@pytest.fixture(params=("rules", "model"))
+@pytest.fixture(params=runtime_marked(("rules", "model"), "model"))
 def engine(request, monkeypatch, tmp_path, network):
     """Each engine that doubles, in turn: the rules, and the engine of a model weighed as the rules (its search
     places what theirs places) whose doubling takes the network's condition with the threshold LIKELY, the network
@@ -412,6 +412,7 @@ def test_the_networks_condition_takes_its_scores_and_threshold_together_and_chec
             doubled(prep, state, placement, **wrong)
 
 
+@needs_runtime
 def test_the_engine_of_a_model_adds_the_networks_test_with_a_threshold_and_doubles_by_the_rules_without_one(
         monkeypatch, tmp_path):
     # The four phrases of the rules' test, the network finding the second violin likely for the two soft phrases and

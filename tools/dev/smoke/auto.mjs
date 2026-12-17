@@ -2,8 +2,9 @@
 // it keeps, doubling, the divisi hint, Render after a change of engine.
 
 import fs from 'node:fs';
+import { WINDOW } from '../browser.mjs';
 import { PIECES } from './machinery.mjs';
-import { LOOK, renderIs, typed, COUNT_REQUESTS, UNKEPT, sentence, said, themed, language, pressed, balloonOf, ownSelect, ENGINE_SHOWN, statusOf } from './helpers.mjs';
+import { CORNER, LOOK, renderIs, typed, COUNT_REQUESTS, UNKEPT, sentence, said, themed, language, pressed, balloonOf, ownSelect, ENGINE_SHOWN, statusOf } from './helpers.mjs';
 import { targetIds, same, chooseOnly, handStart } from './helpers_roll.mjs';
 import { KEPT, openedAnew, WORK, alike, keptFile, keptOf } from './helpers_keep.mjs';
 
@@ -105,7 +106,7 @@ step("auto-arrange's group holds its button and its three settings, in order; th
     console.log(`  (at ${width} px the bar has ${(await page.evaluate(BAR)).rows} rows)`);
   }
   await page.evaluate(themed('dark'));
-  await page.size(1600, 950);
+  await page.size(WINDOW.width, WINDOW.height);
 });
 
 step("auto-arrange's settings: on with a file, off without one and while a request runs; a number typed is made whole within its limits and the field lets go, so that Space plays; kept for the next visit; their balloons", async (page, context) => {
@@ -151,7 +152,7 @@ step("auto-arrange's settings: on with a file, off without one and while a reque
     const balloon = await balloonOf(page), want = await sentence(page, key);
     if (balloon !== want) throw new Error(`the balloon of ${key} says ${JSON.stringify(balloon)}, not ${JSON.stringify(want)}`);
   }
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   // kept by the browser, not with the work on the file: as they were after the page is loaded anew,
   // off until a file is open
   const kept = await page.evaluate("['safe', 'divisi-to', 'tracks-to'].map((name) => localStorage.getItem('strings-separator.' + name))");
@@ -189,17 +190,19 @@ step("a number field keeps the focus while an arrow key is held in it and steps 
     const [x, y] = await arrow(selector);
     const from = await valueOf(selector);
     await page.move(x, y);
-    await page.pause(0.3);
+    // (pressed as soon as the field is under the pointer, which shows its arrows: long before its balloon comes)
+    await page.evaluate(`until(() => document.querySelector(${JSON.stringify(selector)}).matches(':hover'), 5)`);
     await page.mouse('down', x, y);
     let during;
     try {
-      await page.pause(1);
+      await page.pause(1); // (held for a second: how long the arrow is held is what is tested)
       during = { value: await valueOf(selector), focused: await page.evaluate(FOCUSED) };
     } finally {
       if (leaveTo) await page.mouse('move', leaveTo[0], leaveTo[1]);
       await page.mouse('up', ...(leaveTo ?? [x, y]));
     }
-    await page.pause(0.2);
+    // (until the field has let the focus go, as it is to)
+    await page.evaluate(`until(() => document.activeElement !== document.querySelector(${JSON.stringify(selector)}), 5)`);
     return { from, during, after: await valueOf(selector), focused: await page.evaluate(FOCUSED) };
   }
   async function spacePlays(what) {
@@ -316,7 +319,7 @@ step('safe refuses auto-arrange on the Mozart sketch, whose usual choice sends n
   console.log(`  (the refusal: "${after.message}")`);
   for (const theme of ['dark', 'light']) {
     await page.evaluate(themed(theme));
-    await page.move(1595, 945);
+    await page.move(...CORNER);
     await context.shot(`auto-refused-${theme}`);
   }
   await page.evaluate(themed('dark'));
@@ -354,7 +357,7 @@ step('safe refuses on top of a piece auto-arranged, handled by hand and rendered
       throw new Error(`the refusal changed ${what}: ${JSON.stringify(before[what]).slice(0, 160)} -> ${JSON.stringify(after[what]).slice(0, 160)}`);
     }
   }
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('auto-refused-rendered');
   await autoSet(page, { safe: false });
 });
@@ -382,7 +385,7 @@ step('divisi extend to 2 and track extend to 5 with safe: auto-arrange is done, 
   console.log(`  (done: ${seen.instruments.join(', ')}; own divisi ${seen.own.map((value) => value || '-').join(', ')})`);
   for (const theme of ['dark', 'light']) {
     await page.evaluate(themed(theme));
-    await page.move(1595, 945);
+    await page.move(...CORNER);
     await context.shot(`auto-done-${theme}`);
   }
   await page.evaluate(themed('dark'));
@@ -430,7 +433,7 @@ step('with the lowest notes of the cello and the contrabass raised above notes o
       || after.message.includes('extend to')) throw new Error(`the refusal says "${after.message}" (${after.kind})`);
   if (after.undo || after.history !== 0 || after.rows.length !== 0 || after.work !== before.work) throw new Error(`after the refusal: ${after.rows.length} target rows, ${after.history} steps back, ↶ ${after.undo ? 'on' : 'off'}`);
   console.log(`  (the refusal: "${after.message}")`);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('auto-refused-range');
   // the ranges and the settings back to their defaults
   await page.click('#ranges');
@@ -495,7 +498,7 @@ step("auto-arrange keeps the lines of the sketch whole in its third and fourth b
   const instruments = await page.evaluate(`Object.fromEntries(separator.S.project.targets.map((target) => [target.id, target.instrument]))`);
   console.log(`  (bars 3 and 4: the middle line on ${instruments[lines['the middle line']]}, the bass on ${instruments[lines['the bass']]})`);
   await page.evaluate(rollOnBars(1, 6));
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('rules-lines');
   await page.click('#zoom-fit');
 });
@@ -551,7 +554,7 @@ step("doubling on, five targets: phrases go onto the tracks that rest as well, a
     return { id: note.id, targets: note.targets, colours: note.targets.map((id) => count(rgb(trackColor(S.project.targets.findIndex((one) => one.id === id) + 1, false)))) };
   })()`);
   if (looked.colours.some((found) => found === 0)) throw new Error(`the doubled note ${looked.id} on ${looked.targets} does not show both its tracks' colours: ${looked.colours}`);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('doubling-on');
   // the contrabass's doubling sub off: nothing doubled onto it, still onto the others
   await page.evaluate(typed(ownSelect(contrabass, 'doublingSub'), 'false'));
@@ -559,7 +562,7 @@ step("doubling on, five targets: phrases go onto the tracks that rest as well, a
   const off = await page.evaluate(DOUBLED);
   console.log(`  (the contrabass's doubling sub off: ${off.two} notes on more than one track; doubled onto ${JSON.stringify(off.onto)})`);
   if (off.onto[contrabass] || Object.keys(off.onto).length === 0 || off.marked !== off.two) throw new Error(`the contrabass's doubling sub off: ${JSON.stringify(off)}`);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('doubling-contrabass-sub-off');
   await page.click('#zoom-fit');
   await page.click('#doubling');
@@ -573,7 +576,7 @@ step('after auto-arrange the render says which divisi would seat the notes that 
   const arranged = await page.evaluate(NOW);
   if (!(arranged.overflow.short > 0) || arranged.overflow.divisiHint !== 2 || !arranged.message.includes(hint)) throw new Error(`after auto-arrange: ${JSON.stringify(arranged)}`);
   console.log(`  (after auto-arrange: "${arranged.message}")`);
-  await page.move(1595, 945);
+  await page.move(...CORNER);
   await context.shot('hint-said');
   // the piece's divisi at 2: every note seated, and the hint not said
   await page.evaluate(typed('#divisi', 2));
@@ -622,7 +625,7 @@ step("work kept with a render by another engine than the one chosen for the file
     await page.evaluate(KEPT);
     if (!fs.readFileSync(keptFile(key)).equals(bytes)) throw new Error(`opening wrote what is kept (${earlier ? `with a render by ${earlier}` : 'by version 1'}): ${fs.readFileSync(keptFile(key), 'utf8').slice(0, 200)}`);
     if (earlier === 'deal') {
-      await page.move(1595, 945);
+      await page.move(...CORNER);
       await context.shot('engine-changed');
     }
     await pressed(page, '#render');

@@ -46,14 +46,14 @@
 
 ### 연구 환경(`research/`)의 패키지
 
-`research/pyproject.toml`에 적힌 것들입니다. 버전은 `research/uv.lock`에 있습니다. `train` 묶음은 평소에는 설치되지 않고, 6단계에서 학습할 때 `--group train`으로 설치합니다.
+`research/pyproject.toml`에 적힌 것들입니다. 버전은 `research/uv.lock`에 있습니다. `train` 묶음은 평소에는 설치되지 않고, 신경망을 학습할 때 `--group train`으로 설치합니다.
 
 | 무엇 | 어디에 쓰나 | 라이선스 | 묶음 |
 |---|---|---|---|
 | NumPy, mido | 프로그램과 같음(위의 표) | BSD-3-Clause, MIT | 기본 |
 | pytest | `research/`의 테스트 | MIT | dev |
 | partitura | 악보 읽기를 두 번째 방법으로 견주어 보는 데 | Apache-2.0 | dev |
-| PyTorch (torch) | 학습(6단계) | BSD-3-Clause (배포 파일이 밝힌 것 전체: Apache-2.0, Apache-2.0 WITH LLVM-exception, BSD-2-Clause, BSD-3-Clause, BSL-1.0, MIT) | train |
+| PyTorch (torch) | 학습 | BSD-3-Clause (배포 파일이 밝힌 것 전체: Apache-2.0, Apache-2.0 WITH LLVM-exception, BSD-2-Clause, BSD-3-Clause, BSL-1.0, MIT) | train |
 | ONNX (onnx) | 학습한 모델을 파일로 내보냄 | Apache-2.0 | train |
 | onnxscript | torch가 모델을 내보낼 때 씀 | MIT | train |
 | ONNX Runtime (onnxruntime) | 내보낸 모델을 확인 (프로그램과 같음) | MIT | train |

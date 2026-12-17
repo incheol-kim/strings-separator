@@ -19,7 +19,3 @@
 *.pdf binary
 # the manuals as they are passed on: made from docs/manual-source/, their pictures inside (no line-by-line comparison)
 docs/manual*.html -diff linguist-generated
-
-# The owner's own notes and files are kept byte for byte, whatever their line endings.
-human-review/** -text
-resources/** -text

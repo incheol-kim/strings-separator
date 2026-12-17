@@ -1,5 +1,5 @@
-# The research side of the Strings Separator: fetching the training scores, making the training
-# data from them, scoring an engine, and (stage 6) training. Nobody who only uses the program needs
+# The research side of the Strings Separator: fetching the training scores, making the training data
+# from them, scoring an engine, and training the network. Nobody who only uses the program needs
 # this environment; it is made by `uv sync` in this folder. What is fetched goes into data/ and what
 # a run writes into runs/ (neither is in git); README.md says where each source comes from and under
 # which licence.
@@ -19,7 +19,7 @@ dev = [
     "pytest>=8,<10",   # MIT
     "partitura",       # reads MusicXML a second way, to cross-check our own reader (Apache-2.0)
 ]
-# Training only (stage 6): about 3 GB, so it is not installed unless asked for with --group train.
+# Training only: about 3 GB, so it is not installed unless asked for with --group train.
 train = [
     "torch>=2.6",        # BSD-3-Clause
     "onnx>=1.17",        # the trained model as a file the program reads (Apache-2.0)
