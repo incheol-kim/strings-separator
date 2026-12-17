@@ -69,7 +69,7 @@ PROGRAM = re.compile(r"research/(?:pyproject\.toml|[^/]+\.py|lab/.+\.py|tests/.+
 PROGRAMS_FOLDERS = ("docs", "src", "web")  # every text file in them, at any depth (not through __pycache__)
 TEXT = (".py", ".md", ".js", ".mjs", ".html", ".css", ".json", ".toml", ".txt")
 BUILT_MANUAL = re.compile(r"manual(\.[a-z]{2})?\.html")  # (in docs/)
-TEST_OR_TOOL = re.compile(r"tests/[^/]+\.py|web-tests/[^/]+\.js|tools/dev/[^/]+\.py|tools/dev/.+\.mjs")
+TEST_OR_TOOL = re.compile(r"tests/[^/]+\.py|web-tests/[^/]+\.js|tools/dev/[^/]+\.py|tools/dev/.+\.mjs|tools/dev/.+\.html")
 
 
 def kinds_holding(name: str) -> tuple[str, ...]:
@@ -218,6 +218,7 @@ def test_the_kinds_that_hold_a_file_follow_its_place():
                         ("research/lab/guard.py", program), ("research/pyproject.toml", program),
                         ("tests/test_server.py", code), ("web-tests/mix.test.js", code), ("tools/dev/browser.mjs", code),
                         ("tools/dev/smoke/hand.mjs", code), ("tools/dev/pin_separation.py", code),
+                        ("tools/dev/demo_stage.html", code),
                         ("docs/manual.html", ()), ("docs/manual.en.html", ()), ("samples/x.mid", ()), ("uv.lock", ()),
                         ("tests/pinned/rules.json", ()), ("src/strings_separator/__pycache__/cli.cpython-312.py", ()),
                         ("research/data/x.json", ())):
