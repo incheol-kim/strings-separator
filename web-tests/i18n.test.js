@@ -5,7 +5,8 @@
 //   - in a script, a literal call in single quotes: t('open'), t('opened', { name })
 //   - in a script, a family put together where it is used: t(`theme.to.${to}`) names every key
 //     that begins with "theme.to."
-//   - in the HTML, an attribute: data-i18n="open", data-i18n-html, data-i18n-placeholder, data-tip
+//   - in the HTML, an attribute: data-i18n="open", data-i18n-html, data-i18n-placeholder, data-i18n-label
+//     (the name a screen reader says of a control drawn as a sign), data-tip
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
@@ -593,13 +594,22 @@ test('every key the page names is in the list, and every key of the list is name
   const html = htmlNames().map(read).join('\n');
   const scripts = scriptNames().map(read).join('\n');
   const named = new Set();
-  for (const found of html.matchAll(/data-(?:i18n|i18n-html|i18n-placeholder|tip)="([^"]+)"/g)) named.add(found[1]);
+  for (const found of html.matchAll(/data-(?:i18n|i18n-html|i18n-placeholder|i18n-label|tip)="([^"]+)"/g)) named.add(found[1]);
   for (const found of scripts.matchAll(/\bt\(\s*'([^']+)'/g)) named.add(found[1]);
   for (const key of named) assert.ok(key in TEXT.ko, `the page names '${key}', which is not in the list`);
   // keys that are put together where they are used: t(`family.${…}`)
   const families = [...scripts.matchAll(/\bt\(\s*`([a-z.-]+\.)\$\{/g)].map((found) => found[1]);
   for (const key of Object.keys(TEXT.ko)) {
     assert.ok(named.has(key) || families.some((family) => key.startsWith(family)), `'${key}' is in the list and nowhere in the page`);
+  }
+});
+
+test('the controls drawn as signs have names in the three languages, and the page names each', () => {
+  const html = read('index.html');
+  for (const [id, key] of [['play', 'label.play'], ['stop', 'label.stop'], ['zoom-out', 'label.zoom-out'],
+                           ['zoom-in', 'label.zoom-in'], ['language', 'label.language']]) {
+    assert.match(html, new RegExp(`id="${id}"[^>]*data-i18n-label="${key}"`), id);
+    for (const language of ['ko', 'en', 'ja']) assert.ok(TEXT[language][key].trim(), `${language} ${key}`);
   }
 });
 

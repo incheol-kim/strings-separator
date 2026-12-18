@@ -16,6 +16,12 @@ def test_every_sentence_is_in_three_languages_with_the_same_blanks():
         assert blanks[0] == blanks[1] == blanks[2], key
 
 
+def test_a_name_before_its_sentence_is_followed_by_the_same_colon_in_every_language():
+    for key, sentences in TEXT.items():
+        for sentence in sentences:
+            assert not sentence.startswith("{name}："), key  # "{name}: " as every other sentence writes it
+
+
 def test_say_fills_the_blanks():
     assert say("file.cannot_read", "en", name="a.mid", why="gone") == "a.mid: cannot be read (gone)"
 

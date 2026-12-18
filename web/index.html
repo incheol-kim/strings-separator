@@ -11,7 +11,7 @@
 </head>
 <body>
 <!-- The words of the page are in i18n.js, in Korean, English and Japanese; app.js puts them in. An
-     element says which it shows: data-i18n (its text), data-i18n-placeholder, data-tip (its help
+     element says which it shows: data-i18n (its text), data-i18n-placeholder, data-i18n-label (the name a screen reader says of a control drawn as a sign), data-tip (its help
      balloon). A control whose work comes later is here, in its place, switched off (disabled)
      until the part of the page that does its work switches it on. -->
 <header id="controls">
@@ -61,8 +61,8 @@
     <button id="redo" data-tip="tip.redo" disabled>↷</button>
   </div>
   <div class="group" id="g-play">
-    <button id="play" data-tip="tip.play" disabled>▶</button>
-    <button id="stop" data-tip="tip.stop" disabled>■</button>
+    <button id="play" data-tip="tip.play" data-i18n-label="label.play" disabled>▶</button>
+    <button id="stop" data-tip="tip.stop" data-i18n-label="label.stop" disabled>■</button>
     <span id="clock">0:00.0</span>
     <label data-tip="tip.volume"><span data-i18n="volume"></span> <input id="volume" type="range" min="0" max="1" step="0.01" value="0.7" disabled></label>
     <span class="listen">
@@ -94,12 +94,12 @@
     <button id="cancel" data-i18n="cancel" data-tip="tip.cancel" disabled></button>
   </div>
   <div class="group" id="g-right">
-    <select id="language" data-tip="tip.language"></select>
+    <select id="language" data-tip="tip.language" data-i18n-label="label.language"></select>
     <label data-tip="tip.tips"><input id="tips" type="checkbox" checked> <span data-i18n="tips"></span></label>
     <button id="theme"></button>
-    <button id="zoom-out" data-tip="tip.zoom-out" disabled>−</button>
+    <button id="zoom-out" data-tip="tip.zoom-out" data-i18n-label="label.zoom-out" disabled>−</button>
     <button id="zoom-fit" data-i18n="zoom.fit" data-tip="tip.zoom-fit" disabled></button>
-    <button id="zoom-in" data-tip="tip.zoom-in" disabled>+</button>
+    <button id="zoom-in" data-tip="tip.zoom-in" data-i18n-label="label.zoom-in" disabled>+</button>
   </div>
 </div>
 

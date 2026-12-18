@@ -14,7 +14,7 @@ You play a string arrangement on a keyboard into a few MIDI tracks, and Strings 
 
 ## Getting started
 
-**Download.** Get the [Strings Separator 0.0.1 zip file](https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.1.zip) (about 50 MB), unzip it and run `run.bat` in the unzipped folder (double-clicking it works too). Other versions, and what changed in each, are listed under [Releases](https://github.com/incheol-kim/strings-separator/releases).
+**Download.** Get the [Strings Separator 0.0.2 zip file](https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.2.zip) (about 63 MB), unzip it and run `run.bat` in the unzipped folder (double-clicking it works too). Other versions, and what changed in each, are listed under [Releases](https://github.com/incheol-kim/strings-separator/releases).
 
 The first time you run it, [uv](https://docs.astral.sh/uv/) downloads Python and the packages the program needs; this is the only time the network is used. If uv isn't installed, `run.bat` shows you the command that installs it.
 
@@ -185,7 +185,7 @@ node tools/dev/page_smoke.mjs --shots=temp/shots      the page's smoke test: goe
 
 ## Not yet confirmed
 
-- The program has been run on one Windows (x64) computer and one Apple Silicon Mac (M5, macOS 26 Tahoe) only. On that Mac, `./run.sh`, the page, both engines, `./kill.sh` and Ctrl+C all worked, and the Python tests passed (one test, of a `.bat` file, is skipped on a Mac). It has not been tried on a Mac without uv, an Intel Mac, macOS 13 or older, Linux, or Windows on ARM64.
+- The program has been run on one Windows (x64) computer and one Apple Silicon Mac (M5, macOS 26 Tahoe) only. On that Mac, `./run.sh`, the page, both engines, `./kill.sh` and Ctrl+C all worked, and the Python tests passed (the tests that run only on Windows are skipped on a Mac). It has not been tried on a Mac without uv, an Intel Mac, macOS 13 or older, Linux, or Windows on ARM64.
 - That an Intel Mac, or macOS 13 or older, installs without the neural network is known only from the install conditions (for an Intel Mac, also from the package list uv works out from them) and from tests that pretend ONNX Runtime is missing.
 - The page has been checked in Edge and Chrome on Windows (the automatic smoke test ran in Edge) and used in Safari and Naver Whale on the Mac above. It has not been checked in Firefox.
 - On the computer the program was made on, the neural network engine gives exactly the results pinned in the tests. On a computer with a different processor, tiny differences in the arithmetic may place a few notes differently (there the tests accept differences of up to 1% of a piece's notes, and on the Mac above they passed that way).

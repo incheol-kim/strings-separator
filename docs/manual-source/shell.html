@@ -316,7 +316,8 @@ for (const figure of document.querySelectorAll('.frames')) {
 // which is shown at its own size beside pictures shown smaller). Such a picture keeps its alt as its name, so
 // that a reader hears what it shows; what pressing it does is its description (#opens-larger, never shown,
 // which holds the manual's word for it). The overlay closes with Escape (the browser's own), the close button,
-// or a press outside it, and the picture it was opened from has the focus again. Without this script the
+// or a press outside its box (a press on its band or its picture leaves it open), and the picture it was opened
+// from has the focus again. Without this script the
 // pictures are only shown, as they were.
 const larger = document.getElementById('larger');
 const largerPicture = larger.querySelector('img');
@@ -358,7 +359,13 @@ for (const picture of pictures) {
   });
 }
 larger.querySelector('.close').addEventListener('click', () => larger.close());
-larger.addEventListener('click', (event) => { if (event.target === larger) larger.close(); });
+// (a press on the backdrop is a click on the dialog itself, and so is one on its band above the picture: only a
+// press outside the dialog's box closes it)
+larger.addEventListener('click', (event) => {
+  const box = larger.getBoundingClientRect();
+  const outside = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+  if (outside) larger.close();
+});
 larger.addEventListener('close', () => {
   largerPicture.removeAttribute('src');
   openedFrom?.focus({ preventScroll: true });

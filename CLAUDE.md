@@ -50,7 +50,9 @@ uv run strings-separator render f.mid --safe --auto-divisi-extend-to 2 --auto-tr
                                        auto-arrange's settings (automatic targets only); --safe fails, writing nothing, while a note would go to other
 uv run strings-separator render f.mid --engine model|rules|deal
                                        the engine that renders and auto-arranges (without it the program's, rules); when the
-                                       model cannot be used the rules render and one line on stderr says why
+                                       model cannot be used the rules render: on stderr the model's own line says what is
+                                       wrong with it (once a run), then one line says the rules rendered; a model that
+                                       fails while it scores a file says so in a line each time, and that file is the rules'
 uv run python tools/dev/make_sketches.py
                                        make samples/sketches/ again from samples/sketches.json
 uv run python tools/dev/pin_separation.py --engine rules|deal|model
@@ -85,7 +87,8 @@ node tools/dev/manual_shots.mjs [--lang=ko|en|ja|all] [--out=temp/manual-shots] 
                                        take the manual's pictures from the page itself: every picture that
                                        docs/manual-source/shots.json names, into <out>/<lang>/<name>.webp with their
                                        sizes in <out>/<lang>/index.json; it starts its own server as the smoke test does
-                                       and ends it (a window of 1600 × 900, the dark theme); --lang: all (the default)
+                                       and ends it (a window of 1600 × 900, the dark theme, the program's version blanked,
+                                       as the demo GIF's); --lang: all (the default)
                                        takes the three; --only: those pictures (their scenes run whole); --list: the
                                        names in order, nothing started; a picture not taken is named, with why, and the
                                        tool ends with status 1 (about a minute a language in the balanced power mode)
@@ -108,8 +111,8 @@ uv run python tools/dev/build_manual.py [--only ko|en|ja] [--shots FOLDER]
 uv run python tools/dev/set_version.py <version>
                                        write a new version (three numbers, as 0.0.2) into pyproject.toml and the three
                                        READMEs, where it stands as a version (127.0.0.1 stays), then print what is left
-                                       by hand: the lock files, the pictures and the manuals, the release's notes, the
-                                       zip's size in the READMEs, the tests
+                                       by hand: the lock files, the manuals (their pictures show no version), the
+                                       release's notes, the zip's size in the READMEs, the tests
 uv run --project research pytest research/tests -q
                                        the research tests (they need no fetched data)
 ```
@@ -159,28 +162,44 @@ when they are built).
 
 ## Layout
 
-- `src/strings_separator/`: the package. `midi_io.py` reads and writes MIDI, `tempo.py`, `meter.py`,
-  `instruments.py`, `notes.py` which notes are music, `project.py` the state of a piece of work,
+- `src/strings_separator/`: the package. `midi_io.py` reads and writes MIDI (a file by its path
+  only when it is a file of at most `LARGEST_FILE` bytes: `read_midi_file`; a track's name read as
+  UTF-8, CP949, CP932 or Latin-1, told apart by its bytes; a time signature of no beats or of a
+  denominator above 128 and a tempo of 0 read as none; a meta event mido cannot decode passed over,
+  the file's own bytes still the ones written back), `tempo.py`, `meter.py`, `instruments.py` (the
+  instrument a track's name plainly says, Japanese words too), `notes.py` which notes are music,
+  `project.py` the state of a piece of work,
   `naming.py` the names of saved files, `separate/` the engines (`__init__.py` `separate`, the engine
   that renders and the divisi hint; `prepare.py` the notes as the computation takes them, legato and
   pedal, and the chords; `decode.py` the search: the rules engine's, the one the program renders with,
   and the model engine's, the same search with the network's two terms added; `rules.py` its terms
   and `rules.json` the rules engine's fitted weights; `features.py` each note's input to the network,
   the same function for training and the program; `model.py` the trained model read with ONNX Runtime
-  (CPU, one thread), its scores, and why it cannot be used when it cannot (then the rules render);
+  (CPU, one thread), its scores, and why it cannot be used when it cannot (then the rules render),
+  said on the terminal through `logging`, once a model file, and with each failure while it scores;
   `doubling.py` a resting track playing a phrase along; `auto.py` auto-arrange and its three
   settings; `deal.py` the dealing engine, kept to compare with; `report.py` what went to other and
   why; `progress.py` where the engines are, written for a watcher, and the stop it may ask for,
   which does nothing when nobody watches), `sketch.py` merges the parts of a piece into a sketch
-  with its answers, `cli.py` the command line (with `serve`), `server.py` the server of the page
-  (standard library only; keeps nothing in memory between requests, but a render or auto-arrange
-  that carries a `job` name is held in `server.jobs` while it runs, so that it can be asked how far
-  it is and stopped; it answers HTTP/1.1 and keeps a browser's connections: closing each one itself
-  left its loopback ports waiting, which now and then cost the browser a connect; a connection the
-  other side breaks while an answer is written or while it waits for the next request ends there
-  quietly, with no traceback; anywhere else a ConnectionError is a fault like any other: one the
-  program's own code raises in a POST is answered with 500), `messages.py` its sentences in three
-  languages, `userdata.py` the user's folder: the work state of each file.
+  with its answers, `cli.py` the command line (with `serve`; `render` writes over no file its run
+  reads, and writes each result whole, through a `.part` beside it), `server.py` the server of the
+  page (standard library only; keeps nothing in memory between requests, but a render or
+  auto-arrange that carries a `job` name is held in `server.jobs` while it runs, so that it can be
+  asked how far it is and stopped; it answers HTTP/1.1 and keeps a browser's connections: closing
+  each one itself left its loopback ports waiting, which now and then cost the browser a connect; a
+  connection the other side breaks while it waits for a request, while its request line and headers
+  are read, or while an answer is written ends there quietly, with no traceback; anywhere else a
+  ConnectionError is a fault like any other: one the program's own code raises in a POST is answered
+  with 500, and so is a ValueError, KeyError or TypeError raised inside the engines, while what a
+  request itself gets wrong is a 400; every answer says `Cache-Control: no-store`,
+  `X-Frame-Options: DENY` and `Content-Security-Policy: frame-ancestors 'none'`; what a refused
+  request sends is read for two seconds and a MiB at most; a file opened by its path is read by
+  `midi_io.read_midi_file`, and a save folder or name pasted with its quotes is taken without them;
+  a POST /api/quit from this computer ends it after its answer (kill.bat asks so); off Windows it
+  takes a port again at once while the connections of the server before it wait out their
+  TIME_WAIT: `_reuse_address`, SO_REUSEADDR, which on Windows would let two servers share a port),
+  `messages.py` its sentences in three languages, `userdata.py` the user's folder: the work state of
+  each file.
 - `web/`: the page, plain ES modules (and `theme.js`, a classic script that sets the theme before
   anything is drawn), no build step. Pure (no document; Node tests them): `state.js` the rules of
   the page's state (the targets and their own settings, the hand on notes, undo, what the roll
@@ -197,10 +216,12 @@ when they are built).
   of it as what is drawn (places, stems, beams, rests, signs), `progress.js` how far a render or
   auto-arrange is (a job's name, the sentence and the bar of the server's answer, the time that
   remains, when Cancel is on, whether an answer still applies, when a stop is asked again).
-  Touching the page: `app.js` the state, the start, the controls, the progress bar and Cancel, and
-  the time axis, `rows.js` the track rows (with a viola's clef button), `roll.js` the piano roll's
-  pane, `score.js` the score pane (its staves worked out and kept), `score_view.js` the staves drawn
-  with Bravura (on the canvas it is handed, so that Node tests it on a stand-in), `choosing.js` the
+  Touching the page: `app.js` the state, the start, the controls (the names of those drawn as signs,
+  for screen readers), the progress bar and Cancel (the message line busy for screen readers while a
+  request is watched), and the time axis, `rows.js` the track rows (with a viola's clef button),
+  `roll.js` the piano roll's pane, `score.js` the score pane (its staves worked out and kept),
+  `score_view.js` the staves drawn with Bravura (on the canvas it is handed, so that Node tests it on
+  a stand-in), `choosing.js` the
   gestures that choose notes, `menu.js` the menu of the chosen notes (its entries in the page's
   language, as every sentence) and the hand's keys, `hand.js` the hand and undo, `keeping.js` the
   work on a file kept between visits, `panels.js` the source and range panels, `playing.js` the
@@ -262,9 +283,10 @@ when they are built).
   folder in the tool's temporary folder, the copies of the samples and a first visit) and what
   several groups use (`helpers.mjs`, with `holding`, which holds a function of the page, such as a
   request to the server, until the step lets it go; `helpers_roll.mjs` choosing and the menu;
-  `helpers_keep.mjs` the work kept); `manual_shots.mjs` (the manual's pictures) and `build_manual.py`
-  (the manuals); `demo_gif.mjs` (the GIF that introduces the program) with `demo_stage.html` (the
-  stage its frames are drawn on); `set_version.py` (a new version).
+  `helpers_keep.mjs` the work kept); `manual_shots.mjs` (the manual's pictures; its `UNVERSIONED`,
+  which the demo GIF's tool takes too, blanks the program's version in them, its place kept) and
+  `build_manual.py` (the manuals); `demo_gif.mjs` (the GIF that introduces the program) with
+  `demo_stage.html` (the stage its frames are drawn on); `set_version.py` (a new version).
 - `research/`: the training data, the score sheet, training and the fits, in a uv environment of its
   own (`research/pyproject.toml`; PyTorch only in its `train` group). `lab/` the modules its commands
   use (`fetch`, `musicxml` our MusicXML reader, `strings` instruments from part names, `corpus` the
@@ -301,9 +323,9 @@ when they are built).
 
 ## Rules
 
-- **The original MIDI file is never overwritten**, and the source tracks are written back byte for
-  byte. Notes are never moved, trimmed, quantized, merged or dropped: a target note has the start,
-  length and velocity of its source note.
+- **The original MIDI file is never overwritten** (nor, by `render`, any other file its run reads),
+  and the source tracks are written back byte for byte. Notes are never moved, trimmed, quantized,
+  merged or dropped: a target note has the start, length and velocity of its source note.
 - **Nothing leaves the computer.** The server listens on 127.0.0.1 only; rendering and saving use
   no network. The network is used when uv installs, and in `research/` to fetch training data.
 - **Licences.** What is shipped (the program's code, its libraries, the model, the SoundFont,
@@ -312,7 +334,8 @@ when they are built).
   supply code or data. A tool that only runs for research or training and is not shipped (in
   `research/`: PyTorch's own dependencies such as typing_extensions under PSF-2.0, and NVIDIA's CUDA
   libraries under NVIDIA's terms) needs only to allow that use. Whatever comes in, shipped or not, is
-  entered in `docs/licenses.md` (`tests/test_licences.py` checks the packages).
+  entered in `docs/licenses.md` (`tests/test_licences.py` checks the packages); ffmpeg, which only
+  the demo GIF's tool calls on the computer it runs on, is not.
 - **Rendering has no randomness**: the same input and settings (and model file) give the same result.
 - **A stop leaves nothing behind**: a render or auto-arrange stopped through its `job` leaves by
   `progress.Stopped`, which no `except` on the engines' paths may catch, and the page lays nothing
@@ -395,8 +418,9 @@ when they are built).
   and building. The pictures are taken of copies of the samples on a server of the tool's own and show
   no path of the computer they were taken on: a save folder is shown as `C:\Music\strings`, and a
   picture whose page still shows a path of the home folder, the temporary folder or the repository is
-  not taken. A manual holds each picture once: its overlay, where a picture shown smaller than it is
-  opens at its own size, borrows the picture pressed.
+  not taken. Nor do they show the program's version (its label blanked, its place kept), so that a new
+  version alone calls for no new pictures. A manual holds each picture once: its overlay, where a
+  picture shown smaller than it is opens at its own size, borrows the picture pressed.
 - **The version is changed with `tools/dev/set_version.py` only**, then what it prints is done.
 - **Every rule of the page lives in a pure module** (`state.js`, `mix.js`, `geometry.js`,
   `soundfont.js`, `i18n.js`, `notation.js`, `engrave.js`, `progress.js`) with a Node test; the code
@@ -440,7 +464,15 @@ The program was made and tested on Windows; most of these hold on any computer.
   Windows `run.sh` was tried only in Git Bash (`--version`), which has neither `lsof` nor `ss`. Both
   kill scripts go by the server's own answer (`Server: strings-separator/…`) and by nothing else, end
   the server's process only (not what it started, such as a browser), and `kill.sh` refuses to work
-  without curl.
+  without curl. kill.bat first asks the server to end itself (POST /api/quit), so that the window
+  run.bat started closes by itself, and ends it outright when it does not (a server that does not
+  know the request answers no `"ending": true`; one that says so and still listens on its port after
+  10 s: a process that no longer does may be another program that Windows gave the server's number,
+  and is left, the server said to have ended); kill.sh sends SIGINT, as Ctrl+C does. Off Windows the
+  server takes its port again at once (`server._reuse_address`): on that Mac a server ended with
+  Ctrl+C while the page was open, or with `./kill.sh`, and started again at once took the same port,
+  and the test that binds again passed there (on Windows only the rule's value for macOS and Linux is
+  tested; that test is skipped).
 - When a Python script prints Korean to a console that is not UTF-8, set `PYTHONUTF8=1`.
 
 ## What nobody has confirmed
@@ -450,10 +482,10 @@ for the people who use the program ("Not yet confirmed").
 
 - The program has been run on one Windows (x64) computer and one Apple Silicon Mac (M5, macOS 26
   Tahoe, uv already installed) only. On that Mac, `./run.sh`, the page, both engines, `./kill.sh` and
-  Ctrl+C all worked, and the Python tests passed (one, of a `.bat` file, is skipped on a Mac; in a
-  folder unzipped from a zip the test of the files' names is skipped too, since it needs the
-  repository's list of files). It has not been tried on a Mac without uv, an Intel Mac, macOS 13 or
-  older, Linux, or Windows on ARM64.
+  Ctrl+C all worked, and the Python tests passed (those that run only on Windows are skipped on a
+  Mac; in a folder unzipped from a zip the test of the files' names is skipped too, since it needs
+  the repository's list of files). It has not been tried on a Mac without uv, an Intel Mac, macOS 13
+  or older, Linux, or Windows on ARM64.
 - That an Intel Mac, or macOS 13 or older, installs without the neural network (and separates with
   the rules) is known only from the install conditions in `pyproject.toml` (for an Intel Mac, also
   from the packages uv works out from them) and from tests that pretend ONNX Runtime is missing.

@@ -6,7 +6,7 @@
  "qs-5": "The bar and the message line after [Save] ([Save] framed): the message line, framed, says the path of the file saved",
  "window": "The whole window with a piece auto-arranged, its parts framed and numbered in a margin at the left: 1 the bar of controls, 2 the message line, 3 the track rows, 4 the piano roll, 5 the score",
  "light": "The same window in the light theme, without marks",
- "menu": "The bar of controls alone, its groups framed and numbered: 1 the file, 2 source tracks, 3 the piece's settings, 4 auto-arrange, 5 the engine and Render, 6 the hand, 7 playing, 8 saving, 9 the program's name and version",
+ "menu": "The bar of controls alone, its groups framed and numbered: 1 the file, 2 source tracks, 3 the piece's settings, 4 auto-arrange, 5 the engine and Render, 6 the hand, 7 playing, 8 saving, 9 the program's name (its version's place left blank) and the GitHub mark",
  "message": "The bar and the message line while play waits for the SoundFont: 1 the message line (what auto-arrange said), 2 the sound's status (the SoundFont loading)",
  "row-source": "A source track's row, numbered: 1 its number, 2 'by name', 3 its instrument, 4 use, 5 remove, 6 mute, 7 solo, 8 its volume, 9 view",
  "row-target": "A target track's row, numbered: 1 its number, 2 its instrument, 3 delete, mute, solo, its volume and view, 4 its own divisi, doubling main and doubling sub",

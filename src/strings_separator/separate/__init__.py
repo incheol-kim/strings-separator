@@ -20,7 +20,7 @@ its doubling asks of a phrase a resting track would play along both the rules' c
 the same scores; else the rules' condition alone. When the model cannot be used (missing, broken, of another input,
 its weights not fitted, or no ONNX Runtime: `model.program_engine`), and for a piece it fails while it scores
 (`model.Failed`: ONNX Runtime's error, or a number that is not finite), it is "rules", and the Separation says so;
-`model_problem` says why.
+`model_problem` says why, and the terminal is told what was found (`model.log`: once a file, and every failure).
 """
 
 from dataclasses import dataclass, replace
@@ -138,7 +138,8 @@ def separate(doc: Document, state: ProjectState, *, engine: str = DEFAULT_ENGINE
         progress.check()
         try:
             terms = terms_of(trained, prep, state)
-        except model.Failed:  # (a stop asked while the network reads is no failure: `progress.Stopped` leaves)
+        except model.Failed as failed:  # (a stop asked as the network reads is no failure: `progress.Stopped` leaves)
+            model.said_failed(failed)
             engine, trained, terms = "rules", None, {}
         progress.phase("search", len(prep.chords))
         decoded = _decode(prep, state, **terms) if width is None else _decode(prep, state, width=width, **terms)

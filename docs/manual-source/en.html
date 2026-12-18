@@ -120,7 +120,7 @@ close: Close
   <li><strong>Editing by hand.</strong> <span class="key">Reset fixed</span>, <span class="key">Reset deleted</span>, undo <span class="key">↶</span> and redo <span class="key">↷</span> (<a href="#hand">Editing by hand and undo</a>).</li>
   <li><strong>Playing.</strong> <span class="key">▶</span>, <span class="key">■</span>, the time, Volume, Listen and Sound (<a href="#listen">Listening</a>).</li>
   <li><strong>Saving.</strong> The file name, the folder, incremental, Include deleted and <span class="key">Save</span> (<a href="#save">Saving</a>).</li>
-  <li><strong>Name and version.</strong> At the right end of the bar. The number next to the name is the version you are running. Click the GitHub mark beside it to open the program's repository in a new tab.</li>
+  <li><strong>Name and version.</strong> At the right end of the bar. The number next to the name is the version you are running (this manual's pictures leave its place blank). Click the GitHub mark beside it to open the program's repository in a new tab.</li>
 </ol>
 <p>A control you can't use at the moment is dimmed and off. <span class="key">Render</span>, for example, is off while nothing has changed since the last render. When <span class="key">Save</span> is off and Tips is on, rest the pointer on it to see why.</p>
 
@@ -331,7 +331,7 @@ close: Close
 <p>Each target track has two settings of its own for this. <strong>doubling main</strong> says whether other tracks may play this track's notes along with it, and <strong>doubling sub</strong> whether this track, while it rests, may play other tracks' notes along with them. "(global off)" means it follows the piece's doubling.</p>
 
 <h3>pedal</h3>
-<p>This setting is for source tracks you recorded on a piano using the sustain pedal. Taken at the lengths you played, the notes of such a track come out shorter than you meant: a note should end where, after your hand has left the key, the pedal is lifted too. When pedal is on, the computation reads the notes that way (if the same key is struck again before the pedal is lifted, the note ends there). More notes then sound together, which changes what divisi counts. The saved notes keep their lengths. When you open a file that uses the sustain pedal, the message line suggests switching pedal on.</p>
+<p>This setting is for source tracks you recorded on a piano using the sustain pedal. Taken at the lengths you played, the notes of such a track come out shorter than you meant: each note should be taken to end where, after your hand has left the key, the pedal is lifted too. When pedal is on, the computation reads the notes that way (if the same key is struck again before the pedal is lifted, the note ends there). More notes then sound together, which changes what divisi counts. The saved notes keep their lengths. When you open a file that uses the sustain pedal, the message line suggests switching pedal on.</p>
 
 <!-- ============================================================================================ -->
 <h2 id="roll">Piano roll</h2>
@@ -651,7 +651,7 @@ uv run strings-separator render "*.mid" --out-dir results
 </table></div>
 <ul>
   <li>The three auto-arrange settings work only when <code>--targets</code> is left out or is <code>auto</code>, and a target track's own settings only when <code>--targets</code> lists the tracks. Used any other way, the command touches no file and ends with exit code 2.</li>
-  <li>If you ask for <code>--engine model</code> and the neural network can't be used, the rules separate the notes, and one line says why.</li>
+  <li>If you ask for <code>--engine model</code> and the neural network can't be used, the rules separate the notes. A line first says what is wrong with the model (once per run), then another says that the rules separate the notes instead. If the network fails while working on a file, the rules separate that file, and a line says so each time it fails.</li>
   <li>Fixing and deleting notes by hand is done on the page only.</li>
 </ul>
 
@@ -685,7 +685,7 @@ kill.bat 5959            <span class="what">stops the server on that port (you c
 
 <h3>Not yet confirmed</h3>
 <ul>
-  <li>The program has been run on one Windows (x64) computer and one Apple Silicon Mac (M5, macOS 26 Tahoe) only. On that Mac, <code>./run.sh</code>, the page, both engines, <code>./kill.sh</code> and <kbd>Ctrl</kbd>+<kbd>C</kbd> all worked, and the Python tests passed (one test, of a <code>.bat</code> file, is skipped on a Mac). It has not been tried on a Mac without uv, an Intel Mac, macOS 13 or older, Linux, or Windows on ARM64.</li>
+  <li>The program has been run on one Windows (x64) computer and one Apple Silicon Mac (M5, macOS 26 Tahoe) only. On that Mac, <code>./run.sh</code>, the page, both engines, <code>./kill.sh</code> and <kbd>Ctrl</kbd>+<kbd>C</kbd> all worked, and the Python tests passed (the tests that run only on Windows are skipped on a Mac). It has not been tried on a Mac without uv, an Intel Mac, macOS 13 or older, Linux, or Windows on ARM64.</li>
   <li>That an Intel Mac, or macOS 13 or older, installs without the neural network is known only from the install conditions and from tests that pretend ONNX Runtime is missing.</li>
   <li>The page has been checked in Edge and Chrome on Windows and used in Safari and Naver Whale on the Mac above. It has not been checked in Firefox.</li>
   <li>On the computer the program was made on, the neural network engine gives exactly the results pinned in the tests. On a computer with a different processor, tiny differences in the arithmetic may place a few notes differently.</li>

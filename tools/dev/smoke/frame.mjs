@@ -184,6 +184,26 @@ step('three languages, and a dark and a light theme', async (page, context) => {
   await page.click('#theme');
 });
 
+step("the controls drawn as signs have names a screen reader says, in the page's language", async (page) => {
+  const ids = { play: 'label.play', stop: 'label.stop', 'zoom-out': 'label.zoom-out', 'zoom-in': 'label.zoom-in', language: 'label.language' };
+  try {
+    for (const code of ['ko', 'en', 'ja']) {
+      const said = await page.evaluate(`(async () => {
+        const select = document.getElementById('language');
+        select.value = ${JSON.stringify(code)};
+        select.dispatchEvent(new Event('change'));
+        const { t } = await import('/i18n.js');
+        return Object.fromEntries(Object.entries(${JSON.stringify(ids)}).map(([id, key]) => [id, [document.getElementById(id).getAttribute('aria-label'), t(key)]]));
+      })()`);
+      for (const [id, [label, expected]] of Object.entries(said)) {
+        if (!expected || label !== expected) throw new Error(`in ${code} #${id} is named ${JSON.stringify(label)}, not ${JSON.stringify(expected)}`);
+      }
+    }
+  } finally {
+    await page.evaluate(language('ko'));
+  }
+});
+
 step('a file of 8,525 notes in 12 tracks is drawn within 3 seconds', async (page) => {
   const took = await page.evaluate(`(async () => {
     const began = performance.now();

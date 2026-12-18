@@ -9,6 +9,7 @@ does without it is tested still."""
 
 import hashlib
 import json
+import logging
 import subprocess
 import sys
 from dataclasses import replace
@@ -360,6 +361,9 @@ def test_a_missing_broken_or_other_version_model_is_said_and_rules_render(tmp_pa
     path = copy_of_tiny(tmp_path / "not json")
     path.with_suffix(".json").write_text("{features_version: 1", encoding="utf-8")
     cases["not json"] = (path, ModelProblem.BROKEN)
+    path = copy_of_tiny(tmp_path / "not utf-8")
+    path.with_suffix(".json").write_bytes(NOT_UTF8)
+    cases["not utf-8"] = (path, ModelProblem.BROKEN)
     path = copy_of_tiny(tmp_path / "a field less")
     description = json.loads(path.with_suffix(".json").read_text("utf-8"))
     del description["candidates"]
@@ -401,8 +405,8 @@ def test_a_missing_broken_or_other_version_model_is_said_and_rules_render(tmp_pa
 
     # What is found before ONNX Runtime is asked (no file, a description that cannot be read, another version) is found
     # on any computer; the rest only where ONNX Runtime reads the model (without it every such model is said RUNTIME).
-    first = ("no model", "no description", "not json", "a field less", "a list", "another input", "other candidates",
-             "other windows", "other context")
+    first = ("no model", "no description", "not json", "not utf-8", "a field less", "a list", "another input",
+             "other candidates", "other windows", "other context")
     for name in first:
         said_and_rules_render(name)
     pytest.importorskip("onnxruntime", reason=NO_RUNTIME)
@@ -436,6 +440,9 @@ def test_a_missing_broken_or_other_version_model_is_said_and_rules_render(tmp_pa
             assert isinstance(found, model.Model) and found.doubling == threshold
             assert isinstance(found.doubling, float) and (found.weights is not None) == fitted
 
+
+# A description that is no UTF-8 (as JSON must be): its fields would read, but for a name's two bytes.
+NOT_UTF8 = b'{"features_version": 1, "name": "\xff\xfe"}'
 
 # Doubling thresholds a description may not hold: below zero, not finite, not a number, or not one at all.
 BROKEN_DOUBLING = {"below 0": {"threshold": -0.1}, "not a number": {"threshold": float("nan")},
@@ -484,7 +491,8 @@ def test_a_test_may_name_another_file_as_the_program_s_model(tmp_path, monkeypat
 
 @needs_runtime
 def test_a_model_that_fails_while_scoring_a_piece_renders_it_with_the_rules_and_says_why(tmp_path, monkeypatch):
-    failing = replace(load(copy_of_tiny(tmp_path / "good")), session=Failing())
+    good = load(copy_of_tiny(tmp_path / "good"))
+    failing = replace(good, session=Failing())
     monkeypatch.setattr(model, "usable", lambda: failing)
     doc = piece()
     state = state_of(doc)
@@ -501,12 +509,127 @@ def test_a_model_that_fails_while_scoring_a_piece_renders_it_with_the_rules_and_
                                    + [(10, 1, 71, 80), (30, 1, 71, 80)]}]))
     opened = default_state(lines)
     assert auto_targets(lines, opened, engine="model", tracks_to=4) == auto_targets(lines, opened, tracks_to=4)
-    refusals = []
+    refusals, ran = [], []
     for engine in ("model", "rules"):
         with pytest.raises(NoSafeEnsemble) as refused:
             auto_targets(lines, opened, engine=engine, safe=True)
         refusals.append((refused.value.overflow, refused.value.hopeless, refused.value.more))
+        ran.append(refused.value.engine)
     assert refusals[0] == refusals[1] and refusals[0][0].divisi_hint == 2
+    # The refusal names the engine its last render ran with: the rules, the model having failed; the model, when it ran.
+    assert ran == ["rules", "rules"]
+    monkeypatch.setattr(model, "usable", lambda: good)
+    with pytest.raises(NoSafeEnsemble) as refused:
+        auto_targets(lines, opened, engine="model", safe=True)
+    assert refused.value.engine == "model"
+
+
+def a_field_less(folder):
+    """A copy of the tiny model whose description lacks `candidates`."""
+    path = copy_of_tiny(folder)
+    description = json.loads(path.with_suffix(".json").read_text("utf-8"))
+    del description["candidates"]
+    path.with_suffix(".json").write_text(json.dumps(description), encoding="utf-8")
+    return path
+
+
+def test_why_a_model_cannot_be_used_is_said_once_with_what_was_found(tmp_path, caplog, monkeypatch):
+    path = a_field_less(tmp_path / "a field less")
+    model.forget()
+    with caplog.at_level(logging.WARNING, logger="strings_separator"):
+        assert load(path) is ModelProblem.BROKEN and load(path) is ModelProblem.BROKEN
+    said = [record.getMessage() for record in caplog.records]
+    assert len(said) == 1 and said[0].startswith("strings-separator: the trained model ")
+    assert str(path.resolve()) in said[0] and "candidates" in said[0]
+    # another version names the field and both values; a missing file names it, and so does a missing description;
+    # a description that is no JSON object says what it is, or what reading it as JSON (UTF-8) met
+    other = copy_of_tiny(tmp_path / "another input")
+    changed_description(other, features_version=FEATURES_VERSION + 1)
+    missing = (tmp_path / "none" / "separator.onnx").resolve()
+    undescribed = copy_of_tiny(tmp_path / "no description").resolve()
+    undescribed.with_suffix(".json").unlink()
+    listed = copy_of_tiny(tmp_path / "a list").resolve()
+    listed.with_suffix(".json").write_text("[1]", encoding="utf-8")
+    undecodable = copy_of_tiny(tmp_path / "not utf-8").resolve()
+    undecodable.with_suffix(".json").write_bytes(NOT_UTF8)
+    with pytest.raises(UnicodeDecodeError) as undecoded:
+        NOT_UTF8.decode("utf-8")
+    caplog.clear()
+    with caplog.at_level(logging.WARNING, logger="strings_separator"):
+        for each in (other, missing, undescribed, listed, undecodable, other, missing, undecodable):
+            load(each)
+    assert [record.getMessage() for record in caplog.records] == [
+        f"strings-separator: the trained model {other.resolve()} is not used (version): features_version is "
+        f"{FEATURES_VERSION + 1}, the program's is {FEATURES_VERSION}",
+        f"strings-separator: the trained model {missing} is not used (missing): {missing} is not there",
+        f"strings-separator: the trained model {undescribed} is not used (missing): its description "
+        f"{undescribed.with_suffix('.json')} is not there",
+        f"strings-separator: the trained model {listed} is not used (broken): its description is no JSON object (a list)",
+        f"strings-separator: the trained model {undecodable} is not used (broken): its description is no JSON object "
+        f"(UnicodeDecodeError: {undecoded.value})"]
+    assert all(record.levelno == logging.WARNING and record.name == "strings_separator" for record in caplog.records)
+    # read again after `forget`: said again
+    model.forget()
+    caplog.clear()
+    with caplog.at_level(logging.WARNING, logger="strings_separator"):
+        load(path)
+    assert len(caplog.records) == 1
+    # no ONNX Runtime: its own words
+    model.forget()
+    caplog.clear()
+    with monkeypatch.context() as patched, caplog.at_level(logging.WARNING, logger="strings_separator"):
+        patched.setitem(sys.modules, "onnxruntime", None)
+        assert load(TINY) is ModelProblem.RUNTIME
+    [said] = [record.getMessage() for record in caplog.records]
+    assert said.startswith(f"strings-separator: the trained model {TINY.resolve()} is not used (runtime): ONNX Runtime "
+                           f"cannot be imported (ModuleNotFoundError: ") and "onnxruntime" in said  # (an ImportError)
+    pytest.importorskip("onnxruntime", reason=NO_RUNTIME)  # (what follows is found by ONNX Runtime)
+    # what ONNX Runtime says of a file that is no model; a weight that is missing
+    model.forget()
+    caplog.clear()
+    no_model = copy_of_tiny(tmp_path / "not onnx")
+    no_model.write_bytes(b"not a model at all")
+    weightless = copy_of_tiny(tmp_path / "a weight less")
+    changed_description(weightless, weights={k: v for k, v in RULES_FILE["weights"].items() if k != "link"})
+    with caplog.at_level(logging.WARNING, logger="strings_separator"):
+        assert load(no_model) is ModelProblem.BROKEN and load(weightless) is ModelProblem.BROKEN
+    said = [record.getMessage() for record in caplog.records]
+    assert len(said) == 2 and "(broken): ONNX Runtime cannot read it as a model (" in said[0]
+    assert said[1].endswith("(broken): its weights: weight link is missing")
+    # a description whose weights are not fitted yet: read, and said once a file when the program would render with it
+    model.forget()
+    caplog.clear()
+    unfitted = copy_of_tiny(tmp_path / "not fitted", fitted=False)
+    monkeypatch.setenv(model.MODEL_ENV, str(unfitted))
+    with caplog.at_level(logging.WARNING, logger="strings_separator"):
+        assert isinstance(load(), model.Model)
+        assert model.usable() is ModelProblem.BROKEN and model.usable() is ModelProblem.BROKEN
+    assert [record.getMessage() for record in caplog.records] == [
+        f"strings-separator: the trained model {unfitted.resolve()} is not used (broken): its description has no fitted "
+        f"weights yet"]
+
+
+@needs_runtime
+def test_a_model_that_fails_while_it_scores_says_the_runtimes_words(tmp_path, monkeypatch, caplog):
+    failing = replace(load(copy_of_tiny(tmp_path / "good")), session=Failing())
+    monkeypatch.setattr(model, "usable", lambda: failing)
+    doc = piece()
+    state = state_of(doc)
+    with caplog.at_level(logging.WARNING, logger="strings_separator"):
+        assert separate(doc, state, engine="model").engine == "rules"
+    [said] = [record.getMessage() for record in caplog.records]
+    assert said == ("strings-separator: the trained model failed while it scored the piece, so the rules engine placed "
+                    "its notes: RuntimeError: the session failed while it ran")
+    # every time it does: auto-arrange's renders and the divisi hint of a refusal of safe each say it
+    caplog.clear()
+    lines = parse_midi(make_midi([{"notes": [(beat, 1, pitch, 80) for beat in range(40) for pitch in (79, 64, 48)]
+                                   + [(10, 1, 71, 80), (30, 1, 71, 80)]}]))
+    with caplog.at_level(logging.WARNING, logger="strings_separator"), pytest.raises(NoSafeEnsemble):
+        auto_targets(lines, default_state(lines), engine="model", safe=True)
+    said = [record.getMessage() for record in caplog.records]
+    # (no extend asked: the one render of the choice, then the hint of the targets refused; the choice's trials are the
+    # rules' own and ask nothing of the network)
+    assert len(said) == 2 and all("failed while it scored the piece" in one for one in said)
 
 
 @needs_runtime

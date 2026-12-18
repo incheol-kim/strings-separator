@@ -37,12 +37,12 @@
 // No path of this computer is in a plate (the save folder's field is written as the manual's pictures write it,
 // and a plate whose page still shows a path of the home folder, the temporary folder or the repository is not
 // taken). Nor is the program's version: the label at the window's top right is the page's own, its words hidden
-// for the picture only, its place kept so that nothing else moves (UNVERSIONED), so that a GIF does not look out
-// of date at the next version. Every wait is for a condition, with a bound, ffmpeg's runs included; ffmpeg is
-// looked for before anything is started. What the program's page complains of while the plates are taken, and
-// what the stage complains of, each stops the run, said as whose it is. The server is ended at the end (also
-// after a failure or Ctrl+C), and its port is asked whether anything still answers there. A GIF larger than
-// LARGEST is said so, and the tool ends with status 1.
+// for the picture only, its place kept so that nothing else moves (UNVERSIONED of manual_shots.mjs, as for the
+// manual's pictures), so that a GIF does not look out of date at the next version. Every wait is for a condition,
+// with a bound, ffmpeg's runs included; ffmpeg is looked for before anything is started. What the program's page
+// complains of while the plates are taken, and what the stage complains of, each stops the run, said as whose it
+// is. The server is ended at the end (also after a failure or Ctrl+C), and its port is asked whether anything still
+// answers there. A GIF larger than LARGEST is said so, and the tool ends with status 1.
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -472,7 +472,7 @@ export function tagSpot(own, taken, size, room, gap = 7) {
 let tools = null;
 async function loadTools() {
   const [browser, machinery, shots] = await Promise.all([import('./browser.mjs'), import('./smoke/machinery.mjs'), import('./manual_shots.mjs')]);
-  tools = { ...browser, ...machinery, CONCEAL: shots.CONCEAL };
+  tools = { ...browser, ...machinery, CONCEAL: shots.CONCEAL, UNVERSIONED: shots.UNVERSIONED };
 }
 
 const SIZE = Object.freeze({ width: WINDOW_BOX[2], height: WINDOW_BOX[3] });
@@ -552,19 +552,11 @@ async function pressHere(selector, [x, y]) {
   await page.mouse('up', x, y);
 }
 
-// The program's version label (top right of the window) blanked for the picture: its words hidden, its place kept,
-// so that nothing else of the window moves. Whether it is hidden now.
-const UNVERSIONED = `(() => {
-  const label = document.getElementById('version');
-  label.style.visibility = 'hidden';
-  return getComputedStyle(label).visibility === 'hidden';
-})()`;
-
 // The page's plates taken into `folder` in a language, and what the story needs of them:
 // { places, names, facts }: the places (PLACES), the names of the targets' rows by instrument, and what was fixed
 // and what the render moved (for whoever reads the run).
 async function capture(language, folder) {
-  const { firstVisit, freshScratch, piece, CONCEAL } = tools;
+  const { firstVisit, freshScratch, piece, CONCEAL, UNVERSIONED } = tools;
   fs.rmSync(folder, { recursive: true, force: true });
   fs.mkdirSync(folder, { recursive: true });
   const places = { window: [...WINDOW_BOX] };

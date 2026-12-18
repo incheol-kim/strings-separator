@@ -5,7 +5,8 @@ file's bytes and the state and sends them with every request. (A render or auto-
 a `job` is entered in `server.jobs` while it runs, so that it can be asked how far it is and be
 stopped; the name is taken out when the request ends, however it ends, and nothing else is held.)
 What it keeps on the disk is the work on a file, in the user's folder (POST /api/session). A request that comes from another site
-(another Host, another Origin) is refused, since the server can write files.
+(another Host, another Origin) is refused, since the server can write files, and no answer may be shown in a frame of
+another page, nor kept by the browser (_ANSWER_HEADERS).
 
 It answers HTTP/1.1 and keeps a browser's connections for the requests that follow; the browser closes them when it
 is done. A server that closes each connection itself leaves its side of every loopback connection waiting two minutes
@@ -15,7 +16,12 @@ sent much (the file and the state), Windows drops the browser's connect without 
 ends it (after its own error answers, when the client says `Connection: close`, after an HTTP/1.0 request, when an
 exception leaves a handler); what the server adds is that it closes a kept connection after a request whose body it
 did not read in full (refused before it is read, a GET that carries one, one sent in chunks), saying
-`Connection: close`: what is left of that body must never be read as the next request.
+`Connection: close`: what is left of that body must never be read as the next request; and so it does after its answers
+once it was asked to end (POST /api/quit). A refused request's body is read and thrown away before the refusal is
+answered (a connection closed with bytes unread is reset on Windows, and the answer can be lost), but for two seconds
+and a MiB at most, however slowly it comes. A connection that the other side breaks while the server waits for its
+next request, reads that request's line and headers, or writes an answer ends there quietly, with no traceback
+(nothing was asked yet, or nobody is left to read the answer).
 
     GET  /api/status          the version, the ranges, the file the program was started with, whether there is a SoundFont,
                               the largest file the page may send, the engine a piece opens with on the page when
@@ -40,13 +46,21 @@ did not read in full (refused before it is read, a GET that carries one, one sen
                               failed while it scored the piece)
     POST /api/auto            {midi, state, engine?, safe?, divisi_to?, tracks_to?}
                                                               -> the same, with the targets chosen first (auto-arrange's
-                                                              settings: false, 0, 0 when not sent; 400 and why, when
-                                                              safe refuses)
+                                                              settings: false, 0, 0 when not sent; 400 {error,
+                                                              modelProblem} when safe refuses: why, and why not the
+                                                              model as a render's answer says it, of the render the
+                                                              refusal rests on)
     GET  /api/progress?job=   {running: true, part, step, steps, phase, done, total} while the render or
                               auto-arrange that carries that `job` runs, else {running: false}
     POST /api/stop            {job} -> {asked: true} when a request holds that job (it is asked to stop), else
                               {asked: false}; a `job` that is no string is a request that cannot be handled (400)
-    POST /api/save            {midi, state, folder, name, incremental, source} -> {path, name, next}
+    POST /api/quit            {} -> {ending: true}: the server ends once this answer is written (it says
+                              `Connection: close`), as Ctrl+C would end it, a render that runs or not, so that the
+                              program ends well and the window run.bat started closes by itself (kill.bat asks so,
+                              and ends outright a server that does not end)
+    POST /api/save            {midi, state, folder, name, incremental, source} -> {path, name, next} (one pair of
+                              double quotes around the folder or the name, as a path copied in Explorer has, is
+                              taken off)
     GET  /api/soundfont       the SoundFont the page plays with
     GET  /<file>              the page (web/)
 
@@ -70,7 +84,9 @@ import json
 import os
 import re
 import shutil
+import sys
 import threading
+import time
 from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -78,7 +94,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from . import __version__, messages, userdata
 from .instruments import DEFAULT_RANGES
-from .midi_io import UnsupportedMidi, doc_to_json, parse_midi, write_midi
+from .midi_io import LARGEST_FILE, UnsupportedMidi, doc_to_json, parse_midi, read_midi_file, write_midi
 from .naming import BadSaveName, default_name, resolve
 from .project import BadState, aside, default_state, playing, state_from_json, state_to_json, target_to_json
 from .separate import DEFAULT_ENGINE, ENGINES, auto_targets, model_problem, progress, separate
@@ -90,11 +106,20 @@ SOUNDFONT = Path(__file__).resolve().parents[2] / "soundfonts" / "MuseScore_Gene
 DEFAULT_PORT = 5959
 PORTS = range(5959, 5979)
 _LARGEST_REQUEST = 64 * 1024 * 1024
-# How much of a refused request's body is read and thrown away before the refusal is answered.
+# How much of a refused request's body is read and thrown away before the refusal is answered, and for how long at most
+# (a client that sends slowly is answered all the same).
 _DISCARD = 1024 * 1024
+_DISCARD_SECONDS = 2.0
+# What every answer says besides its content (the standard library's own refusals too): that it is not to be kept (the
+# page and its files change with the program; an answer of the API holds the person's work), and that no page may show
+# it in a frame (a page of another site that framed the program's page could have the person press its buttons
+# unawares; the page is only ever opened in a window or tab of its own).
+_ANSWER_HEADERS = (("Cache-Control", "no-store"), ("X-Frame-Options", "DENY"),
+                   ("Content-Security-Policy", "frame-ancestors 'none'"))
 # The largest file the page may send to be opened (its bytes in base64, with its name, within the
-# largest request): the page refuses a larger one before reading it (GET /api/status).
-_LARGEST_FILE = (_LARGEST_REQUEST - 64 * 1024) // 4 * 3
+# largest request): the page refuses a larger one before reading it (GET /api/status), and a file
+# opened by its path is refused when larger (midi_io.read_midi_file).
+_LARGEST_FILE = LARGEST_FILE
 _TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
           ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".txt": "text/plain; charset=utf-8",
           ".woff2": "font/woff2"}
@@ -115,9 +140,14 @@ def page_file(name: str) -> Path | None:
 
 
 class _Bad(ValueError):
-    """A request that cannot be done; the message is for the person at the page, in the page's language."""
+    """A request that cannot be done; the message is for the person at the page, in the page's language, and what is
+    given besides (`more`) goes with it in the answer: {"error": message, **more}."""
 
     status = 400
+
+    def __init__(self, message: str, **more):
+        super().__init__(message)
+        self.more = more
 
 
 class _Refused(_Bad):
@@ -127,13 +157,24 @@ class _Refused(_Bad):
     status = 409
 
 
+class _Fault(Exception):
+    """A ValueError, KeyError or TypeError that the engine raised: a fault of the program's own (its weights, the shape
+    of its scores), never something the request got wrong, which is said before the engine runs. It is answered as any
+    other fault of the server (500), saying what it was (`why`)."""
+
+    def __init__(self, error: Exception):
+        super().__init__(error)
+        self.why = f"{type(error).__name__}: {error}"
+
+
 # The language of the page whose request is being answered: the page says it with every request
 # (X-Language); Korean when nothing is said. And the engine the request asks for: the server's own, or
 # the one a render or auto-arrange names (_asked). And the server itself (`server`), whose jobs a request
-# that carries a `job` enters and a stop reads (_jobbed, _stop). Each connection has a thread of its own,
-# and the requests of a kept connection are answered one after another on it, so these hold for one
-# request only because _Handler._language sets all three anew at the start of every request: a value
-# added here later is set anew there too, or it would pass on to the next request of the connection.
+# that carries a `job` enters and a stop reads (_jobbed, _stop), and which a quit marks as ending (_quit).
+# Each connection has a thread of its own, and the requests of a kept connection are answered one after
+# another on it, so these hold for one request only because _Handler._language sets all three anew at the
+# start of every request: a value added here later is set anew there too, or it would pass on to the next
+# request of the connection.
 _request = threading.local()
 
 # The engines the page offers, in the order it lists them; a server started with another (deal) offers it after them.
@@ -244,7 +285,9 @@ def _open(body: dict) -> dict:
     if "path" in body:
         path = Path(body["path"])
         try:
-            data = path.read_bytes()
+            data = read_midi_file(path)
+        except UnsupportedMidi as error:  # (no file, or one too large)
+            raise _Bad(_t(f"midi.{error.kind}", name=path.name)) from error
         except OSError as error:
             raise _Bad(_t("file.cannot_read", name=path.name, why=error.strerror or type(error).__name__)) from error
         name, folder, source = path.name, str(path.resolve().parent), str(path.resolve())
@@ -291,7 +334,10 @@ def _aside(body: dict) -> dict:
 
 
 def _separated(doc, state) -> dict:
-    found = separate(doc, state, engine=_engine())
+    try:
+        found = separate(doc, state, engine=_engine())
+    except (ValueError, KeyError, TypeError) as error:  # (what the request got wrong was said before the engine ran)
+        raise _Fault(error) from error
     # (the targets as the state writes them, their own settings with them: an answer laid over the
     # page's state leaves them as they were)
     return {"targets": [target_to_json(target) for target in found.targets],
@@ -339,6 +385,14 @@ def _stop(body: dict) -> dict:
     return {"asked": watched is not None}
 
 
+def _quit(body: dict) -> dict:
+    """The server asked to end itself (kill.bat asks so): it is marked as ending, and do_POST ends it once the answer is
+    written, as Ctrl+C would end it. The program then ends well (0), and the window run.bat started closes by itself,
+    where a process ended outright would leave it waiting for a key."""
+    _request.server.quitting = True
+    return {"ending": True}
+
+
 @_jobbed
 def _render(body: dict) -> dict:
     _asked(body)
@@ -373,8 +427,9 @@ def _auto(body: dict) -> dict:
     """The targets chosen, with auto-arrange's settings (safe, divisi_to, tracks_to: false, 0, 0 when
     not sent), then rendered, by the engine the request names (else the server's). Settings of another
     kind, or numbers auto_targets does not take, are a request that cannot be handled, said before
-    anything is computed; safe that refuses is said, and nothing of the state is answered. A fault inside
-    the engine is answered as one inside a render."""
+    anything is computed; safe that refuses is said, with why not the model (modelProblem, as a render's answer says
+    it, of the render the refusal rests on), and nothing of the state is answered. A fault inside
+    the engine is the server's own (500), as one inside a render."""
     _asked(body)
     doc = _document(_midi(body), "")
     state = state_from_json(body["state"], doc)
@@ -384,8 +439,10 @@ def _auto(body: dict) -> dict:
         raise _Bad(_t("request.bad"))
     try:
         targets = auto_targets(doc, state, engine=_engine(), safe=safe, divisi_to=divisi_to, tracks_to=tracks_to)
-    except NoSafeEnsemble as refused:
-        raise _Bad(_unsafe_said(refused)) from refused
+    except NoSafeEnsemble as refused:  # (and why not the model, as a render's answer says it: the page says both)
+        raise _Bad(_unsafe_said(refused), modelProblem=_problem(refused.engine)) from refused
+    except (ValueError, KeyError, TypeError) as error:  # (as in _separated)
+        raise _Fault(error) from error
     progress.part("render")  # (the choice is made: what runs now is the render of it)
     return _separated(doc, replace(state, targets=targets))
 
@@ -395,14 +452,24 @@ def _whole(value) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
+def _unquoted(text: str) -> str:
+    """A folder or a name as it was meant: without the spaces around it, nor the one pair of double quotes that
+    Explorer's "Copy as path" puts around a path."""
+    text = text.strip()
+    if len(text) >= 2 and text[0] == text[-1] == '"':
+        text = text[1:-1].strip()
+    return text
+
+
 def _save(body: dict) -> dict:
     data = _midi(body)
     doc = _document(data, "")
     state = state_from_json(body["state"], doc)
-    folder = Path(str(body["folder"]).strip())
+    written_folder = _unquoted(str(body["folder"]))
+    folder = Path(written_folder)
     source = Path(body["source"]) if body.get("source") else None
-    name = resolve(folder, str(body["name"]), bool(body["incremental"]), source)
-    if not str(body["folder"]).strip() or not folder.is_absolute() or not folder.is_dir():
+    name = resolve(folder, _unquoted(str(body["name"])), bool(body["incremental"]), source)
+    if not written_folder or not folder.is_absolute() or not folder.is_dir():
         raise _Bad(_t("save.no_folder"))
     target = folder / name.final
     # A file that was dropped onto the page has no path to compare: its bytes say whether the
@@ -425,7 +492,8 @@ def _save(body: dict) -> dict:
     return {"path": str(target), "name": name.final, "next": name.next}
 
 
-_POST = {"/api/open": _open, "/api/session": _session, "/api/aside": _aside, "/api/render": _render, "/api/auto": _auto, "/api/stop": _stop, "/api/save": _save}
+_POST = {"/api/open": _open, "/api/session": _session, "/api/aside": _aside, "/api/render": _render, "/api/auto": _auto,
+         "/api/stop": _stop, "/api/quit": _quit, "/api/save": _save}
 
 
 def _downloads() -> str:
@@ -451,23 +519,38 @@ class _Handler(BaseHTTPRequestHandler):
 
     def handle(self) -> None:
         """The requests of the connection one after another, as the standard library takes them, with one thing more:
-        the wait for the next request is a place where the other side may break the connection (a browser resets one
-        it kept idle). Nothing was asked there and nobody is left to answer, so the connection ends quietly, not in a
-        traceback on the terminal; so it does where an answer is written (_send, _soundfont). The other side's going is
-        told by _gone. Anywhere else a ConnectionError is a fault like any other: a POST answers it (500)."""
+        until a request's line and headers are read (parse_request), the other side may break the connection (a
+        browser resets one it kept idle, while the server waits for its next request, or one whose request it gives
+        up while sending it). Nothing was asked yet and nobody is left to answer, so the connection ends quietly, not
+        in a traceback on the terminal; so it does where an answer is written (_send, _soundfont). The other side's
+        going is told by _gone. Anywhere else a ConnectionError is a fault like any other: a POST answers it (500)."""
         self.close_connection = False
         while not self.close_connection:
+            self._headers_read = False
             try:
                 # (waits for the request's first byte and takes nothing: the request reads it; nothing at all is the
                 # end of the stream, the other side closed, and the connection ends here: a second read of a closed
                 # connection could meet a reset that came in between, and print its traceback)
                 if not self.rfile.peek(1):
                     return
+                self.handle_one_request()
             except OSError as error:
-                if not _gone(error):
+                if not _gone(error) or self._headers_read:
                     raise
                 return
-            self.handle_one_request()
+
+    def parse_request(self) -> bool:
+        """The standard library's reading of a request's line and headers (and its refusal of ones it cannot read), after
+        which a break of the connection is no longer passed over in silence (handle)."""
+        parsed = super().parse_request()
+        self._headers_read = True
+        return parsed
+
+    def send_response(self, code: int, message: str | None = None) -> None:
+        """The head of every answer, the standard library's own refusals included, with _ANSWER_HEADERS."""
+        super().send_response(code, message)
+        for name, value in _ANSWER_HEADERS:
+            self.send_header(name, value)
 
     def _end_headers(self) -> None:
         """The end of an answer's headers, said after `Connection: close` when the connection closes after it."""
@@ -479,7 +562,6 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
         try:
             self._end_headers()
             self.wfile.write(body)
@@ -491,10 +573,12 @@ class _Handler(BaseHTTPRequestHandler):
             self.close_connection = True
 
     def _json(self, status: int, value) -> None:
-        try:  # what is sent is JSON: a number that is none (NaN) would leave the page unable to read the answer
+        # What is sent is JSON: a number that is none (NaN), or a value JSON has no form for, would leave the page unable
+        # to read the answer. Either is the program's fault, said before anything is sent.
+        try:
             body = json.dumps(value, allow_nan=False)
-        except ValueError as error:
-            status, body = 500, json.dumps({"error": _t("server.error", why=str(error))})
+        except (ValueError, TypeError) as error:
+            status, body = 500, json.dumps({"error": _t("server.error", why=f"{type(error).__name__}: {error}")})
         self._send(status, body.encode(), "application/json")
 
     def _soundfont(self) -> None:
@@ -527,17 +611,21 @@ class _Handler(BaseHTTPRequestHandler):
         return self.headers.get("Sec-Fetch-Site") in (None, "same-origin", "none")
 
     def _discard(self) -> None:
-        """Reads and throws away what a refused request sent, up to a bound: a connection closed
-        with unread bytes is reset on Windows, and the client can lose the answer already written.
-        The connection is closed after the answer: what is beyond the bound is no request."""
+        """Reads and throws away what a refused request sent, up to a bound (_DISCARD bytes, read for _DISCARD_SECONDS
+        at most): a connection closed with unread bytes is reset on Windows, and the client can lose the answer already
+        written. The connection is closed after the answer: what is beyond the bound is no request."""
         self.close_connection = True
         length = self.headers.get("Content-Length", "")
-        # (a client that claims more than it sends, or says no length, is not waited for long)
         left = min(int(length), _DISCARD) if length.isdecimal() else _DISCARD
-        self.connection.settimeout(1 if length.isdecimal() else 0.2)
+        # (a client that claims more than it sends, or says no length, is not waited for long: a second, or a fifth of
+        # one, for its next bytes; one that keeps sending, however slowly, is read until the time is up. Each read
+        # takes what has come, at most what is left of the bound, and waits no longer than the time that is left.)
+        idle = 1 if length.isdecimal() else 0.2
+        end = time.monotonic() + _DISCARD_SECONDS
         try:
-            while left > 0:
-                chunk = self.rfile.read(min(left, 65536)) if length.isdecimal() else self.rfile.read1(min(left, 65536))
+            while left > 0 and (remaining := end - time.monotonic()) > 0:
+                self.connection.settimeout(max(min(idle, remaining), 0.01))
+                chunk = self.rfile.read1(min(left, 65536))
                 if not chunk:
                     break
                 left -= len(chunk)
@@ -617,26 +705,50 @@ class _Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(length))
             if not isinstance(body, dict):
                 raise _Bad(_t("request.bad"))
-            self._json(200, handler(body))
+            answer = handler(body)
         except BadSaveName as error:
             self._json(400, {"error": _name_said(error)})
         except BadState as error:
             self._json(400, {"error": _t(f"state.{error.kind}")})
         except _Bad as error:
-            self._json(error.status, {"error": str(error)})
+            self._json(error.status, {"error": str(error), **error.more})
+        except _Fault as fault:  # (the engine's own: as any fault the program did not foresee)
+            self._json(500, {"error": _t("server.error", why=fault.why)})
         except (ValueError, KeyError, TypeError):  # JSON that is none, a field that is missing
             self._json(400, {"error": _t("request.bad")})
         except Exception as error:  # whatever nobody foresaw is answered too, so that the page can say it
             self._json(500, {"error": _t("server.error", why=f"{type(error).__name__}: {error}")})
+        else:
+            # (outside what is caught: an answer whose writing fails once its head went is not answered again, with a
+            # second head after the first)
+            if self.server.quitting:  # (the server ends after this answer: the connection is kept for nothing)
+                self.close_connection = True
+            try:
+                self._json(200, answer)
+            finally:
+                if self.server.quitting:
+                    # On a thread of its own, since shutdown waits for serve_forever to return; started once the answer
+                    # is written (or its writing failed), so that the server does not end before it.
+                    threading.Thread(target=self.server.shutdown, daemon=True).start()
+
+
+def _reuse_address(platform: str) -> bool:
+    """Whether the server's port is bound with SO_REUSEADDR on a system (`sys.platform`). On Windows it is not: there
+    a second server would take a port that is taken and the two would answer by turns. On macOS and Linux it is: it
+    lets a server take again at once a port whose old connections wait out their TIME_WAIT (without it, for half a
+    minute or more after a server that had connections ended, the port could not be taken), while a second server
+    of the program on 127.0.0.1 and a port another one listens on is still refused. (On macOS it may also bind
+    127.0.0.1 and a port beside another program that listens on that port of every address; Linux refuses that.)"""
+    return platform != "win32"
 
 
 class _Server(ThreadingHTTPServer):
     # A thread a connection; a kept connection's thread waits for its next request. Daemons, so that
     # none of them holds up the end of the program (Ctrl+C, kill.bat).
     daemon_threads = True
-    # A port that is taken is refused. (With the usual setting a second server on Windows would
-    # take the same port and the two would answer by turns.)
-    allow_reuse_address = False
+    # A port another server of the program listens on is refused; one whose last server just ended is taken again
+    # at once (_reuse_address).
+    allow_reuse_address = _reuse_address(sys.platform)
     # How many connections may wait to be taken. A page that loads opens several at once for its
     # scripts (six, before it has any to keep); with the usual five, one could be refused while the
     # server was busy for a moment, and a script that does not load leaves the page without its code.
@@ -649,7 +761,7 @@ def make_server(port: int | None = None, opened: Path | None = None, *, engine: 
     its own (a name of ENGINES; ValueError for another): the one a render or auto-arrange that names none
     runs with, and the one a piece opens with on the page when none is kept for it. Without a port
     the first of PORTS that can be taken is; a port that is given and taken, or PORTS all taken, is an
-    OSError."""
+    OSError. `quitting` is False until the server is asked to end (POST /api/quit): its serve_forever then returns."""
     if engine not in ENGINES:
         raise ValueError(f"no engine {engine!r}: {', '.join(ENGINES)}")
     if port is None:
@@ -666,4 +778,5 @@ def make_server(port: int | None = None, opened: Path | None = None, *, engine: 
     server.opened = opened
     server.engine = engine
     server.jobs, server.jobs_lock = {}, threading.Lock()  # (the requests that carry a job, while they run)
+    server.quitting = False
     return server

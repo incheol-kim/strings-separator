@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import { SHOTS, indexAfter, stopped } from '../tools/dev/manual_shots.mjs';
+import { SHOTS, UNVERSIONED, indexAfter, stopped } from '../tools/dev/manual_shots.mjs';
 
 const named = JSON.parse(fs.readFileSync(new URL('../docs/manual-source/shots.json', import.meta.url), 'utf8'));
 
@@ -67,6 +67,22 @@ test('index.json after a run: the pictures taken now, the others it held that we
     { index: [['qs-5', [1600, 104]], ['incremental', [1600, 104]], ['message', [1600, 136]]], gone: ['saving'] });
   // nothing held before
   assert.deepEqual(indexAfter(SCENE, {}, { 'qs-5': [1600, 104] }, all), { index: [['qs-5', [1600, 104]]], gone: ['saving', 'incremental', 'message'] });
+});
+
+test('UNVERSIONED blanks the version label\'s words and keeps its place, and both picture tools use it', () => {
+  const label = { style: {} };
+  globalThis.document = { getElementById: (id) => (id === 'version' ? label : null) };
+  globalThis.getComputedStyle = (element) => ({ visibility: element.style.visibility });
+  try {
+    assert.equal((0, eval)(UNVERSIONED), true);
+    assert.equal(label.style.visibility, 'hidden'); // (hidden, not removed: nothing else of the window moves)
+  } finally {
+    delete globalThis.document;
+    delete globalThis.getComputedStyle;
+  }
+  const source = (name) => fs.readFileSync(new URL(`../tools/dev/${name}`, import.meta.url), 'utf8');
+  assert.match(source('manual_shots.mjs'), /run\(UNVERSIONED\)/);
+  assert.doesNotMatch(source('demo_gif.mjs'), /const UNVERSIONED/);
 });
 
 test('an unknown picture or option is refused with the usage, and nothing is started', () => {

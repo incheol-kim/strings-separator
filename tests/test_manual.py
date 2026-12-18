@@ -199,6 +199,12 @@ def test_a_manual_says_a_picture_can_be_opened_larger(language):
     assert sentence in source_of(language)
 
 
+@pytest.mark.parametrize("language", WRITTEN)
+def test_a_manual_says_its_pictures_leave_the_version_out(language):
+    sentence = {"ko": "그 자리를 비워 두었습니다", "en": "leave its place blank", "ja": "その場所を空けてあります"}[language]
+    assert sentence in source_of(language)
+
+
 def test_every_picture_a_manual_names_is_one_the_tool_takes():
     taken = set(json.loads((SOURCE / "shots.json").read_text(encoding="utf-8")))
     for language in WRITTEN:
@@ -287,6 +293,12 @@ def test_a_manual_says_which_version_it_is_of(language):
     made = built(language)
     assert f"Strings Separator {VERSION}" in made
     assert "--version" in made  # ... and how to ask the program which one it is
+
+
+def test_no_korean_particle_hangs_on_the_versions_last_digit():
+    # 을 or 를, 이 or 가 ... is chosen by the sound the word before it ends with: after 0.0.1 (일) 을, after 0.0.2 (이)
+    # 를. A particle right after {{version}} would be right for some versions only; a word between ("버전을") is not.
+    assert re.findall(r"\{\{version\}\}[가-힣]+", source_of("ko")) == []
 
 
 ZIP_ADDRESS = re.compile(r'[\w:/.-]*/archive/[^"\s<]+')  # the address of a zip GitHub makes of the repository

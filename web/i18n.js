@@ -3,7 +3,7 @@
 // Every sentence the page shows is here under a key, once in each language; a word in braces is
 // filled in where it is said. t(key, {...}) gives the sentence in the language that is set. The
 // page's HTML names keys in attributes (data-i18n: an element's text; data-tip: its help
-// balloon; data-i18n-placeholder), and app.js fills them in. What the server says comes from
+// balloon; data-i18n-placeholder; data-i18n-label: the name a screen reader says), and app.js fills them in. What the server says comes from
 // the server in the page's language (strings_separator/messages.py). No document here, so that it
 // is tested with node --test (web-tests/i18n.test.js).
 //
@@ -78,6 +78,11 @@ const KO = {
   'sound.why.broken': '파일이나 그 안의 소리를 읽을 수 없습니다',
   'sound.none': 'SoundFont 파일이 없어서 내장 신스로 재생합니다',
   'ph.save-name': '파일 이름',
+  'label.play': '재생',
+  'label.stop': '정지',
+  'label.zoom-out': '축소',
+  'label.zoom-in': '확대',
+  'label.language': '언어',
   'tip.save-name': '저장할 파일 이름',
   'ph.save-folder': '저장 폴더',
   'tip.save-folder': '저장할 폴더',
@@ -327,6 +332,11 @@ const EN = {
   'sound.why.broken': 'the file or the sounds in it cannot be read',
   'sound.none': 'There is no SoundFont file: playing with the built-in synth',
   'ph.save-name': 'File name',
+  'label.play': 'Play',
+  'label.stop': 'Stop',
+  'label.zoom-out': 'Zoom out',
+  'label.zoom-in': 'Zoom in',
+  'label.language': 'Language',
   'tip.save-name': 'The name of the file to save',
   'ph.save-folder': 'Folder',
   'tip.save-folder': 'The folder to save into',
@@ -567,6 +577,11 @@ const JA = {
   'sound.why.broken': 'ファイルまたはその中の音を読み取れません',
   'sound.none': 'SoundFontのファイルがないため、内蔵シンセで再生します',
   'ph.save-name': 'ファイル名',
+  'label.play': '再生',
+  'label.stop': '停止',
+  'label.zoom-out': '縮小',
+  'label.zoom-in': '拡大',
+  'label.language': '言語',
   'tip.save-name': '保存するファイル名',
   'ph.save-folder': '保存フォルダ',
   'tip.save-folder': '保存先のフォルダ',

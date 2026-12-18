@@ -174,6 +174,7 @@ export async function busy(kind, sentence, work) {
 function showControls() {
   const open = Boolean(S.doc), free = !S.busy;
   $('progress').hidden = !watched(S.busy);
+  if (watched(S.busy)) $('message').setAttribute('aria-busy', 'true'); else $('message').removeAttribute('aria-busy');
   $('cancel').disabled = !cancelOn(S.busy, watching?.pressed ?? false);
   $('open').disabled = !free;
   for (const id of ['manage', 'divisi', 'doubling', 'pedal', 'ranges']) $(id).disabled = !open;
@@ -426,7 +427,9 @@ const differsCount = () => differsNow()?.size ?? null;
 // message line says why and what to do instead (never that a render placed nothing). A render is no step of
 // the undo history: a step taken back gives the placement of before it, rendered or not.
 // Auto-arrange is asked with its three settings (autoSettings); when safe refuses, the server's
-// sentence says why on the message line, and nothing of the page changes (busy).
+// sentence says why on the message line, and nothing of the page changes (busy); when the refusal also says why
+// the model did not make the render it rests on (its modelProblem, as a render's answer says it), that follows
+// (tellModel, every time), and the engine chosen stays as it was.
 // The request carries a job's name and is watched while it runs (watch: the bar, how far it is, Cancel).
 // Cancelled, it is answered {stopped: true}: nothing of the state is touched (the project, the placement, the
 // targets, the undo history, the engine and each engine's last result: all as when the request began), and the
@@ -449,6 +452,13 @@ function separate(kind, after = false) {
     try {
       answer = await (kind === 'auto' ? api.auto({ midi: S.file.midi, state: sent, ...naming, ...autoSettings(), job: job.name })
         : api.render({ midi: S.file.midi, state: sent, ...naming, job: job.name }));
+    } catch (error) {
+      // (safe refused, and the model did not make the render it rests on: the refusal, then why not the model, as after
+      // a render; the engine chosen stays. Any other failure busy says.)
+      if (kind !== 'auto' || !error.modelProblem) throw error;
+      fail(error);
+      tellModel(error.modelProblem, true);
+      return;
     } finally {
       unwatch(job);
       // (a render that followed a change and lays nothing, cancelled or failed: Render is on until one is laid)
@@ -1027,6 +1037,7 @@ function applyLanguage() {
   $('language').value = getLanguage();
   for (const item of document.querySelectorAll('[data-i18n]')) item.textContent = t(item.dataset.i18n);
   for (const item of document.querySelectorAll('[data-i18n-placeholder]')) item.placeholder = t(item.dataset.i18nPlaceholder);
+  for (const item of document.querySelectorAll('[data-i18n-label]')) item.setAttribute('aria-label', t(item.dataset.i18nLabel));
   showTheme();
   showSound();
   showEngine();

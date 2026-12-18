@@ -14,7 +14,7 @@
 
 ## 시작하기
 
-**받기.** [Strings Separator 0.0.1 zip 파일](https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.1.zip)(약 50 MB)을 받아 압축을 풀고, 풀린 폴더의 `run.bat`을 실행합니다(더블클릭해도 됩니다). 다른 버전과 버전마다 바뀐 점은 [릴리스](https://github.com/incheol-kim/strings-separator/releases)에 있습니다.
+**받기.** [Strings Separator 0.0.2 zip 파일](https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.2.zip)(약 63 MB)을 받아 압축을 풀고, 풀린 폴더의 `run.bat`을 실행합니다(더블클릭해도 됩니다). 다른 버전과 버전마다 바뀐 점은 [릴리스](https://github.com/incheol-kim/strings-separator/releases)에 있습니다.
 
 처음 실행할 때 [uv](https://docs.astral.sh/uv/)가 Python과 필요한 패키지를 받아 옵니다. 인터넷은 이때만 씁니다. uv가 없으면 `run.bat`이 설치하는 명령을 알려 줍니다.
 
@@ -185,7 +185,7 @@ node tools/dev/page_smoke.mjs --shots=temp/shots      화면 점검: 헤드리�
 
 ## 아직 확인되지 않은 것
 
-- 프로그램은 Windows(x64) 컴퓨터 한 대와 Apple Silicon Mac 한 대(M5, macOS 26 Tahoe)에서만 돌려 봤습니다. 그 Mac에서는 `./run.sh`, 화면, 두 엔진, `./kill.sh`와 Ctrl+C가 모두 됐고, Python 테스트도 통과했습니다(`.bat` 파일을 보는 테스트 하나는 Mac에서 건너뜁니다). uv가 없는 Mac, 인텔 Mac, macOS 13 이하, Linux, ARM64의 Windows에서는 해 보지 않았습니다.
+- 프로그램은 Windows(x64) 컴퓨터 한 대와 Apple Silicon Mac 한 대(M5, macOS 26 Tahoe)에서만 돌려 봤습니다. 그 Mac에서는 `./run.sh`, 화면, 두 엔진, `./kill.sh`와 Ctrl+C가 모두 됐고, Python 테스트도 통과했습니다(Windows에서만 도는 테스트는 Mac에서 건너뜁니다). uv가 없는 Mac, 인텔 Mac, macOS 13 이하, Linux, ARM64의 Windows에서는 해 보지 않았습니다.
 - 인텔 Mac과 macOS 13 이하에서 신경망 없이 설치되는 것은 설치 조건(인텔 Mac은 그것으로 uv가 계산한 설치 목록도)과, ONNX Runtime이 없는 것처럼 꾸민 테스트로만 확인했습니다.
 - 화면은 Windows의 Edge와 Chrome에서 확인했고(자동 화면 점검은 Edge에서 돌았습니다), 위의 Mac에서는 Safari와 Naver Whale로 써 봤습니다. Firefox에서는 확인하지 않았습니다.
 - 신경망 엔진은 이 프로그램을 만든 컴퓨터에서 테스트에 고정해 둔 결과를 냅니다. 프로세서가 다른 컴퓨터에서는 계산의 작은 차이로 몇 음이 다르게 놓일 수 있습니다(그런 컴퓨터에서 테스트는 곡마다 음의 1% 안의 차이를 받아들이고, 위의 Mac에서 그렇게 통과했습니다).
