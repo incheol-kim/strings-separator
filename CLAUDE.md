@@ -29,16 +29,18 @@ written down, the commands, the layout, the rules, what nobody has confirmed yet
 ## Commands
 
 ```
-uv run pytest                          the Python tests
-STRINGS_SEPARATOR_TEST_NO_ONNX=1 uv run pytest -q
+uv run pytest -n auto -q               the Python tests, on every core at once (about a minute on many cores)
+uv run pytest tests/test_x.py -q       the tests of one file (while working: those of what was touched)
+STRINGS_SEPARATOR_TEST_NO_ONNX=1 uv run pytest -n auto -q
                                        the same as on a computer ONNX Runtime has no wheel for (tests/conftest.py puts
                                        an onnxruntime that fails to import first on the path, the tests' own processes
                                        included): the tests that need ONNX Runtime skip and say why, nothing fails; the
                                        program never reads the variable
 STRINGS_SEPARATOR_TEST_TIMES=temp/times.jsonl uv run pytest -q
-                                       the same, each time limit a test takes adding a line to that file (the test, the
-                                       gauge's seconds, the multiple, and the job's seconds where the job was timed with
-                                       it): to find the multiples again (see Rules); the program never reads the variable
+                                       the whole suite one test after another (it measures), each time limit a test
+                                       takes adding a line to that file (the test, the gauge's seconds, the multiple,
+                                       and the job's seconds where the job was timed with it): to find the multiples
+                                       again (see Rules); the program never reads the variable
 node --test "web-tests/*.test.js"      the page's tests (the pure modules of web/, and the score's
                                        drawer on a stand-in canvas)
 uv run strings-separator --version     the command line
@@ -156,9 +158,7 @@ export.py --name <run> --models        the ONNX file and its description, checke
 ```
 
 uv makes the environment from `pyproject.toml` and `uv.lock` on the first run; nothing is installed
-by hand (`research/` has its own pair). The program reads its version from `pyproject.toml`;
-`tools/dev/set_version.py` writes a new one there and into the three READMEs (the manuals take it
-when they are built).
+by hand (`research/` has its own pair). The program reads its version from `pyproject.toml`.
 
 ## Layout
 
@@ -362,7 +362,8 @@ when they are built).
 - **A test that guards how long a job takes fails on no fixed number of seconds**: its limit is a
   multiple of a gauge, a small fixed job of the same kind (plain Python of the kind the search is, or
   ONNX Runtime running the tiny model of `tests/fixtures/`) timed just before the job on the same
-  computer (`tests/helpers.py`: `in_time`, `time_limit`, `python_gauge`, `runtime_gauge`). The
+  computer and under the same load (`tests/helpers.py`: `in_time`, `time_limit`, `python_gauge`,
+  `runtime_gauge`), so that the limits hold with `-n auto` as well. The
   multiple is H × (the job's slowest time ÷ the gauge's fastest, over the records), H being the
   headroom the test's limit in seconds once left in the balanced power mode and never more than 4, so
   that a job ten times slower still fails; but no limit is shorter than one gauge (a job far smaller
@@ -370,12 +371,7 @@ when they are built).
   which guards that a stop is heard at all rather than a speed, keeps about the 1.5 s it had in the
   balanced mode (15 gauges). Each multiple stands beside its test with what was measured, in which
   power mode, and how; `STRINGS_SEPARATOR_TEST_TIMES` (see Commands) gives the records to measure
-  them again. They were measured on the computer the program was made on, in its balanced power mode,
-  and seen to hold in its quiet mode too, and on an Apple Silicon Mac (M5) as well: there the tests
-  timed with the Python gauge kept 4.7 to 6.8 times headroom, and the two timed with ONNX Runtime's
-  gauge 19 times (that gauge's small model and the job's large model speed up differently from one
-  processor to another), so that those two would still pass there if the job grew ten times slower. A
-  wait that only ends a test that would otherwise hang is no such limit.
+  them again. A wait that only ends a test that would otherwise hang is no such limit.
 - **Tests, the smoke test and a server started for a check point the user's folder elsewhere**
   (`STRINGS_SEPARATOR_HOME`; for a check server, a folder under `temp/`): nothing is written into the
   repository's `user/`. The work kept for a piece is found by the file's content, so a check that
@@ -384,7 +380,8 @@ when they are built).
   the stored shape changes (a field of the state or of the page's part added, renamed or given another
   meaning), and a program neither takes up nor writes over what a newer version kept.
 - **Never run two pytest runs at the same time**, the program's and the research's included: they
-  share pytest's temporary folder, and one removes the other's files. One after the other.
+  share pytest's temporary folder, and one removes the other's files. One run with `-n auto` is one
+  run (its workers do not clash). One run after the other.
 - **The test pieces and MusicNet's works are never trained on.** For the two score corpora it is
   enforced by their split (`research/splits.json`, pinned by its tests): the four quartets of
   `samples/` in test and the scores of MusicNet's works in `held`, by id; MusicNet itself never
@@ -459,20 +456,16 @@ The program was made and tested on Windows; most of these hold on any computer.
 - **Never run `kill.bat` or `kill.sh` without ports in a test or a check.** Without ports it asks
   every listener of the computer and ends each real Strings Separator server, including one someone
   is working with.
-- `run.sh` and `kill.sh` were tried on one Apple Silicon Mac (M5, macOS 26 Tahoe, uv already
-  installed), where `./run.sh`, `./kill.sh` and Ctrl+C worked (see "What nobody has confirmed"); on
-  Windows `run.sh` was tried only in Git Bash (`--version`), which has neither `lsof` nor `ss`. Both
-  kill scripts go by the server's own answer (`Server: strings-separator/…`) and by nothing else, end
-  the server's process only (not what it started, such as a browser), and `kill.sh` refuses to work
-  without curl. kill.bat first asks the server to end itself (POST /api/quit), so that the window
-  run.bat started closes by itself, and ends it outright when it does not (a server that does not
-  know the request answers no `"ending": true`; one that says so and still listens on its port after
-  10 s: a process that no longer does may be another program that Windows gave the server's number,
-  and is left, the server said to have ended); kill.sh sends SIGINT, as Ctrl+C does. Off Windows the
-  server takes its port again at once (`server._reuse_address`): on that Mac a server ended with
-  Ctrl+C while the page was open, or with `./kill.sh`, and started again at once took the same port,
-  and the test that binds again passed there (on Windows only the rule's value for macOS and Linux is
-  tested; that test is skipped).
+- Both kill scripts go by the server's own answer (`Server: strings-separator/…`) and by nothing
+  else, end the server's process only (not what it started, such as a browser), and `kill.sh` refuses
+  to work without curl. kill.bat first asks the server to end itself (POST /api/quit), so that the
+  window run.bat started closes by itself, and ends it outright when it does not (a server that does
+  not know the request answers no `"ending": true`; one that says so and still listens on its port
+  after 10 s: a process that no longer does may be another program that Windows gave the server's
+  number, and is left, the server said to have ended); kill.sh sends SIGINT, as Ctrl+C does. Off
+  Windows the server takes its port again at once (`server._reuse_address`; on Windows only the
+  rule's value for macOS and Linux is tested, and the test that binds again is skipped). On Windows
+  `run.sh` can be tried only in Git Bash (`--version`), which has neither `lsof` nor `ss`.
 - When a Python script prints Korean to a console that is not UTF-8, set `PYTHONUTF8=1`.
 
 ## What nobody has confirmed
@@ -482,10 +475,11 @@ for the people who use the program ("Not yet confirmed").
 
 - The program has been run on one Windows (x64) computer and one Apple Silicon Mac (M5, macOS 26
   Tahoe, uv already installed) only. On that Mac, `./run.sh`, the page, both engines, `./kill.sh` and
-  Ctrl+C all worked, and the Python tests passed (those that run only on Windows are skipped on a
-  Mac; in a folder unzipped from a zip the test of the files' names is skipped too, since it needs
-  the repository's list of files). It has not been tried on a Mac without uv, an Intel Mac, macOS 13
-  or older, Linux, or Windows on ARM64.
+  Ctrl+C all worked (a server ended either way and started again at once took the same port), and
+  the Python tests passed (those that run only on Windows are skipped on a Mac; in a folder unzipped
+  from a zip the test of the files' names is skipped too, since it needs the repository's list of
+  files). It has not been tried on a Mac without uv, an Intel Mac, macOS 13 or older, Linux, or
+  Windows on ARM64.
 - That an Intel Mac, or macOS 13 or older, installs without the neural network (and separates with
   the rules) is known only from the install conditions in `pyproject.toml` (for an Intel Mac, also
   from the packages uv works out from them) and from tests that pretend ONNX Runtime is missing.
@@ -500,10 +494,15 @@ for the people who use the program ("Not yet confirmed").
 
 ## How to work here
 
-- **Write the test first** and watch it fail (see Rules). Then run everything in this order, one
-  after the other (never two pytest runs at once): `uv run pytest -q`, `uv run --project research
-  pytest research/tests -q`, `node --test "web-tests/*.test.js"`, `node tools/dev/page_smoke.mjs
-  --shots=temp/shots`.
+- **Write the test first** and watch it fail (see Rules). Run the tests in proportion to the change:
+  - while working, only the tests of what was touched (`uv run pytest tests/test_x.py -q`, and the
+    smoke test's groups for the parts of the page touched, `--only=<group>`);
+  - when a change is done, once: the whole Python suite on every core (`uv run pytest -n auto -q`,
+    about a minute on many cores), `node --test "web-tests/*.test.js"` and the smoke groups touched;
+  - before a release, or when what they all share changed, everything, one after the other (never
+    two pytest runs at once): the whole suite, the same with `STRINGS_SEPARATOR_TEST_NO_ONNX=1`,
+    `uv run --project research pytest research/tests -q`, the page's tests, and the whole smoke test
+    (`node tools/dev/page_smoke.mjs --shots=temp/shots`, about 13 minutes).
 - **Look at the page without a window:** run the smoke test with `--shots=temp/shots` (or only the
   groups a change touches, with `--only=`), then open the pictures and look at them. A change of the
   page gets a step in the group of `tools/dev/smoke/` it belongs to; say what the pictures show. For

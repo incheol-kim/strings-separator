@@ -221,7 +221,7 @@
 <h1>Strings Separator 설명서</h1>
 <p class="lead">현악 합주를 건반으로 쳐서 몇 개의 트랙에 뭉쳐 넣은 MIDI 파일을 받아, 음들을 바이올린 1, 바이올린 2, 비올라, 첼로, 콘트라베이스의 트랙으로 나눠 주는 프로그램입니다. 어디에도 맞지 않는 음은 other 트랙에 모입니다. 브라우저에서 결과를 보고 듣고, 음 하나하나를 손으로 고친 뒤 저장합니다.</p>
 
-<p>이 설명서는 Strings Separator 0.0.2 버전을 기준으로 썼습니다. 그림은 어두운 화면에 한국어로 찍었습니다. 화면은 English와 日本語로도 볼 수 있고, 밝은 화면으로도 바꿀 수 있습니다. 단추 줄을 가로로 길게 찍은 그림은 화면에서와 같은 크기로 두었으니, 옆으로 밀어 가며 보세요. 작게 줄어 보이는 그림은 누르면 제 크기로 볼 수 있습니다.</p>
+<p>이 설명서는 Strings Separator 0.0.3 버전을 기준으로 썼습니다. 그림은 어두운 화면에 한국어로 찍었습니다. 화면은 English와 日本語로도 볼 수 있고, 밝은 화면으로도 바꿀 수 있습니다. 단추 줄을 가로로 길게 찍은 그림은 화면에서와 같은 크기로 두었으니, 옆으로 밀어 가며 보세요. 작게 줄어 보이는 그림은 누르면 제 크기로 볼 수 있습니다.</p>
 <div class="note">
   <p><strong>원본은 덮어쓰지 않습니다.</strong> 결과는 언제나 원본과 다른 파일로 저장되고, 그 안에 원본의 트랙이 바이트 그대로 들어갑니다. 나눈 트랙의 음은 원래 음과 시작, 길이, 세기(velocity)가 같습니다. 음을 옮기거나, 자르거나, 퀀타이즈하거나, 합치거나, 버리지 않습니다.</p>
 </div>
@@ -232,7 +232,7 @@
 
 <h3>준비</h3>
 <ol>
-  <li><a href="https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.2.zip">Strings Separator 0.0.2 zip 파일</a>을 내려받아 압축을 풉니다.</li>
+  <li><a href="https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.3.zip">Strings Separator 0.0.3 zip 파일</a>을 내려받아 압축을 풉니다.</li>
   <li><a href="https://docs.astral.sh/uv/">uv</a>를 설치합니다. 미리 설치할 것은 이것 하나입니다. Python과 필요한 패키지는 처음 실행할 때 uv가 받아 옵니다.</li>
   <li>풀린 폴더의 <code>run.bat</code>을 실행합니다(더블클릭해도 됩니다). 브라우저에 화면이 뜹니다. 실행한 창은 화면을 쓰는 동안 열어 둡니다.</li>
 </ol>
@@ -851,7 +851,7 @@ kill.bat 5959           <span class="what">그 포트의 서버를 끕니다 (�
 
 <h3>받기와 설치</h3>
 <ul>
-  <li><strong>프로그램은 zip 파일 하나로 받습니다.</strong> <a href="https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.2.zip">Strings Separator 0.0.2 버전을 여기서 내려받아</a> 압축을 풀면 됩니다. 다른 버전과 버전마다 바뀐 점은 <a href="https://github.com/incheol-kim/strings-separator/releases">릴리스</a>에 있습니다.</li>
+  <li><strong>프로그램은 zip 파일 하나로 받습니다.</strong> <a href="https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.3.zip">Strings Separator 0.0.3 버전을 여기서 내려받아</a> 압축을 풀면 됩니다. 다른 버전과 버전마다 바뀐 점은 <a href="https://github.com/incheol-kim/strings-separator/releases">릴리스</a>에 있습니다.</li>
   <li><strong>버전.</strong> 지금 쓰는 버전은 화면 오른쪽 위의 이름 옆에 있고, 명령으로는 <code>run.bat --version</code>(또는 <code>uv run strings-separator --version</code>)입니다.</li>
   <li><strong>필요한 것은 uv 하나입니다.</strong> Python 3.12와 패키지(mido, NumPy, ONNX Runtime 등)는 처음 실행할 때 uv가 받아 옵니다. 인터넷은 이때만 씁니다. uv가 없으면 <code>run.bat</code>이 설치하는 명령을 알려 줍니다.</li>
   <li><strong>설치되는 곳.</strong> 신경망을 돌리는 ONNX Runtime은 Windows(x64·ARM64), macOS 14 이상의 Apple Silicon, Linux(x64·ARM64, glibc 2.28 이상)에서 함께 설치됩니다. 인텔 Mac과 macOS 13 이하의 Apple Silicon에서는 ONNX Runtime 없이 설치되어 규칙 엔진으로 나눕니다. glibc가 2.28보다 오래된 Linux와 musl을 쓰는 Linux(Alpine 등)에서는 ONNX Runtime의 설치 파일이 없어서 설치가 멈춥니다.</li>
@@ -908,7 +908,7 @@ kill.bat 5959           <span class="what">그 포트의 서버를 끕니다 (�
 </table></div>
 
 <footer>
-  <p>Strings Separator 0.0.2 · <a href="https://github.com/incheol-kim/strings-separator">github.com/incheol-kim/strings-separator</a> · MIT License</p>
+  <p>Strings Separator 0.0.3 · <a href="https://github.com/incheol-kim/strings-separator">github.com/incheol-kim/strings-separator</a> · MIT License</p>
 </footer>
 </main>
 <dialog id="larger" aria-label="크게 보기"><button type="button" class="close" aria-label="닫기">×</button><img alt=""></dialog>

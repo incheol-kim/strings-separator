@@ -221,7 +221,7 @@
 <h1>Strings Separator マニュアル</h1>
 <p class="lead">弦楽合奏を鍵盤で弾いて、いくつかのトラックにまとめて入れたMIDIファイルから、ノートをバイオリン1、バイオリン2、ビオラ、チェロ、コントラバスのトラックに振り分けるプログラムです。どのパートにも合わないノートは other トラックに集まります。ブラウザで結果を見て聴き、ノートを1つずつ手で直してから保存します。</p>
 
-<p>このマニュアルは Strings Separator 0.0.2 をもとに書いています。画像はダークテーマの画面を日本語で写したものです。画面は 한국어 と English でも表示でき、ライトテーマにも切り替えられます。コントロールの列を横長に写した画像は画面と同じ大きさのままなので、横にスクロールしながら見てください。縮小して表示している画像は、クリック（タップ）すると元の大きさで見られます。</p>
+<p>このマニュアルは Strings Separator 0.0.3 をもとに書いています。画像はダークテーマの画面を日本語で写したものです。画面は 한국어 と English でも表示でき、ライトテーマにも切り替えられます。コントロールの列を横長に写した画像は画面と同じ大きさのままなので、横にスクロールしながら見てください。縮小して表示している画像は、クリック（タップ）すると元の大きさで見られます。</p>
 <div class="note">
   <p><strong>元のファイルは上書きしません。</strong>結果はいつも元のファイルとは別のファイルに保存され、その中に元のトラックがバイト単位でそのまま入ります。振り分けたトラックのノートは、元のノートと開始、長さ、ベロシティが同じです。ノートを動かしたり、切り詰めたり、クオンタイズしたり、結合したり、勝手に捨てたりはしません。</p>
 </div>
@@ -232,7 +232,7 @@
 
 <h3>準備</h3>
 <ol>
-  <li><a href="https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.2.zip">Strings Separator 0.0.2 の zip ファイル</a>をダウンロードして展開します。</li>
+  <li><a href="https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.3.zip">Strings Separator 0.0.3 の zip ファイル</a>をダウンロードして展開します。</li>
   <li><a href="https://docs.astral.sh/uv/">uv</a> をインストールします。前もってインストールするのはこれだけです。Python と必要なパッケージは、最初の実行時に uv が取得します。</li>
   <li>展開したフォルダの <code>run.bat</code> を実行します（ダブルクリックでもかまいません）。ブラウザに画面が開きます。起動したウィンドウは、画面を使っているあいだ開いたままにしておきます。</li>
 </ol>
@@ -851,7 +851,7 @@ kill.bat 5959           <span class="what">そのポートのサーバーを終�
 
 <h3>入手とインストール</h3>
 <ul>
-  <li><strong>プログラムは zip ファイル1つで入手します。</strong><a href="https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.2.zip">Strings Separator 0.0.2 をここからダウンロード</a>して展開します。ほかのバージョンと、バージョンごとの変更点は<a href="https://github.com/incheol-kim/strings-separator/releases">リリース</a>にあります。</li>
+  <li><strong>プログラムは zip ファイル1つで入手します。</strong><a href="https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.3.zip">Strings Separator 0.0.3 をここからダウンロード</a>して展開します。ほかのバージョンと、バージョンごとの変更点は<a href="https://github.com/incheol-kim/strings-separator/releases">リリース</a>にあります。</li>
   <li><strong>バージョン。</strong>いま使っているバージョンは画面右上の名前の横に表示され、コマンドでは <code>run.bat --version</code>（または <code>uv run strings-separator --version</code>）です。</li>
   <li><strong>必要なのは uv だけです。</strong>Python 3.12 とパッケージ（mido、NumPy、ONNX Runtime など）は、最初の実行時に uv が取得します。インターネットを使うのはこのときだけです。uv がなければ、<code>run.bat</code> がインストールのコマンドを表示します。</li>
   <li><strong>インストールできる環境。</strong>ニューラルネットを動かす ONNX Runtime は、Windows（x64・ARM64）、macOS 14 以降の Apple Silicon、Linux（x64・ARM64、glibc 2.28 以降）で一緒にインストールされます。Intel の Mac と、macOS 13 以前の Apple Silicon では、ONNX Runtime なしでインストールされ、ルールのエンジンで振り分けます。glibc が 2.28 より古い Linux と、musl を使う Linux（Alpine など）では、ONNX Runtime のインストール用のファイルがないため、インストールが止まります。</li>
@@ -908,7 +908,7 @@ kill.bat 5959           <span class="what">そのポートのサーバーを終�
 </table></div>
 
 <footer>
-  <p>Strings Separator 0.0.2 · <a href="https://github.com/incheol-kim/strings-separator">github.com/incheol-kim/strings-separator</a> · MIT License</p>
+  <p>Strings Separator 0.0.3 · <a href="https://github.com/incheol-kim/strings-separator">github.com/incheol-kim/strings-separator</a> · MIT License</p>
 </footer>
 </main>
 <dialog id="larger" aria-label="元の大きさで見る"><button type="button" class="close" aria-label="閉じる">×</button><img alt=""></dialog>
