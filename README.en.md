@@ -14,7 +14,7 @@ You play a string arrangement on a keyboard into a few MIDI tracks, and Strings 
 
 ## Getting started
 
-**Download.** Get the [Strings Separator 0.0.2 zip file](https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.2.zip) (about 63 MB), unzip it and run `run.bat` in the unzipped folder (double-clicking it works too). Other versions, and what changed in each, are listed under [Releases](https://github.com/incheol-kim/strings-separator/releases).
+**Download.** Get the [Strings Separator 0.0.3 zip file](https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.3.zip) (about 63 MB), unzip it and run `run.bat` in the unzipped folder (double-clicking it works too). Other versions, and what changed in each, are listed under [Releases](https://github.com/incheol-kim/strings-separator/releases).
 
 The first time you run it, [uv](https://docs.astral.sh/uv/) downloads Python and the packages the program needs; this is the only time the network is used. If uv isn't installed, `run.bat` shows you the command that installs it.
 
@@ -164,13 +164,13 @@ Your work on the page (the target tracks, the notes fixed or deleted by hand, th
 The program is a single Python package (`src/strings_separator/`: MIDI reading and writing, the engines, the command line and the page's server) and a page with no build step (`web/`, plain ES modules). Run the tests in this order:
 
 ```
-uv run pytest -q                                      the Python tests
+uv run pytest -n auto -q                              the Python tests (on every core: about a minute)
 uv run --project research pytest research/tests -q   the research environment's tests (no downloaded training data needed)
 node --test "web-tests/*.test.js"                     tests of the page's pure modules
 node tools/dev/page_smoke.mjs --shots=temp/shots      the page's smoke test: goes through the page step by step in a headless Edge or Chrome and saves screenshots
 ```
 
-- Never run two pytest runs at the same time (the research tests included): they share a temporary folder and delete each other's files.
+- Never run two pytest runs at the same time (the research tests included): they share a temporary folder and delete each other's files. A single run with `-n auto`, spread over every core, is fine.
 - When you start a server to check something, point `STRINGS_SEPARATOR_HOME` at a different folder. Kept work is found by a file's contents, so otherwise you overwrite the work kept for the same piece.
 - `tests/pinned/` records what each engine does with every sample sketch. If you change an engine on purpose, regenerate it with `uv run python tools/dev/pin_separation.py --engine rules` (or `deal`, `model`).
 - `research/` is where the training data is downloaded, the network trained and the engines measured. It has its own uv environment and isn't needed to use the program. Its commands, in order, are in [`research/README.md`](research/README.md) (in Korean).

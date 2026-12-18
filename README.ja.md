@@ -14,7 +14,7 @@
 
 ## はじめに
 
-**入手。** [Strings Separator 0.0.2 の zip ファイル](https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.2.zip)（約63 MB）をダウンロードして展開し、展開したフォルダの `run.bat` を実行します（ダブルクリックでもかまいません）。ほかのバージョンと、バージョンごとの変更点は[リリース](https://github.com/incheol-kim/strings-separator/releases)にあります。
+**入手。** [Strings Separator 0.0.3 の zip ファイル](https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.3.zip)（約63 MB）をダウンロードして展開し、展開したフォルダの `run.bat` を実行します（ダブルクリックでもかまいません）。ほかのバージョンと、バージョンごとの変更点は[リリース](https://github.com/incheol-kim/strings-separator/releases)にあります。
 
 最初の実行時に [uv](https://docs.astral.sh/uv/) が Python と必要なパッケージを取得します。ネットワークを使うのはこのときだけです。uv がなければ、`run.bat` がインストールのコマンドを表示します。
 
@@ -164,13 +164,13 @@ uv run strings-separator render "*.mid" --out-dir 結果
 プログラムは、Python のパッケージ1つ（`src/strings_separator/`：MIDIの読み書き、エンジン、コマンド、画面のサーバー）と、ビルドの手順がない画面（`web/`、ES モジュール）です。テストはこの順に実行します。
 
 ```
-uv run pytest -q                                      Python のテスト
+uv run pytest -n auto -q                              Python のテスト（すべてのコアで同時に：1分ほど）
 uv run --project research pytest research/tests -q   研究環境のテスト（取得した学習データがなくても動きます）
 node --test "web-tests/*.test.js"                     画面の純粋なモジュールのテスト
 node tools/dev/page_smoke.mjs --shots=temp/shots      画面の点検：ヘッドレスの Edge か Chrome で画面を手順ごとに確かめ、画像を残します
 ```
 
-- pytest を2つ同時に実行しないでください（研究環境のものも）。一時フォルダを共有していて、互いのファイルを消してしまいます。
+- pytest を2つ同時に実行しないでください（研究環境のものも）。一時フォルダを共有していて、互いのファイルを消してしまいます。`-n auto` を付けてすべてのコアで動かす1回の実行は問題ありません。
 - 確認のためにサーバーを起動するときは、`STRINGS_SEPARATOR_HOME` を別のフォルダにしてください。記録された作業はファイルの内容で探すので、そうしないと、同じ曲に記録されていた作業を上書きしてしまいます。
 - `tests/pinned/` には、エンジンごとに、テスト用の曲のスケッチをどう振り分けるかが固定されています。エンジンを意図して変えたときは、`uv run python tools/dev/pin_separation.py --engine rules`（`deal`、`model` も同じ）で作り直します。
 - `research/` は、学習データを取得し、ニューラルネットワークを学習し、エンジンを測る環境です。uv の環境が別にあり、プログラムを使うのには必要ありません。コマンドと手順は [`research/README.md`](research/README.md)（韓国語）にあります。

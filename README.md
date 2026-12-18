@@ -14,7 +14,7 @@
 
 ## 시작하기
 
-**받기.** [Strings Separator 0.0.2 zip 파일](https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.2.zip)(약 63 MB)을 받아 압축을 풀고, 풀린 폴더의 `run.bat`을 실행합니다(더블클릭해도 됩니다). 다른 버전과 버전마다 바뀐 점은 [릴리스](https://github.com/incheol-kim/strings-separator/releases)에 있습니다.
+**받기.** [Strings Separator 0.0.3 zip 파일](https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.3.zip)(약 63 MB)을 받아 압축을 풀고, 풀린 폴더의 `run.bat`을 실행합니다(더블클릭해도 됩니다). 다른 버전과 버전마다 바뀐 점은 [릴리스](https://github.com/incheol-kim/strings-separator/releases)에 있습니다.
 
 처음 실행할 때 [uv](https://docs.astral.sh/uv/)가 Python과 필요한 패키지를 받아 옵니다. 인터넷은 이때만 씁니다. uv가 없으면 `run.bat`이 설치하는 명령을 알려 줍니다.
 
@@ -164,13 +164,13 @@ uv run strings-separator render "*.mid" --out-dir 결과
 프로그램은 Python 패키지 하나(`src/strings_separator/`: MIDI 읽고 쓰기, 엔진, 명령줄, 화면의 서버)와 빌드 단계가 없는 화면(`web/`, ES 모듈)입니다. 테스트는 이 차례로 돌립니다.
 
 ```
-uv run pytest -q                                      Python 테스트
+uv run pytest -n auto -q                              Python 테스트 (모든 코어에서 한꺼번에: 1분쯤)
 uv run --project research pytest research/tests -q   연구 환경의 테스트 (받은 학습 자료가 없어도 됩니다)
 node --test "web-tests/*.test.js"                     화면의 순수 모듈 테스트
 node tools/dev/page_smoke.mjs --shots=temp/shots      화면 점검: 헤드리스 Edge나 Chrome으로 화면을 단계마다 확인하고 그림을 남깁니다
 ```
 
-- pytest 둘을 한꺼번에 돌리지 마세요(연구 환경의 것도). 임시 폴더를 함께 써서 서로의 파일을 지웁니다.
+- pytest 둘을 한꺼번에 돌리지 마세요(연구 환경의 것도). 임시 폴더를 함께 써서 서로의 파일을 지웁니다. `-n auto`로 여러 코어에 나눠 돌리는 한 번의 실행은 괜찮습니다.
 - 확인하려고 서버를 띄울 때는 `STRINGS_SEPARATOR_HOME`을 다른 폴더로 두세요. 기억해 둔 작업은 파일의 내용으로 찾으므로, 그러지 않으면 같은 곡에 기억해 둔 작업을 덮어씁니다.
 - `tests/pinned/`에는 엔진마다 시험 곡의 스케치를 어떻게 나누는지가 고정되어 있습니다. 엔진을 일부러 바꿨으면 `uv run python tools/dev/pin_separation.py --engine rules`(`deal`, `model`도 같음)로 다시 씁니다.
 - `research/`는 학습 자료를 받고, 신경망을 학습하고, 엔진을 재는 환경입니다. uv 환경이 따로 있고, 프로그램을 쓰는 데는 필요 없습니다. 명령과 차례는 [`research/README.md`](research/README.md)에 있습니다.

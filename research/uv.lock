@@ -592,7 +592,7 @@ wheels = [
 
 [[package]]
 name = "strings-separator"
-version = "0.0.2"
+version = "0.0.3"
 source = { editable = "../" }
 dependencies = [
     { name = "mido" },
@@ -608,7 +608,10 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=8,<10" }]
+dev = [
+    { name = "pytest", specifier = ">=8,<10" },
+    { name = "pytest-xdist", specifier = ">=3,<4" },
+]
 
 [[package]]
 name = "strings-separator-research"

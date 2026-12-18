@@ -221,7 +221,7 @@
 <h1>Strings Separator manual</h1>
 <p class="lead">You play a string arrangement on a keyboard into a few MIDI tracks, and Strings Separator sorts the notes onto one track per part: violin 1, violin 2, viola, cello and contrabass. Notes that fit no part collect on an other track. In your browser you look at the result, listen to it, fix single notes by hand and save it.</p>
 
-<p>This manual describes Strings Separator 0.0.2. The pictures show the page in English, in its dark theme; the page also speaks 한국어 and 日本語, and has a light theme. Pictures of the bar of controls keep the page's own size, so scroll them sideways to see all of it. A picture shown smaller than its own size opens at full size when you click or tap it.</p>
+<p>This manual describes Strings Separator 0.0.3. The pictures show the page in English, in its dark theme; the page also speaks 한국어 and 日本語, and has a light theme. Pictures of the bar of controls keep the page's own size, so scroll them sideways to see all of it. A picture shown smaller than its own size opens at full size when you click or tap it.</p>
 <div class="note">
   <p><strong>Your original file is never overwritten.</strong> The result is always saved as a separate file, which holds the original's tracks byte for byte. Every note on a separated track has the same start, length and velocity as the note it came from. Notes are never moved, trimmed, quantized, merged or dropped.</p>
 </div>
@@ -232,7 +232,7 @@
 
 <h3>Before you start</h3>
 <ol>
-  <li>Download the <a href="https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.2.zip">Strings Separator 0.0.2 zip file</a> and unzip it.</li>
+  <li>Download the <a href="https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.3.zip">Strings Separator 0.0.3 zip file</a> and unzip it.</li>
   <li>Install <a href="https://docs.astral.sh/uv/">uv</a>. It is the only thing you install yourself: the first time the program runs, uv fetches Python and the packages it needs.</li>
   <li>Run <code>run.bat</code> in the unzipped folder (double-clicking it works too). The page opens in your browser. The command window that <code>run.bat</code> opens must stay open while you use the page.</li>
 </ol>
@@ -851,7 +851,7 @@ kill.bat 5959            <span class="what">stops the server on that port (you c
 
 <h3>Getting it and installing</h3>
 <ul>
-  <li><strong>The program comes as one zip file.</strong> <a href="https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.2.zip">Download Strings Separator 0.0.2 here</a> and unzip it. Other versions, and what changed in each, are under <a href="https://github.com/incheol-kim/strings-separator/releases">Releases</a>.</li>
+  <li><strong>The program comes as one zip file.</strong> <a href="https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.3.zip">Download Strings Separator 0.0.3 here</a> and unzip it. Other versions, and what changed in each, are under <a href="https://github.com/incheol-kim/strings-separator/releases">Releases</a>.</li>
   <li><strong>Version.</strong> The version you are running is shown next to the name at the top right of the page; on the command line, run <code>run.bat --version</code> (or <code>uv run strings-separator --version</code>).</li>
   <li><strong>uv is all you need.</strong> The first time you run the program, uv fetches Python 3.12 and the packages (mido, NumPy, ONNX Runtime and others). That is the only time the network is used. If uv is missing, <code>run.bat</code> shows you the command that installs it.</li>
   <li><strong>Where it installs.</strong> ONNX Runtime, which runs the neural network, is installed along with the rest on Windows (x64 and ARM64), on Apple Silicon with macOS 14 or later, and on Linux (x64 and ARM64, glibc 2.28 or later). On an Intel Mac, and on Apple Silicon with macOS 13 or older, the program installs without ONNX Runtime and separates with the rules engine. On Linux with a glibc older than 2.28, or with musl (Alpine, for example), installation stops, because ONNX Runtime has no installable file for those systems.</li>
@@ -908,7 +908,7 @@ kill.bat 5959            <span class="what">stops the server on that port (you c
 </table></div>
 
 <footer>
-  <p>Strings Separator 0.0.2 · <a href="https://github.com/incheol-kim/strings-separator">github.com/incheol-kim/strings-separator</a> · MIT License</p>
+  <p>Strings Separator 0.0.3 · <a href="https://github.com/incheol-kim/strings-separator">github.com/incheol-kim/strings-separator</a> · MIT License</p>
 </footer>
 </main>
 <dialog id="larger" aria-label="View at full size"><button type="button" class="close" aria-label="Close">×</button><img alt=""></dialog>

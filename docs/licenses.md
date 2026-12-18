@@ -86,4 +86,6 @@
 | iniconfig, pluggy | pytest가 데려옴 | MIT |
 | Pygments (pygments) | pytest가 데려옴 | BSD-2-Clause |
 | colorama | pytest가 Windows에서 데려옴 | BSD-3-Clause |
+| pytest-xdist | Python 테스트를 여러 코어에서 함께 돌림 (`-n auto`) | MIT |
+| execnet | pytest-xdist가 데려옴 | MIT |
 | Node.js | 화면의 순수 부분 테스트 (`node --test`) | MIT 외 |
