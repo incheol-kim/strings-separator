@@ -277,10 +277,10 @@ def test_the_tool_says_what_it_changed_and_what_is_left_to_do(tmp_path, monkeypa
     assert said.startswith("version 9.8.7: pyproject.toml, README.md, README.en.md, README.ja.md\n")
     assert tomllib.loads((tmp_path / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"] == "9.8.7"
     left = said.split("\n", 1)[1]
-    for step in ("uv lock", "uv lock --project research", "node tools/dev/manual_shots.mjs --lang=all",
-                 "uv run python tools/dev/build_manual.py", "the notes of the release of 9.8.7",
-                 "the size of the zip", "uv run pytest -q"):
+    for step in ("uv lock", "uv lock --project research", "uv run python tools/dev/build_manual.py",
+                 "the notes of the release of 9.8.7", "the size of the zip", "uv run pytest -q"):
         assert step in left, step
+    assert "manual_shots" not in left  # a version alone calls for no new pictures
 
 
 def render_options() -> set[str]:

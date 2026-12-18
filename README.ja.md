@@ -14,7 +14,7 @@
 
 ## はじめに
 
-**入手。** [Strings Separator 0.0.1 の zip ファイル](https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.1.zip)（約50 MB）をダウンロードして展開し、展開したフォルダの `run.bat` を実行します（ダブルクリックでもかまいません）。ほかのバージョンと、バージョンごとの変更点は[リリース](https://github.com/incheol-kim/strings-separator/releases)にあります。
+**入手。** [Strings Separator 0.0.2 の zip ファイル](https://github.com/incheol-kim/strings-separator/archive/refs/tags/v0.0.2.zip)（約63 MB）をダウンロードして展開し、展開したフォルダの `run.bat` を実行します（ダブルクリックでもかまいません）。ほかのバージョンと、バージョンごとの変更点は[リリース](https://github.com/incheol-kim/strings-separator/releases)にあります。
 
 最初の実行時に [uv](https://docs.astral.sh/uv/) が Python と必要なパッケージを取得します。ネットワークを使うのはこのときだけです。uv がなければ、`run.bat` がインストールのコマンドを表示します。
 
@@ -185,7 +185,7 @@ node tools/dev/page_smoke.mjs --shots=temp/shots      画面の点検：ヘッ�
 
 ## まだ確認されていないこと
 
-- プログラムを動かしたのは、Windows（x64）のコンピューター1台と Apple Silicon の Mac 1台（M5、macOS 26 Tahoe）だけです。その Mac では、`./run.sh`、画面、2つのエンジン、`./kill.sh` と Ctrl+C がすべて動き、Python のテストも通りました（`.bat` ファイルのテスト1つは Mac ではスキップされます）。uv の入っていない Mac、Intel の Mac、macOS 13 以前、Linux、ARM64 の Windows では試していません。
+- プログラムを動かしたのは、Windows（x64）のコンピューター1台と Apple Silicon の Mac 1台（M5、macOS 26 Tahoe）だけです。その Mac では、`./run.sh`、画面、2つのエンジン、`./kill.sh` と Ctrl+C がすべて動き、Python のテストも通りました（Windows でしか動かないテストは Mac ではスキップされます）。uv の入っていない Mac、Intel の Mac、macOS 13 以前、Linux、ARM64 の Windows では試していません。
 - Intel の Mac と macOS 13 以前でニューラルネットなしでインストールされることは、インストールの条件（Intel の Mac は、それをもとに uv が計算したインストールの一覧も）と、ONNX Runtime がないように見せかけたテストでしか確かめていません。
 - 画面は Windows の Edge と Chrome で確認し（自動で行う画面の点検は Edge で動かしました）、上の Mac では Safari と Naver Whale で使ってみました。Firefox では確認していません。
 - ニューラルネットのエンジンは、このプログラムを作ったコンピューターで、テストに固定した結果を出します。プロセッサーの違うコンピューターでは、計算の小さな差で、いくつかのノートの置き方が変わることがあります（そのようなコンピューターでは、テストは曲ごとにノートの1%以内の差を受け入れ、上の Mac ではそのとおり通りました）。

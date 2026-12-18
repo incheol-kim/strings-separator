@@ -120,7 +120,7 @@ close: 閉じる
   <li><strong>手で直す。</strong><span class="key">reset fixed</span>、<span class="key">reset deleted</span>、元に戻す <span class="key">↶</span>、やり直す <span class="key">↷</span>（<a href="#hand">手で直す・元に戻す</a>）。</li>
   <li><strong>再生。</strong><span class="key">▶</span>、<span class="key">■</span>、再生位置（時間）、音量、試聴、音色（<a href="#listen">試聴</a>）。</li>
   <li><strong>保存。</strong>ファイル名、保存フォルダ、incremental、「deleted を含める」、<span class="key">保存</span>（<a href="#save">保存</a>）。</li>
-  <li><strong>名前とバージョン。</strong>コントロールの列の右端にあります。名前の横の数字が、いま使っているバージョンです。その横の GitHub のアイコンを押すと、このプログラムのリポジトリが新しいタブで開きます。</li>
+  <li><strong>名前とバージョン。</strong>コントロールの列の右端にあります。名前の横の数字が、いま使っているバージョンです（このマニュアルの画像では、その場所を空けてあります）。その横の GitHub のアイコンを押すと、このプログラムのリポジトリが新しいタブで開きます。</li>
 </ol>
 <p>使えないときのボタンは、薄く表示されてオフになっています。たとえば <span class="key">Render</span> は、前回のレンダリングから何も変わっていなければオフです。<span class="key">保存</span> がオフのときは、ヒントがオンなら、そのボタンにマウスを重ねると理由が表示されます。</p>
 
@@ -651,7 +651,7 @@ uv run strings-separator render "*.mid" --out-dir 結果
 </table></div>
 <ul>
   <li>自動構成の3つの設定は <code>--targets</code> を入力しないか <code>auto</code> のときだけ、ターゲットトラックごとの設定は <code>--targets</code> にトラックを入力したときだけ使えます。合わなければ、どのファイルにも触れずに終了コード 2 で終わります。</li>
-  <li><code>--engine model</code> なのにニューラルネットが使えないときは、ルールで振り分け、その理由を1行で知らせます。</li>
+  <li><code>--engine model</code> なのにニューラルネットが使えないときは、ルールで振り分けます。そのときは、まずモデルの何が問題かを知らせる行が（実行ごとに1回）、続いてルールで振り分けることを知らせる行が出ます。あるファイルを計算している途中でニューラルネットが失敗したときは、そのファイルをルールで振り分け、失敗するたびに1行で知らせます。</li>
   <li>手でノートを固定したり削除したりするのは、画面でだけできます。</li>
 </ul>
 
@@ -685,7 +685,7 @@ kill.bat 5959           <span class="what">そのポートのサーバーを終�
 
 <h3>まだ確認されていないこと</h3>
 <ul>
-  <li>プログラムを動かしたのは、Windows（x64）のコンピューター1台と Apple Silicon の Mac 1台（M5、macOS 26 Tahoe）だけです。その Mac では、<code>./run.sh</code>、画面、2つのエンジン、<code>./kill.sh</code> と <kbd>Ctrl</kbd>+<kbd>C</kbd> がすべて動き、Python のテストも通りました（<code>.bat</code> ファイルのテスト1つは Mac ではスキップされます）。uv の入っていない Mac、Intel の Mac、macOS 13 以前、Linux、ARM64 の Windows では試していません。</li>
+  <li>プログラムを動かしたのは、Windows（x64）のコンピューター1台と Apple Silicon の Mac 1台（M5、macOS 26 Tahoe）だけです。その Mac では、<code>./run.sh</code>、画面、2つのエンジン、<code>./kill.sh</code> と <kbd>Ctrl</kbd>+<kbd>C</kbd> がすべて動き、Python のテストも通りました（Windows でしか動かないテストは Mac ではスキップされます）。uv の入っていない Mac、Intel の Mac、macOS 13 以前、Linux、ARM64 の Windows では試していません。</li>
   <li>Intel の Mac と macOS 13 以前でニューラルネットなしでインストールされることは、インストールの条件と、ONNX Runtime がないように見せかけたテストでしか確かめていません。</li>
   <li>画面は Windows の Edge と Chrome で確認し、上の Mac では Safari と Naver Whale で使ってみました。Firefox では確認していません。</li>
   <li>ニューラルネットのエンジンは、このプログラムを作ったコンピューターで、テストに固定した結果を出します。プロセッサーの違うコンピューターでは、計算の小さな差で、いくつかのノートの置き方が変わることがあります。</li>

@@ -54,15 +54,29 @@ def launcher(name: str, *words: str, cwd: Path, env: dict[str, str] | None = Non
     )
 
 
-def start_launcher(name: str, *words: str, cwd: Path, root: Path = ROOT) -> subprocess.Popen[str]:
-    """Like launcher, but does not wait: the process is returned running (the caller ends it)."""
+def start_launcher(name: str, *words: str, cwd: Path, root: Path = ROOT, output: Path | None = None) -> subprocess.Popen[str]:
+    """Like launcher, but does not wait: the process is returned running (the caller ends it). What it says (stdout
+    and stderr) goes into the file `output` when one is given, else nowhere."""
     if WINDOWS:
         script = root / f"{name}.bat"
         rest = f" {subprocess.list2cmdline(words)}" if words else ""
         command = f'cmd /d /s /c ""{script}"{rest}"'
     else:
         command = ["sh", str(root / f"{name}.sh"), *words]
-    return subprocess.Popen(command, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if output is None:
+        return subprocess.Popen(command, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    with output.open("wb") as said:  # (the process holds its own handle of the file)
+        return subprocess.Popen(command, cwd=cwd, stdin=subprocess.DEVNULL, stdout=said, stderr=subprocess.STDOUT)
+
+
+def pause_prompt() -> str:
+    """What cmd's `pause` says, in this computer's language: run.bat says it when the program it ran failed, and its
+    window then stays open until a key is pressed (here, with no input, it goes on at once)."""
+    said = subprocess.run("cmd /d /c pause", stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8",
+                          errors="replace", timeout=60)
+    prompt = said.stdout.strip()
+    assert prompt, said
+    return prompt
 
 
 def env_without_uv() -> dict[str, str]:
@@ -225,6 +239,8 @@ def test_command_files_keep_the_line_endings_their_shells_need():
 def test_run_gives_back_the_exit_code_of_the_program(tmp_path):
     done = launcher("run", "--no-such-option", cwd=tmp_path)
     assert done.returncode == 2
+    if WINDOWS:  # (and the window a double click opened stays, so that what was said can be read)
+        assert pause_prompt() in done.stdout
 
 
 def test_run_passes_a_word_with_parentheses_on(tmp_path):
@@ -245,6 +261,33 @@ def test_kill_ends_the_server_and_not_what_the_server_started(stub, tmp_path):
         assert alive(child)
     finally:
         end(child)
+
+
+@pytest.mark.skipif(not WINDOWS, reason="kill.bat asks a server to end itself; kill.sh sends it Ctrl+C's signal")
+def test_kill_asks_first_and_ends_outright_a_server_that_says_it_ends_and_stays(stub, tmp_path):
+    server, port = stub(OURS, "ending")
+    began = time.monotonic()
+    done = launcher("kill", str(port), cwd=tmp_path)
+    waited = time.monotonic() - began
+    assert done.returncode == 0
+    assert f"Ended the Strings Separator server on port {port} " in done.stdout
+    assert server.wait(timeout=10) == 1  # (ended by taskkill /F: it did not end by itself)
+    assert server.stdout.readline().strip() == "quit"  # (it was asked first)
+    assert waited >= 9  # (it was looked for ten times, a second apart, ping's own second: this is no limit on speed)
+
+
+@pytest.mark.skipif(not WINDOWS, reason="kill.bat asks a server to end itself; kill.sh sends it Ctrl+C's signal")
+def test_kill_ends_nothing_outright_once_the_port_is_no_longer_listened_on_by_that_process(stub, tmp_path):
+    # Its process still there after the wait may be another program that Windows gave the number of the server that
+    # ended: what is ended outright is only a process that still listens on the port it was found on.
+    server, port = stub(OURS, "closing")
+    done = launcher("kill", str(port), cwd=tmp_path)
+    assert done.returncode == 0
+    assert f"Ended the Strings Separator server on port {port} " in done.stdout
+    assert server.stdout.readline().strip() == "quit"  # (it was asked first)
+    assert server.poll() is None  # (not ended outright)
+    server.stdin.close()
+    assert server.wait(timeout=10) == 0  # (it ends by itself once its input closes)
 
 
 def test_kill_finds_the_server_whatever_proxy_is_set(stub, tmp_path):
@@ -285,7 +328,8 @@ def test_kill_sh_without_curl_says_so_and_ends_nothing(tmp_path):
 
 def test_run_serve_starts_the_page_and_kill_ends_it(tmp_path):
     port = free_port()
-    process = start_launcher("run", "serve", "--port", str(port), "--no-open", cwd=tmp_path)
+    said_by_run = tmp_path / "run.txt"
+    process = start_launcher("run", "serve", "--port", str(port), "--no-open", cwd=tmp_path, output=said_by_run)
     try:
         deadline = time.monotonic() + 30
         said = None
@@ -302,7 +346,12 @@ def test_run_serve_starts_the_page_and_kill_ends_it(tmp_path):
         assert f"A Strings Separator server is running on port {port} " in listed.stdout
         ended = launcher("kill", str(port), cwd=tmp_path)
         assert f"Ended the Strings Separator server on port {port} " in ended.stdout
-        assert process.wait(timeout=30) is not None
+        # the run ends as one that was not refused: the window run.bat started closes by itself
+        assert process.wait(timeout=30) == 0  # (run.bat pauses on any other code: the window would stop there)
+        run_said = said_by_run.read_text("utf-8", errors="replace")
+        assert f"Strings Separator: http://127.0.0.1:{port}/" in run_said
+        if WINDOWS:
+            assert pause_prompt() not in run_said
     finally:
         if process.poll() is None:
             end(process.pid)

@@ -27,6 +27,10 @@ TEXT = {
     "midi.smpte": ("{name}: SMPTE 시간 방식의 MIDI 파일은 다룰 수 없습니다", "{name}: a MIDI file with SMPTE time is not supported",
                    "{name}: SMPTE時間方式のMIDIファイルは扱えません"),
     "midi.no_notes": ("{name}: 음이 든 트랙이 없습니다", "{name}: no track has notes", "{name}: ノートのあるトラックがありません"),
+    "midi.not_a_file": ("{name}: 파일이 아닙니다(장치나 폴더입니다)", "{name}: is not a file (it is a device or a folder)",
+                        "{name}: ファイルではありません（デバイスかフォルダーです）"),
+    "midi.too_large": ("{name}: MIDI 파일이라기에는 너무 큰 파일입니다", "{name} is too large to be a MIDI file",
+                       "{name}: MIDIファイルにしては大きすぎます"),
     "file.cannot_read": ("{name}: 읽을 수 없습니다 ({why})", "{name}: cannot be read ({why})", "{name}: 読み込めません（{why}）"),
     # a state that cannot be used
     "state.shape": ("프로젝트 상태의 모양이 맞지 않습니다", "The project state has the wrong shape", "プロジェクトの状態の形式が正しくありません"),

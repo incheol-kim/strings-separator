@@ -22,7 +22,7 @@
 | Protocol Buffers (protobuf) | ONNX Runtime이 데려옴 | BSD-3-Clause | uv가 PyPI에서 |
 | uv_build (Astral) | uv가 이 프로그램을 설치할 때 쓰는 빌드 도구(uv와 같은 곳에서 나옴) | Apache-2.0 / MIT | uv가 PyPI에서 |
 
-정확한 버전은 `uv.lock`에 있습니다. ONNX Runtime은 Windows(x64·ARM64), macOS 14 이상의 Apple Silicon, Linux(x64·ARM64, glibc 2.28 이상)용 배포 파일만 있어서, `pyproject.toml`은 그 컴퓨터들에서만 ONNX Runtime을 설치하게 적어 두었습니다. 그 밖의 컴퓨터(인텔 맥 등)에서는 ONNX Runtime 없이 설치되고, 프로그램은 학습한 모델 대신 규칙 엔진으로 나눕니다. 다만 glibc가 2.28보다 오래된 Linux와 glibc 대신 musl을 쓰는 Linux(Alpine 같은 것)는 설치 조건으로 가려낼 수 없습니다. 그런 컴퓨터도 조건은 지나므로 uv가 ONNX Runtime을 설치하려 하지만, 맞는 배포 파일이 없어서 설치가 멈춥니다(uv가 그렇다고 말함). 그래서 그런 컴퓨터에서는 규칙 엔진으로라도 돌지 못하고, 지금은 설치가 되지 않습니다(`uv sync --dry-run --python-platform x86_64-unknown-linux-musl`로 이 컴퓨터에서 확인한 것). 라이선스는 설치된 패키지가 스스로 밝힌 것(메타데이터)을 옮겨 적었고, `uv.lock`에 있는 패키지가 이 문서에 빠져 있으면 테스트(`tests/test_licences.py`)가 알려 줍니다.
+정확한 버전은 `uv.lock`에 있습니다. ONNX Runtime은 Windows(x64·ARM64), macOS 14 이상의 Apple Silicon, Linux(x64·ARM64, glibc 2.28 이상)용 배포 파일만 있어서, `pyproject.toml`은 그 컴퓨터들에서만 ONNX Runtime을 설치하게 적어 두었습니다. 그 밖의 컴퓨터(인텔 Mac 등)에서는 ONNX Runtime 없이 설치되고, 프로그램은 학습한 모델 대신 규칙 엔진으로 나눕니다. 다만 glibc가 2.28보다 오래된 Linux와 glibc 대신 musl을 쓰는 Linux(Alpine 같은 것)는 설치 조건으로 가려낼 수 없습니다. 그런 컴퓨터도 조건은 지나므로 uv가 ONNX Runtime을 설치하려 하지만, 맞는 배포 파일이 없어서 설치가 멈춥니다(uv가 그렇다고 말함). 그래서 그런 컴퓨터에서는 규칙 엔진으로라도 돌지 못하고, 지금은 설치가 되지 않습니다(`uv sync --dry-run --python-platform x86_64-unknown-linux-musl`로 이 컴퓨터에서 확인한 것). 라이선스는 설치된 패키지가 스스로 밝힌 것(메타데이터)을 옮겨 적었고, `uv.lock`에 있는 패키지가 이 문서에 빠져 있으면 테스트(`tests/test_licences.py`)가 알려 줍니다.
 
 ### 저장소에 들어 있는 것
 

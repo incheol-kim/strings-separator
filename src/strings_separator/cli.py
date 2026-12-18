@@ -12,13 +12,16 @@
 A wrong usage ends with 2 before any file is touched (argparse says what is wrong); a file that
 cannot be done is said on stderr and the exit code is 1 at the end, the other files done all the
 same. A result of this program that a pattern finds is left out, with a line on stderr (named
-alone it is rendered). The numbers of tracks are those `list` shows.
+alone it is rendered). No file the run renders is written over: a file whose result would go where
+one of them is fails (a result a pattern left out is written over, as a render again replaces it).
+A result is written beside its place and put there whole. The numbers of tracks are those `list` shows.
 
 `--engine` of `render` names the engine that renders and auto-arranges; without it the program's own
 (separate.DEFAULT_ENGINE). When it names "model" and the program cannot use its model, the rules render
 instead, and one line on stderr says so and why, once a run: as the run begins, or when a file is
-rendered with the rules because the model failed while it scored it. Nothing else changes: the exit
-code, --safe and what is written are as with the rules.
+rendered with the rules because the model failed while it scored it, or refused by --safe after such a
+render (before the refusal). Nothing else changes: the exit code, --safe and what is written are as with
+the rules. (What was found is said on stderr too, by the model itself: separate.model.log.)
 
 `--engine` of `serve` names the engine a piece opens with on the page when none is kept for it (the
 engine is a setting of the piece there, chosen beside Render); without it the program's own. When it
@@ -39,7 +42,7 @@ from pathlib import Path
 
 from . import __version__
 from .instruments import INSTRUMENTS, STRINGS, TRACK_NAMES, pitch_name, pitch_number
-from .midi_io import Document, Track, UnsupportedMidi, parse_midi, write_midi
+from .midi_io import Document, Track, UnsupportedMidi, parse_midi, read_midi_file, write_midi
 from .naming import BadSaveName, default_name, resolve, same_file
 from .project import ProjectState, SourceState, TargetState, aside, default_state, opens_in_use, playing
 from .separate import DEFAULT_ENGINE, ENGINES, Overflow, auto_targets, model, model_problem, separate
@@ -87,7 +90,12 @@ def shorthand(words: list[str]) -> list[str]:
 
 
 class _Refused(Exception):
-    """A file cannot be done; the message says why (it is said on stderr, and the rest go on)."""
+    """A file cannot be done; the message says why (it is said on stderr, and the rest go on). `engine`: of a refusal
+    of --safe, the engine of the render it rests on (the rules when the model failed while it scored the file)."""
+
+    def __init__(self, message: str, engine: str | None = None):
+        super().__init__(message)
+        self.engine = engine
 
 
 class _LeftOut(Exception):
@@ -317,7 +325,9 @@ def _utf8_output() -> None:
 def _open(file: str) -> tuple[Path, bytes, Document]:
     path = Path(file)
     try:
-        data = path.read_bytes()
+        data = read_midi_file(path)
+    except UnsupportedMidi as error:  # (no file, or one too large)
+        raise _Refused(str(error)) from error
     except OSError as error:
         raise _Refused(f"cannot be read ({error.strerror or error})") from error
     try:
@@ -386,7 +396,7 @@ def _targets_of(doc: Document, state: ProjectState, options: _Options) -> tuple[
             return auto_targets(doc, state, engine=options.engine, safe=bool(options.safe),
                                 divisi_to=options.divisi_to or 0, tracks_to=options.tracks_to or 0)
         except NoSafeEnsemble as refused:
-            raise _Refused(_unsafe(refused)) from refused
+            raise _Refused(_unsafe(refused), engine=refused.engine) from refused
     return tuple(TargetState(f"t{place}", instrument, divisi=options.target_divisi.get(place),
                              doubling_main=options.doubling_main.get(place), doubling_sub=options.doubling_sub.get(place))
                  for place, instrument in enumerate(options.targets, 1))
@@ -405,11 +415,25 @@ def _destination(source: Path, options: _Options) -> Path:
 
 
 def _save(target: Path, data: bytes) -> None:
+    """Written beside the target and put in its place whole, as the page saves: a write that fails half-way
+    (a disk that fills up) leaves the file that was there, and nothing beside it."""
+    def refused(error: OSError) -> _Refused:
+        return _Refused(f"{target} cannot be written ({error.strerror or error}); is it open in another program?")
+
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
+    except OSError as error:  # (a folder that is a file: nothing was written, nothing is to be removed)
+        raise refused(error) from error
+    part = target.with_name(target.name + ".part")
+    try:
+        part.write_bytes(data)
+        os.replace(part, target)
     except OSError as error:
-        raise _Refused(f"{target} cannot be written ({error.strerror or error}); is it open in another program?") from error
+        try:
+            part.unlink(missing_ok=True)
+        except OSError:
+            pass  # (what cannot be removed is no reason to say less than why the write failed)
+        raise refused(error) from error
 
 
 @dataclass(frozen=True)
@@ -424,8 +448,24 @@ class _Done:
     engine: str
 
 
-def _render_file(file: str, options: _Options, by_pattern: bool, written: list[Path]) -> _Done:
-    """Renders one file; `by_pattern`: a pattern found it; `written`: the results of this run so far."""
+def _a_result(file: str) -> bool:
+    """Whether a file is a result of this program (one a pattern finds is left out, not rendered)."""
+    try:
+        return any(track.made_here for track in _open(file)[2].tracks)
+    except _Refused:
+        return False
+
+
+def _of_this_run(target: Path, run: list[tuple[str, bool]]) -> bool:
+    """Whether a file is one this run renders: a file named, or one a pattern found that is no result of
+    this program. `run`: every file of the run, with whether a pattern found it."""
+    return any(same_file(target, Path(file)) and not (by_pattern and _a_result(file)) for file, by_pattern in run)
+
+
+def _render_file(file: str, options: _Options, by_pattern: bool, written: list[Path],
+                 run: list[tuple[str, bool]]) -> _Done:
+    """Renders one file; `by_pattern`: a pattern found it; `written`: the results of this run so far;
+    `run`: every file of the run, with whether a pattern found it (none of them is written over)."""
     path, data, doc = _open(file)
     if by_pattern and any(track.made_here for track in doc.tracks):
         raise _LeftOut("left out: it is a result of this program (name it alone to render it again)")
@@ -437,6 +477,9 @@ def _render_file(file: str, options: _Options, by_pattern: bool, written: list[P
     if any(same_file(target, earlier) for earlier in written):
         raise _Refused(f"{target} is the result of an earlier file of this run and is not written over "
                        f"(with --incremental each file's result gets a number of its own)")
+    if _of_this_run(target, run):
+        raise _Refused(f"{target} is a file of this run and is not written over "
+                       f"(with --incremental the result gets a number of its own)")
     state = replace(state, targets=_targets_of(doc, state, options))
     found = separate(doc, state, engine=options.engine)
     state = replace(state, targets=found.targets, placement=found.placement)
@@ -539,15 +582,18 @@ def _render(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         print(_model_said(problem), file=sys.stderr)
     failed = False
     written: list[Path] = []
+    run = [(file, by_pattern) for _, file, by_pattern in files if file is not None]
     for word, file, by_pattern in files:
         try:
             if file is None:
                 raise _Refused("no file matches this")
-            done = _render_file(file, options, by_pattern, written)
+            done = _render_file(file, options, by_pattern, written, run)
         except _LeftOut as left_out:
             print(f"strings-separator: {file}: {left_out}", file=sys.stderr)
         except _Refused as refused:
             failed = True
+            if problem is None and (problem := model_problem(options.engine, refused.engine)) is not None:
+                print(_model_said(problem), file=sys.stderr)  # (--safe refused a file the model failed in)
             _say_refusal(word if file is None else file, refused, options.json)
         else:
             written.append(done.out)
@@ -617,6 +663,11 @@ def _list(args: argparse.Namespace) -> int:
     return 0
 
 
+def _kill_script() -> str:
+    """The launcher that ends the running servers on this system, as it is started from the program's folder."""
+    return "kill.bat" if sys.platform == "win32" else "./kill.sh"
+
+
 def _serve(args: argparse.Namespace) -> int:
     if args.port is not None and not 1 <= args.port <= 65535:
         print(f"strings-separator: --port {args.port}: a port is a number between 1 and 65535 (the usual one is {DEFAULT_PORT})",
@@ -634,7 +685,7 @@ def _serve(args: argparse.Namespace) -> int:
         server = make_server(args.port, opened, engine=engine)
     except OSError as error:
         why = f"port {args.port} cannot be used ({error.strerror or error}); is another strings-separator running? --port takes another" \
-            if args.port is not None else f"{error}; close one of the running servers (kill.bat ends them)"
+            if args.port is not None else f"{error}; close one of the running servers ({_kill_script()} ends them)"
         print(f"strings-separator: {why}", file=sys.stderr)
         return 2
     port = server.server_address[1]

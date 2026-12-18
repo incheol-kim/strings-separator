@@ -44,7 +44,7 @@ close: 닫기
 <h1>Strings Separator 설명서</h1>
 <p class="lead">현악 합주를 건반으로 쳐서 몇 개의 트랙에 뭉쳐 넣은 MIDI 파일을 받아, 음들을 바이올린 1, 바이올린 2, 비올라, 첼로, 콘트라베이스의 트랙으로 나눠 주는 프로그램입니다. 어디에도 맞지 않는 음은 other 트랙에 모입니다. 브라우저에서 결과를 보고 듣고, 음 하나하나를 손으로 고친 뒤 저장합니다.</p>
 
-<p>이 설명서는 Strings Separator {{version}}을 기준으로 썼습니다. 그림은 어두운 화면에 한국어로 찍었습니다. 화면은 English와 日本語로도 볼 수 있고, 밝은 화면으로도 바꿀 수 있습니다. 단추 줄을 가로로 길게 찍은 그림은 화면에서와 같은 크기로 두었으니, 옆으로 밀어 가며 보세요. 작게 줄어 보이는 그림은 누르면 제 크기로 볼 수 있습니다.</p>
+<p>이 설명서는 Strings Separator {{version}} 버전을 기준으로 썼습니다. 그림은 어두운 화면에 한국어로 찍었습니다. 화면은 English와 日本語로도 볼 수 있고, 밝은 화면으로도 바꿀 수 있습니다. 단추 줄을 가로로 길게 찍은 그림은 화면에서와 같은 크기로 두었으니, 옆으로 밀어 가며 보세요. 작게 줄어 보이는 그림은 누르면 제 크기로 볼 수 있습니다.</p>
 <div class="note">
   <p><strong>원본은 덮어쓰지 않습니다.</strong> 결과는 언제나 원본과 다른 파일로 저장되고, 그 안에 원본의 트랙이 바이트 그대로 들어갑니다. 나눈 트랙의 음은 원래 음과 시작, 길이, 세기(velocity)가 같습니다. 음을 옮기거나, 자르거나, 퀀타이즈하거나, 합치거나, 버리지 않습니다.</p>
 </div>
@@ -120,7 +120,7 @@ close: 닫기
   <li><strong>손대기.</strong> <span class="key">reset fixed</span>, <span class="key">reset deleted</span>, 되돌리기 <span class="key">↶</span>, 다시 하기 <span class="key">↷</span>(<a href="#hand">손대기와 되돌리기</a>).</li>
   <li><strong>재생.</strong> <span class="key">▶</span>, <span class="key">■</span>, 지금 시각, 음량, 듣기, 소리(<a href="#listen">듣기</a>).</li>
   <li><strong>저장.</strong> 둘째 줄의 오른쪽에 있습니다. 파일 이름, 저장 폴더, incremental, deleted 포함, <span class="key">저장</span>(<a href="#save">저장</a>).</li>
-  <li><strong>이름과 버전.</strong> 단추 줄 오른쪽 끝에 있습니다. 이름 옆의 숫자가 지금 쓰는 버전입니다. 그 옆의 GitHub 아이콘을 누르면 이 프로그램의 저장소가 새 탭에서 열립니다.</li>
+  <li><strong>이름과 버전.</strong> 단추 줄 오른쪽 끝에 있습니다. 이름 옆의 숫자가 지금 쓰는 버전입니다(이 설명서의 그림에서는 그 자리를 비워 두었습니다). 그 옆의 GitHub 아이콘을 누르면 이 프로그램의 저장소가 새 탭에서 열립니다.</li>
 </ol>
 <p>쓸 수 없는 때의 단추는 흐리게 꺼져 있습니다. 예를 들어 <span class="key">Render</span>는 마지막 렌더 뒤로 바뀐 것이 없으면 꺼져 있습니다. <span class="key">저장</span>이 꺼져 있을 때 도움말이 켜져 있으면, 그 단추에 마우스를 올려 까닭을 볼 수 있습니다.</p>
 
@@ -651,7 +651,7 @@ uv run strings-separator render "*.mid" --out-dir 결과
 </table></div>
 <ul>
   <li>자동 구성의 세 가지는 <code>--targets</code>를 적지 않았거나 <code>auto</code>일 때만, 타겟 트랙마다의 설정은 <code>--targets</code>에 트랙을 적었을 때만 씁니다. 어긋나면 아무 파일도 건드리지 않고 종료 코드 2로 끝납니다.</li>
-  <li><code>--engine model</code>인데 신경망을 쓸 수 없으면 규칙으로 나누고, 그 까닭을 한 줄로 말합니다.</li>
+  <li><code>--engine model</code>인데 신경망을 쓸 수 없으면 규칙으로 나눕니다. 이때는 먼저 모델에서 무엇이 문제인지 말하는 줄이(실행할 때마다 한 번), 이어서 규칙으로 나눈다는 줄이 나옵니다. 신경망이 어떤 파일을 계산하다가 실패하면 그 파일은 규칙으로 나누고, 실패할 때마다 한 줄씩 말합니다.</li>
   <li>손으로 고정하거나 지우는 일은 화면에서만 합니다.</li>
 </ul>
 
@@ -674,7 +674,7 @@ kill.bat 5959           <span class="what">그 포트의 서버를 끕니다 (�
 
 <h3>받기와 설치</h3>
 <ul>
-  <li><strong>프로그램은 zip 파일 하나로 받습니다.</strong> <a href="https://github.com/incheol-kim/strings-separator/archive/refs/tags/v{{version}}.zip">Strings Separator {{version}}을 여기서 내려받아</a> 압축을 풀면 됩니다. 다른 버전과 버전마다 바뀐 점은 <a href="https://github.com/incheol-kim/strings-separator/releases">릴리스</a>에 있습니다.</li>
+  <li><strong>프로그램은 zip 파일 하나로 받습니다.</strong> <a href="https://github.com/incheol-kim/strings-separator/archive/refs/tags/v{{version}}.zip">Strings Separator {{version}} 버전을 여기서 내려받아</a> 압축을 풀면 됩니다. 다른 버전과 버전마다 바뀐 점은 <a href="https://github.com/incheol-kim/strings-separator/releases">릴리스</a>에 있습니다.</li>
   <li><strong>버전.</strong> 지금 쓰는 버전은 화면 오른쪽 위의 이름 옆에 있고, 명령으로는 <code>run.bat --version</code>(또는 <code>uv run strings-separator --version</code>)입니다.</li>
   <li><strong>필요한 것은 uv 하나입니다.</strong> Python 3.12와 패키지(mido, NumPy, ONNX Runtime 등)는 처음 실행할 때 uv가 받아 옵니다. 인터넷은 이때만 씁니다. uv가 없으면 <code>run.bat</code>이 설치하는 명령을 알려 줍니다.</li>
   <li><strong>설치되는 곳.</strong> 신경망을 돌리는 ONNX Runtime은 Windows(x64·ARM64), macOS 14 이상의 Apple Silicon, Linux(x64·ARM64, glibc 2.28 이상)에서 함께 설치됩니다. 인텔 Mac과 macOS 13 이하의 Apple Silicon에서는 ONNX Runtime 없이 설치되어 규칙 엔진으로 나눕니다. glibc가 2.28보다 오래된 Linux와 musl을 쓰는 Linux(Alpine 등)에서는 ONNX Runtime의 설치 파일이 없어서 설치가 멈춥니다.</li>
@@ -685,7 +685,7 @@ kill.bat 5959           <span class="what">그 포트의 서버를 끕니다 (�
 
 <h3>아직 확인되지 않은 것</h3>
 <ul>
-  <li>프로그램은 Windows(x64) 컴퓨터 한 대와 Apple Silicon Mac 한 대(M5, macOS 26 Tahoe)에서만 돌려 봤습니다. 그 Mac에서는 <code>./run.sh</code>, 화면, 두 엔진, <code>./kill.sh</code>와 <kbd>Ctrl</kbd>+<kbd>C</kbd>가 모두 됐고, Python 테스트도 통과했습니다(<code>.bat</code> 파일을 보는 테스트 하나는 Mac에서 건너뜁니다). uv가 없는 Mac, 인텔 Mac, macOS 13 이하, Linux, ARM64의 Windows에서는 해 보지 않았습니다.</li>
+  <li>프로그램은 Windows(x64) 컴퓨터 한 대와 Apple Silicon Mac 한 대(M5, macOS 26 Tahoe)에서만 돌려 봤습니다. 그 Mac에서는 <code>./run.sh</code>, 화면, 두 엔진, <code>./kill.sh</code>와 <kbd>Ctrl</kbd>+<kbd>C</kbd>가 모두 됐고, Python 테스트도 통과했습니다(Windows에서만 도는 테스트는 Mac에서 건너뜁니다). uv가 없는 Mac, 인텔 Mac, macOS 13 이하, Linux, ARM64의 Windows에서는 해 보지 않았습니다.</li>
   <li>인텔 Mac과 macOS 13 이하에서 신경망 없이 설치되는 것은 설치 조건과, ONNX Runtime이 없는 것처럼 꾸민 테스트로만 확인했습니다.</li>
   <li>화면은 Windows의 Edge와 Chrome에서 확인했고, 위의 Mac에서는 Safari와 Naver Whale로 써 봤습니다. Firefox에서는 확인하지 않았습니다.</li>
   <li>신경망 엔진은 이 프로그램을 만든 컴퓨터에서 테스트에 고정해 둔 결과를 냅니다. 프로세서가 다른 컴퓨터에서는 계산의 작은 차이로 몇 음이 다르게 놓일 수 있습니다.</li>

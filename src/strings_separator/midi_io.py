@@ -1,5 +1,6 @@
-"""Standard MIDI Files in and out: `parse_midi` reads the bytes of a file into a Document, and
-`write_midi` writes the file again with the result tracks after its own.
+"""Standard MIDI Files in and out: `read_midi_file` reads a file opened by its path, `parse_midi`
+reads the bytes of a file into a Document, and `write_midi` writes the file again with the result
+tracks after its own.
 
 A Document holds the tracks that have notes, each with its notes and the controller events the
 file holds for it, and the file's tempo map, time signatures and key signatures. A result track
@@ -7,8 +8,12 @@ carries a mark (`MARK`) by which it is known when the file is opened again.
 """
 
 import io
+import os
+import stat
+import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import TYPE_CHECKING, Mapping
 
 import mido
@@ -24,14 +29,41 @@ Event = tuple[int, int]  # (tick, value 0..127)
 # The text a track this program wrote begins with (a text meta event at its start).
 MARK = "strings-separator:result"
 
+# The largest MIDI file the program takes: one whose bytes in base64, with its name, fit in the page's largest request
+# (server._LARGEST_REQUEST, 64 MiB, less 64 KiB): (64 * 1024 * 1024 - 64 * 1024) // 4 * 3.
+LARGEST_FILE = 50_282_496
+
+# The largest denominator of a time signature that is read (a 128th: its byte 7); one above it is read as none.
+_LARGEST_DENOMINATOR = 128
+
 
 class UnsupportedMidi(ValueError):
-    """The bytes are not a MIDI file this program can work on; the message says why (in English),
-    and `kind` which of the reasons it is: "unreadable", "format2" or "smpte"."""
+    """The bytes are not a MIDI file this program can work on, or a path names no such file; the
+    message says why (in English, without the file's name: whoever says it puts the name before it),
+    and `kind` which of the reasons it is: "unreadable", "format2" or "smpte" (parse_midi),
+    "not_a_file" or "too_large" (read_midi_file)."""
 
     def __init__(self, message: str, kind: str):
         super().__init__(message)
         self.kind = kind
+
+
+def read_midi_file(path: Path) -> bytes:
+    """The bytes of a file opened by its path. What is there but is no regular file (a device, a folder,
+    a pipe) is not read: "not_a_file"; nor a file larger than LARGEST_FILE (as the module holds it when
+    called): "too_large". A file that is not there, or cannot be read, raises OSError, in the words reading
+    says it in (the C runtime's, English, as its strerror)."""
+    try:
+        found = path.stat()
+    except OSError as error:  # (on Windows a failed stat says why in the system's language: said as reading says it)
+        if error.errno is None:
+            raise
+        raise OSError(error.errno, os.strerror(error.errno), str(path)) from error
+    if not stat.S_ISREG(found.st_mode):
+        raise UnsupportedMidi("is not a file (it is a device or a folder)", "not_a_file")
+    if found.st_size > LARGEST_FILE:
+        raise UnsupportedMidi(f"is too large to be a MIDI file (more than {LARGEST_FILE:,} bytes)", "too_large")
+    return path.read_bytes()
 
 
 @dataclass(frozen=True)
@@ -64,7 +96,7 @@ class Document:
     ppq: int
     length: int  # the last tick of the longest track
     tempo: TempoMap
-    time_sigs: tuple[tuple[int, int, int], ...]  # (tick, numerator, denominator), the first at tick 0
+    time_sigs: tuple[tuple[int, int, int], ...]  # (tick, numerator 1 or more, denominator 1 to 128), the first at tick 0
     key_sigs: tuple[tuple[int, int, bool], ...]  # (tick, fifths -7..7, minor?); empty when the file names none
     tracks: tuple[Track, ...]
 
@@ -82,7 +114,7 @@ def _read(data: bytes) -> mido.MidiFile:
     try:
         file = mido.MidiFile(file=io.BytesIO(data))
     except Exception as error:  # mido raises errors of several kinds for bytes it cannot read
-        raise UnsupportedMidi(f"not a MIDI file that can be read ({str(error) or type(error).__name__})", "unreadable") from error
+        file = _read_passing_over(data, error)
     if file.type == 2:
         raise UnsupportedMidi("MIDI format 2 (a file of independent sequences) is not supported", "format2")
     if file.ticks_per_beat <= 0 or file.ticks_per_beat & 0x8000:
@@ -90,16 +122,164 @@ def _read(data: bytes) -> mido.MidiFile:
     return file
 
 
-def _text(raw: str) -> str:
-    """A name as its writer meant it. mido reads text as Latin-1, which keeps the bytes; files
-    written on a Korean Windows hold UTF-8 or CP949."""
-    data = raw.encode("latin-1", errors="replace")
-    for encoding in ("utf-8", "cp949"):
+# The kind a meta event mido cannot decode is read as (_passable): sequencer specific, which mido reads whatever its
+# bytes are, and which this program passes over.
+_PASSED_OVER = 0x7F
+# The header of a format 0 file of one track: what a meta event is tried in (_decodes).
+_ONE_TRACK = b"MThd" + (6).to_bytes(4, "big") + bytes([0, 0, 0, 1, 0x01, 0xE0])
+
+
+def _read_passing_over(data: bytes, error: Exception) -> mido.MidiFile:
+    """The file mido refused (with `error`), as mido reads it when each meta event it cannot decode is passed over: a
+    key signature whose mode is neither major nor minor (some sequencers write 255), a time signature or a tempo of
+    fewer bytes than its kind has. mido refuses a whole file for one such event, though none is needed to separate
+    the notes. mido reads a copy of the bytes in which each such event is of a kind the program passes over, with its
+    length and bytes as they were (_passable); the file's own bytes are not touched: write_midi writes its chunks back
+    as they came. When there is no such event, or the copy cannot be read either, the file is unreadable, for `error`."""
+    passable = _passable(data)
+    if passable is not None:
         try:
-            return data.decode(encoding)
-        except UnicodeDecodeError:
+            return mido.MidiFile(file=io.BytesIO(passable))
+        except Exception:  # (something else is wrong with the bytes: mido's first word on them says it)
             pass
-    return raw
+    raise UnsupportedMidi(f"not a MIDI file that can be read ({str(error) or type(error).__name__})", "unreadable") from error
+
+
+def _passable(data: bytes) -> bytes | None:
+    """A copy of the bytes in which each meta event mido cannot decode is of the kind _PASSED_OVER, its length and its
+    bytes as they were (so every chunk keeps its size); None when there is no such event."""
+    copy = bytearray(data)
+    for kind, end in _meta_events(data):
+        if not _decodes(data[kind - 1:end]):
+            copy[kind] = _PASSED_OVER
+    return bytes(copy) if copy != data else None
+
+
+def _decodes(event: bytes) -> bool:
+    """Whether mido decodes a meta event (its bytes from 0xFF on), tried as mido reads it in a file."""
+    chunk = b"\x00" + event  # (at the first tick of a track of its own)
+    try:
+        mido.MidiFile(file=io.BytesIO(_ONE_TRACK + b"MTrk" + len(chunk).to_bytes(4, "big") + chunk))
+    except Exception:
+        return False
+    return True
+
+
+def _number(data: bytes, at: int) -> tuple[int, int]:
+    """The variable-length number of a MIDI file at a place (seven bits a byte, the high bit set on all but the last):
+    (its value, the place after it). IndexError when the bytes end first."""
+    value = 0
+    while True:
+        byte, at = data[at], at + 1
+        value = (value << 7) | (byte & 0x7F)
+        if byte < 0x80:
+            return value, at
+
+
+def _meta_events(data: bytes) -> list[tuple[int, int]]:
+    """Each meta event of the track chunks the header counts, as (the place of its kind byte, the place after its
+    bytes). The chunks are walked as mido reads them: a data byte where a status byte would stand takes the status
+    before it (any but a meta event's), a sysex's bytes are counted by the number before them, and a channel message
+    has one data byte or two. The walk ends, with what it found, where the bytes cannot be walked so: a chunk that is
+    no track chunk, an event that runs past its chunk or past the bytes, a status of the system's other than a sysex
+    (which mido reads or refuses by tables of its own, and which files do not hold)."""
+    found = []
+    try:
+        at = 8 + int.from_bytes(data[4:8], "big")
+        for _ in range(int.from_bytes(data[10:12], "big")):
+            if data[at:at + 4] != b"MTrk":
+                break
+            end, at, status = at + 8 + int.from_bytes(data[at + 4:at + 8], "big"), at + 8, None
+            while at < end:
+                _, at = _number(data, at)  # the time before the event
+                byte, at = data[at], at + 1
+                carried = byte < 0x80
+                if carried:
+                    if status is None:
+                        return found
+                    byte = status
+                elif byte != 0xFF:
+                    status = byte
+                if byte == 0xFF:
+                    length, start = _number(data, at + 1)
+                    found.append((at, start + length))
+                    at = start + length
+                elif byte in (0xF0, 0xF7):  # (a sysex whose status was carried drops the byte that carried it, as mido does)
+                    length, at = _number(data, at)
+                    at += length
+                elif byte < 0xF0:
+                    at += (1 if 0xC0 <= byte < 0xE0 else 2) - carried
+                else:
+                    return found
+            if at != end:
+                return found
+    except IndexError:
+        pass
+    return found
+
+
+def _decoded(data: bytes, encoding: str) -> str | None:
+    try:
+        return data.decode(encoding)
+    except UnicodeDecodeError:
+        return None
+
+
+def _korean_pairs(data: bytes) -> bool:
+    """Whether every byte above ASCII stands in a pair whose two bytes are 0xA1-0xFE: the shape of Korean in
+    KS X 1001, the common syllables of CP949 (EUC-KR)."""
+    place = 0
+    while place < len(data):
+        if data[place] < 0x80:
+            place += 1
+        elif place + 1 < len(data) and 0xA1 <= data[place] <= 0xFE and 0xA1 <= data[place + 1] <= 0xFE:
+            place += 2
+        else:
+            return False
+    return True
+
+
+def _latin(data: bytes) -> bool:
+    """Whether the bytes have the shape of Latin text (Latin-1, CP1252: "Kontrabässe", "Violín 1"): no byte in
+    0x80-0x9F and no two bytes above ASCII side by side. Shift-JIS writes kana and the common kanji with a first
+    byte in 0x81-0x9F, and half-width katakana in runs; but it reads a lone byte of 0xE0-0xEF or 0xFA-0xFB with
+    the ASCII letter after it as a kanji."""
+    high = [byte >= 0x80 for byte in data]
+    return not any(0x80 <= byte <= 0x9F for byte in data) and not any(a and b for a, b in zip(high, high[1:]))
+
+
+def _japanese(data: bytes, text: str | None, korean: str | None) -> bool:
+    """Whether the bytes read as CP932 (Shift-JIS) are read right: they are not shaped as Latin text (_latin); no
+    control character of 0x80-0x9F and no character of the private use area, which stand for bytes Shift-JIS has
+    no character for; and no half-width katakana while CP949 reads the bytes too, since the bytes of a Korean
+    name are half-width katakana in CP932."""
+    if text is None or _latin(data) or any("\x80" <= c <= "\x9f" or unicodedata.category(c) == "Co" for c in text):
+        return False
+    return korean is None or not any("\uff61" <= c <= "\uff9f" for c in text)
+
+
+def _text(raw: str) -> str:
+    """A name as its writer meant it. mido reads text as Latin-1, which keeps the bytes. Files hold
+    UTF-8, or the code page of the Windows they were written on: CP949 on a Korean one, CP932 (Shift-JIS)
+    on a Japanese one. The two code pages read many of each other's bytes, so they are told apart by
+    their shapes, in this order: UTF-8 when it reads the bytes; CP949 when every byte above ASCII pairs
+    as KS X 1001 does (Korean of the common syllables); CP932 when it reads them right (_japanese); CP949
+    when it reads them (Korean with a syllable of the extended set); else the bytes as Latin-1, which is
+    also how Latin text ("Kontrabässe" in CP1252) is read. (A name in half-width katakana whose bytes all
+    pair so is read as Korean; a Korean name of nothing but syllables of the extended set that CP932
+    reads right is read as Japanese; a Japanese name of nothing but less common kanji, whose first bytes
+    are 0xE0-0xEA, with an ASCII character after each, is read as Latin-1.)"""
+    data = raw.encode("latin-1", errors="replace")
+    utf8 = _decoded(data, "utf-8")
+    if utf8 is not None:
+        return utf8
+    korean = _decoded(data, "cp949")
+    if korean is not None and _korean_pairs(data):
+        return korean
+    japanese = _decoded(data, "cp932")
+    if _japanese(data, japanese, korean):
+        return japanese
+    return korean if korean is not None else raw
 
 
 _FIFTHS = {"C": 0, "G": 1, "D": 2, "A": 3, "E": 4, "B": 5, "F#": 6, "C#": 7,
@@ -140,6 +320,10 @@ def doc_to_json(doc: Document) -> dict:
 
 
 def parse_midi(data: bytes) -> Document:
+    """The file's bytes as a Document. A time signature of no beats (numerator 0) or of a denominator above 128, and a
+    tempo of nothing (0), are read as none, so that the one before goes on, and a meta event mido cannot decode is
+    passed over (_read_passing_over):
+    the command line, the server, the roll and the score read the same bars. The bytes stay as they are (write_midi)."""
     file = _read(data)
     tempos, signatures, keys = [], [], []
     length = 0
@@ -156,9 +340,14 @@ def parse_midi(data: bytes) -> Document:
             now += message.time
             kind = message.type
             if kind == "set_tempo":
-                tempos.append((now, message.tempo))
+                if message.tempo > 0:  # a tempo of nothing is none: the one before it goes on (at first 120)
+                    tempos.append((now, message.tempo))
             elif kind == "time_signature":
-                signatures.append((now, message.numerator, message.denominator))
+                # A time signature of no beats, or of a beat shorter than a 128th (mido decodes any power of two its
+                # byte says, 2 ** 255 too), is none: the one before it goes on (at first 4/4). Its bars would be a
+                # tick long, as many as the piece has ticks.
+                if message.numerator > 0 and message.denominator <= _LARGEST_DENOMINATOR:
+                    signatures.append((now, message.numerator, message.denominator))
             elif kind == "key_signature":
                 keys.append((now, *_fifths(message.key)))
             elif kind == "text":

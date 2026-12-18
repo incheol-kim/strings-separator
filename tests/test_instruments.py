@@ -24,6 +24,36 @@ def test_the_instrument_a_name_plainly_says(name, instrument):
     assert named(name) == instrument
 
 
+@pytest.mark.parametrize("name, instrument", [
+    # Japanese
+    ("バイオリン1", "vn1"), ("バイオリン 2", "vn2"), ("ヴァイオリン", "vn1"), ("第1ヴァイオリン", "vn1"),
+    ("第2バイオリン", "vn2"), ("ビオラ", "va"), ("ヴィオラ", "va"), ("チェロ", "vc"), ("コントラバス", "cb"),
+    ("ダブルベース", "cb"), ("ウッドベース", "cb"), ("ベース", "cb"),
+    # written together, without spaces: read when every part of it is a word of these
+    ("ファーストバイオリン", "vn1"), ("セカンドヴァイオリン", "vn2"), ("セカンド・バイオリン", "vn2"),
+    ("第一バイオリン", "vn1"), ("第二ヴァイオリン", "vn2"), ("ヴァイオリンII", "vn2"), ("2ndヴァイオリン", "vn2"),
+    ("퍼스트바이올린", "vn1"), ("세컨드바이올린", "vn2"),
+    # full-width digits and letters, half-width katakana, Roman numerals: as the plain ones
+    ("バイオリン２", "vn2"), ("ﾁｪﾛ", "vc"), ("ヴァイオリンⅡ", "vn2"), ("Ｖｉｏｌａ", "va"),
+    # a word of another instrument written together with one of these is no string's
+    ("コントラバスーン", None), ("コントラバスクラリネット", None), ("ベースギター", None), ("エレキベース", None),
+    ("베이스기타", None), ("ピアノ", None), ("弦楽", None),
+])
+def test_japanese_words_and_words_written_together(name, instrument):
+    assert named(name) == instrument
+
+
+@pytest.mark.parametrize("name, instrument", [
+    # a full-width colon is no staff:voice of LilyPond's
+    ("バイオリン：第2", "vn2"), ("パート：バイオリン2", "vn2"), ("Violin：2", "vn2"),
+    # a bass guitar in Korean or Japanese, also with Latin letters beside it
+    ("Bass 기타", None), ("베이스 기타", None), ("ベース ギター", None), ("Bass기타", None), ("일렉 베이스", None),
+    ("エレキ ベース", None),
+])
+def test_what_a_full_width_colon_and_the_words_of_a_bass_guitar_change(name, instrument):
+    assert named(name) == instrument
+
+
 @pytest.mark.parametrize("text, number", [("G3", 55), ("C4", 60), ("c4", 60), ("F#6", 90), ("Bb2", 46), ("48", 48), ("C-1", 0), ("G9", 127)])
 def test_pitches_by_name_or_number(text, number):
     assert pitch_number(text) == number

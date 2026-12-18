@@ -7,6 +7,7 @@ import {
   differsMark, noteAt, noteBox, notesIn, onIncremental, picked, pitchSpan, paneHeights, scoreShown, pitchToY, shownSpan, tempoMap, tickToX, trackColor, wheelRows, xToTick, yToPitch,
   SCORE_QUARTER, SCORE_SPACE, STAFF_ROOM, scoreBands, scoreReads, scoreSays, scoreScroll, scoreThumb, scoreWheel,
 } from '../web/geometry.js';
+import { barsOf } from '../web/notation.js';
 
 test('seconds across a tempo change, and back', () => {
   const tempo = tempoMap([[0, 500000], [960, 1000000]], 480); // 120, then 60 at beat 2
@@ -24,6 +25,13 @@ test('bar lines follow the time signatures', () => {
   assert.deepEqual(bars.map((bar) => bar.number), [1, 2, 3, 4, 5]);
   assert.deepEqual(bars[2].beat, 480); // a beat of 3/4 is a quarter
   assert.deepEqual(barLines([[0, 6, 8]], 480, 2880).map((bar) => bar.tick), [0, 1440, 2880]);
+});
+
+test("the roll's bars and the score's begin where the server's do, for the signatures the server reads", () => {
+  // what parse_midi gives for a file of 3/4, 0/4 (or 3/256, or 3/2**255) at beat 3 and 2/4 at beat 6
+  const sigs = [[0, 3, 4], [2880, 2, 4]];
+  assert.deepEqual(barLines(sigs, 480, 4080).map((bar) => bar.tick), [0, 1440, 2880, 3840, 4800]);
+  assert.deepEqual(barsOf(sigs, [], 480, 4080).map((bar) => bar.tick), [0, 1440, 2880, 3840]);
 });
 
 test('a piece shorter than a bar has bar 1 and the line at the end of that bar', () => {

@@ -5,7 +5,7 @@
 name = "strings-separator"
 # The program reads its version from here (importlib.metadata); tools/dev/set_version.py writes a new one here
 # and into the READMEs.
-version = "0.0.1"
+version = "0.0.2"
 description = "Separates the notes of a MIDI sketch, lumped together in a few tracks, into string parts (violin 1, violin 2, viola, cello, contrabass)"
 authors = [{ name = "incheol-kim" }]
 license = "MIT"

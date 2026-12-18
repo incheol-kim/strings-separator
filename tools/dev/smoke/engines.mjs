@@ -441,6 +441,34 @@ step("a server asked for the model when the model is not there: the neural netwo
   }
 });
 
+step('a refusal of safe after the model failed says the refusal, then that the model could not be used', async (page, context) => {
+  await page.go(`${context.base}/`);
+  await page.evaluate(`separator.openPath(${JSON.stringify(piece('sketch'))})`);
+  const before = await page.evaluate(ENGINE_SHOWN);
+  // the server's answer to auto-arrange alone stood in for: safe refused, after a render the model failed in
+  await page.evaluate(`(() => {
+    window.realFetch = window.fetch;
+    window.fetch = (address, ...rest) => (String(address) === '/api/auto'
+      ? Promise.resolve(new Response(JSON.stringify({ error: 'REFUSED', modelProblem: 'runtime' }),
+                                     { status: 400, headers: { 'Content-Type': 'application/json' } }))
+      : window.realFetch(address, ...rest));
+  })()`);
+  try {
+    await pressed(page, '#auto');
+    const seen = await page.evaluate(`({ message: ${MESSAGE}, kind: document.getElementById('message').className, shown: ${ENGINE_SHOWN} })`);
+    const why = await modelSaid(page, 'runtime');
+    console.log(`  (the refusal: "${seen.message}")`);
+    if (!seen.message.startsWith('REFUSED') || !seen.message.endsWith(why) || times(seen.message, why) !== 1 || seen.kind !== 'bad') {
+      throw new Error(`what the refusal said: ${JSON.stringify({ message: seen.message, kind: seen.kind })}`);
+    }
+    if (seen.shown.value !== before.value || seen.shown.chosen !== before.chosen) throw new Error(`the engine before ${before.value} (${before.chosen}), after ${seen.shown.value} (${seen.shown.chosen})`);
+    await page.move(...CORNER);
+    await context.shot('auto-refused-model-said');
+  } finally {
+    await page.evaluate('window.fetch = window.realFetch');
+  }
+});
+
 step('with the rules engine, still no element has a title attribute, and the page has complained of nothing', async (page) => {
   const titled = await page.evaluate('document.querySelectorAll("[title]").length');
   if (titled !== 0) throw new Error(`${titled} elements have a title attribute`);

@@ -23,7 +23,10 @@
 // No path of this computer is in a picture. What the page shows of a folder (the save folder's field, the path
 // the message line says after a save) is written as SHOWN_FOLDER in the page just before a picture, after the
 // real action has run (CONCEAL); a picture whose page still shows a path of the user's home, the system's
-// temporary folder or the repository is not taken.
+// temporary folder or the repository is not taken. Nor is the program's version in a picture: the label at the
+// window's top right is blanked just before each picture, its words hidden and its place kept so that nothing else
+// moves (UNVERSIONED, which the demo GIF's tool takes too), so that the pictures need not be taken again for a new
+// version; a picture whose label could not be blanked is not taken.
 //
 // Two pictures need the neural network (engine, differs): where the program cannot use its model (no ONNX
 // Runtime, no model file), they are named as failed with the page's reason, and the others are taken (kinds then
@@ -334,9 +337,19 @@ export const CONCEAL = () => `(() => {
   return ${JSON.stringify(privatePaths())}.find((one) => seen.includes(one)) ?? null;
 })()`;
 
+// The program's version label (top right of the window) blanked for the picture: its words hidden, its place kept,
+// so that nothing else of the window moves. Whether it is hidden now. (The demo GIF's tool takes its plates with it
+// too.)
+export const UNVERSIONED = `(() => {
+  const label = document.getElementById('version');
+  label.style.visibility = 'hidden';
+  return getComputedStyle(label).visibility === 'hidden';
+})()`;
+
 // The picture `name` taken, if it is wanted, of the window or of the part `cut` (an expression that gives
 // [x, y, width, height], such as __m.cut(…)); the marks are taken away after it. The pointer is first put where
-// it shows nothing (and a help balloon goes), unless `stay`: a picture of what the pointer does. The scene is done
+// it shows nothing (and a help balloon goes), unless `stay`: a picture of what the pointer does; then the folders
+// are written as SHOWN_FOLDER (CONCEAL) and the version label is blanked (UNVERSIONED). The scene is done
 // with the name (`taken`) once its picture is written, or at once when it was not asked for: what fails before
 // that fails at this picture.
 async function shot(name, cut = null, { stay = false } = {}) {
@@ -351,6 +364,7 @@ async function shot(name, cut = null, { stay = false } = {}) {
   }
   const leaked = await run(CONCEAL());
   if (leaked) throw new Error(`the page shows a path of this computer (${leaked})`);
+  if (!(await run(UNVERSIONED))) throw new Error(`the version label could not be blanked for the picture ${name}`);
   const clip = cut === null ? null : await run(cut);
   sizes[name] = await page.shot(path.join(folder, `${name}.webp`), clip ? { clip } : {});
   taken.push(name);

@@ -16,6 +16,12 @@ that still loads) leaves that piece to the rules too, which is said as RUNTIME (
 only, the environment variable STRINGS_SEPARATOR_MODEL (`MODEL_ENV`) names another file as the program's model, so
 that a process of its own is seen without its model, or with another.
 
+Why is said on the terminal, once a file: the problem and what was found (the file or the field, the value the
+description holds and the program's, ONNX Runtime's own words), as a warning of the logger `log` ("strings_separator"),
+whose words begin "strings-separator: " (with no handler set up, as when a person runs the program, Python prints them
+alone on stderr: the server's window, the command line's stderr); and a failure while a piece is scored, every time it
+happens (`said_failed`).
+
 The description also holds the weights and the centres of the search for the engine of the model (`weights`,
 `centres`, as rules.json holds the rules engine's: the search weighs the network's scores with them), fitted on the
 validation set for this model by the research side's fit of the weights. A model exported before they are fitted
@@ -49,6 +55,7 @@ above FAR.
 """
 
 import json
+import logging
 import os
 from dataclasses import dataclass, field
 from enum import Enum
@@ -79,6 +86,8 @@ DECIMALS = 4  # -log p is rounded to 1e-4
 # The most -log p is: what the model gives no chance at all (a link from a note that is no candidate of a note, one
 # before the piece), and the score of anything less likely than e^-100. Bounded, so that the search adds no infinity.
 FAR = 100.0
+# Where why the model is not used is said (see the head of the module).
+log = logging.getLogger("strings_separator")
 
 
 class ModelProblem(Enum):
@@ -173,49 +182,83 @@ def program_file() -> Path:
 
 
 def forget() -> None:
-    """Forgets every model `load` read, so that the next call reads its file again."""
+    """Forgets every model `load` read, so that the next call reads its file again (and says again why it cannot be
+    used, when it cannot)."""
     _load.cache_clear()
+    _unfitted.cache_clear()
+
+
+def _said(path: Path, problem: ModelProblem, found: str) -> ModelProblem:
+    """The problem, said on the terminal with what was found (see the head of the module)."""
+    log.warning("strings-separator: the trained model %s is not used (%s): %s", path, problem.value, found)
+    return problem
+
+
+def _error(error: BaseException) -> str:
+    return f"{type(error).__name__}: {error}"
+
+
+def _kind(value) -> str:
+    """What a JSON value that is no object is, in words."""
+    if isinstance(value, bool) or value is None:
+        return json.dumps(value)  # true, false, null
+    return "a list" if isinstance(value, list) else "a string" if isinstance(value, str) else "a number"
 
 
 @cache
 def _load(path: Path) -> "Model | ModelProblem":
     described = path.with_suffix(".json")
-    if not path.is_file() or not described.is_file():
-        return ModelProblem.MISSING
+    if not path.is_file():
+        return _said(path, ModelProblem.MISSING, f"{path} is not there")
+    if not described.is_file():
+        return _said(path, ModelProblem.MISSING, f"its description {described} is not there")
     try:
-        description = json.loads(described.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, ValueError):
-        return ModelProblem.BROKEN
-    if not isinstance(description, dict) or any(name not in description for name in FITS):
-        return ModelProblem.BROKEN
-    if any(description[name] != value for name, value in FITS.items()):
-        return ModelProblem.VERSION
+        written = described.read_bytes()
+    except OSError as error:
+        return _said(path, ModelProblem.BROKEN, f"its description {described} cannot be read ({_error(error)})")
+    try:
+        description = json.loads(written.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as error:  # (no UTF-8, as JSON must be; or no JSON)
+        return _said(path, ModelProblem.BROKEN, f"its description is no JSON object ({_error(error)})")
+    if not isinstance(description, dict):
+        return _said(path, ModelProblem.BROKEN, f"its description is no JSON object ({_kind(description)})")
+    lacking = [name for name in FITS if name not in description]
+    if lacking:
+        return _said(path, ModelProblem.BROKEN, f"its description lacks {', '.join(lacking)}")
+    other = [name for name, value in FITS.items() if description[name] != value]
+    if other:
+        return _said(path, ModelProblem.VERSION, "; ".join(f"{name} is {json.dumps(description[name])}, the program's "
+                                                           f"is {FITS[name]}" for name in other))
     try:
         import onnxruntime  # noqa: F401  (session_of runs with it)
-    except (ImportError, OSError):  # not installed, or its library would not load
-        return ModelProblem.RUNTIME
+    except (ImportError, OSError) as error:  # not installed, or its library would not load
+        return _said(path, ModelProblem.RUNTIME, f"ONNX Runtime cannot be imported ({_error(error)})")
     try:
-        session = session_of(path.read_bytes())
-    except Exception:  # ONNX Runtime's own errors: a file it cannot read as a model
-        return ModelProblem.BROKEN
+        data = path.read_bytes()
+    except OSError as error:
+        return _said(path, ModelProblem.BROKEN, f"it cannot be read ({_error(error)})")
+    try:
+        session = session_of(data)
+    except Exception as error:  # ONNX Runtime's own errors: a file it cannot read as a model
+        return _said(path, ModelProblem.BROKEN, f"ONNX Runtime cannot read it as a model ({_error(error)})")
     inputs, outputs = session.get_inputs(), session.get_outputs()
     if ([put.name for put in inputs] != [INPUT] or inputs[0].type != "tensor(float)" or len(inputs[0].shape) != 3
             or inputs[0].shape[2] != len(FEATURES) or [put.name for put in outputs] != list(OUTPUTS)):
-        return ModelProblem.BROKEN
+        return _said(path, ModelProblem.BROKEN, "its inputs or outputs are not the program's")
     instrument, query, key, start = outputs
     if (_width(instrument) != len(STRINGS) or _width(query) is None or _width(key) != _width(query)
             or len(start.shape or ()) != 2):
-        return ModelProblem.BROKEN
+        return _said(path, ModelProblem.BROKEN, "its inputs or outputs are not the program's")
     try:
         threshold = _doubling(description)
-    except ValueError:
-        return ModelProblem.BROKEN
+    except ValueError as error:
+        return _said(path, ModelProblem.BROKEN, f"its doubling: {error}")
     if description.get("weights") is None and description.get("centres") is None:  # not fitted yet
         return Model(path, description, session, doubling=threshold)
     try:
         weights, centres = rules.read(description)
-    except ValueError:
-        return ModelProblem.BROKEN
+    except ValueError as error:
+        return _said(path, ModelProblem.BROKEN, f"its weights: {error}")
     return Model(path, description, session, weights, centres, threshold)
 
 
@@ -238,11 +281,25 @@ def _width(output) -> int | None:
 
 def usable() -> "Model | ModelProblem":
     """The program's model when the program can render with it: as `load` reads it, with the weights of its search
-    fitted (BROKEN when its description has none yet); else why not."""
+    fitted (BROKEN when its description has none yet, which is said once a file); else why not."""
     found = load()
     if isinstance(found, ModelProblem):
         return found
-    return found if found.weights is not None else ModelProblem.BROKEN
+    if found.weights is None:
+        return _unfitted(found.path)
+    return found
+
+
+@cache
+def _unfitted(path: Path) -> ModelProblem:
+    """BROKEN for the program, which cannot render with a model whose search has no weights yet: said once a file."""
+    return _said(path, ModelProblem.BROKEN, "its description has no fitted weights yet")
+
+
+def said_failed(failed: Failed) -> None:
+    """Says on the terminal that the model failed while it scored a piece, and why (`Failed`), every time it does."""
+    log.warning("strings-separator: the trained model failed while it scored the piece, so the rules engine placed its "
+                "notes: %s", failed)
 
 
 def program_engine() -> tuple[str, ModelProblem | None]:

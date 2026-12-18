@@ -10,7 +10,8 @@ stands as a version: not where the same characters are part of another number, a
 as_version). A README that does not name the old version is left as it is, and said on stderr.
 
 When it is done it says which files it changed and what is left to do by hand (LEFT below: the lock files, the
-manual's pictures and the manuals, the notes of the release, the size of the zip, the tests).
+manuals, the notes of the release, the size of the zip, the tests). The manuals' pictures show no version (the
+picture tool blanks its label), so a new version alone does not call for them to be taken again.
 
 A release of a version is the tag v<version> of the public repository; the zip GitHub makes of that tag is what the
 documents lead to.
@@ -32,8 +33,7 @@ LEFT = """\
 What is left to do by hand:
   uv lock                                       the lock file names the program's version too
   uv lock --project research                    and so does the research environment's
-  node tools/dev/manual_shots.mjs --lang=all    the manual's pictures show the version: take them again
-  uv run python tools/dev/build_manual.py       then build the manuals, which say the version
+  uv run python tools/dev/build_manual.py       the manuals say the version: build them again (their pictures show none: take them again only when the page they show has changed)
   the notes of the release of {version}, in Korean, English and Japanese
   the size of the zip the READMEs give ("about ... MB"): measure the zip of {version} and write it there
   uv run pytest -q                              the tests hold the documents to the version"""

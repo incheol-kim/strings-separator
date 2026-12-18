@@ -97,6 +97,20 @@ def test_serve_refuses_a_port_that_is_taken(capsys):
     assert str(port) in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("platform, script", [("win32", "kill.bat"), ("darwin", "./kill.sh"), ("linux", "./kill.sh")])
+def test_serve_with_every_port_taken_names_the_script_of_the_system_that_ends_them(capsys, monkeypatch, platform,
+                                                                                       script):
+    def all_taken(port, opened, engine):
+        raise OSError("no port from 5959 to 5978 is free")
+
+    monkeypatch.setattr(cli, "make_server", all_taken)
+    monkeypatch.setattr(sys, "platform", platform)
+    assert cli.main(["serve", "--no-open"]) == 2
+    said = capsys.readouterr().err
+    assert "no port from 5959 to 5978 is free" in said and f"({script} ends them)" in said
+    assert ("kill.sh" in said) == (script == "./kill.sh") and ("kill.bat" in said) == (script == "kill.bat")
+
+
 def test_serve_refuses_a_port_that_is_none(capsys):
     assert cli.main(["serve", "--port", "70000", "--no-open"]) == 2
     assert "70000" in capsys.readouterr().err
@@ -403,6 +417,85 @@ def test_the_source_is_never_written_over(tmp_path, run):
     assert source.read_bytes() == four_part_piece()
 
 
+def a_piece_of_the_user_s_own():
+    """A file of the user's that happens to bear the name a result would get: no result of this program."""
+    return make_midi([{"name": "Cello", "notes": [(0, 2, 48, 80), (2, 2, 50, 80)]}])
+
+
+@pytest.mark.parametrize("found_by", ["names", "a pattern"])
+def test_render_never_writes_over_a_file_named_in_the_same_run(tmp_path, run, found_by):
+    # piece_sep.mid is where piece.mid's result would go, and a file of this run: it is read, never written over.
+    source = write(tmp_path, "piece.mid", four_part_piece())
+    own = write(tmp_path, "piece_sep.mid", a_piece_of_the_user_s_own())
+    words = [str(source), str(own)] if found_by == "names" else [str(tmp_path / "*.mid")]
+    code, out, err = run("render", *words, "--targets", "vn1")
+    assert own.read_bytes() == a_piece_of_the_user_s_own() and source.read_bytes() == four_part_piece()
+    assert code == 1
+    refused = [line for line in err.splitlines() if line.startswith(f"strings-separator: {source}: ")]
+    assert len(refused) == 1 and f"{own} is a file of this run and is not written over" in refused[0]
+    # the user's file itself is rendered, as a file of the run, into a name of its own
+    assert out.count(" -> ") == 1 and out.startswith("piece_sep.mid -> ")
+    assert len(saved_pitches(tmp_path / "piece_sep_001.mid")) == 2
+
+
+def test_a_result_a_pattern_finds_beside_its_source_is_written_over_as_before(tmp_path, run):
+    # A result of this program that a pattern finds is left out, not rendered: rendering its source again
+    # writes the new result over it, as without the pattern.
+    source = write(tmp_path, "a.mid", four_part_piece())
+    assert run("render", str(source), "--targets", "vn1")[0] == 0
+    earlier = (tmp_path / "a_sep.mid").read_bytes()
+    code, out, err = run("render", str(tmp_path / "*.mid"), "--targets", "vn1,vn2")
+    assert code == 0 and out.count(" -> ") == 1 and out.startswith("a.mid -> ")
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["a.mid", "a_sep.mid"]
+    assert (tmp_path / "a_sep.mid").read_bytes() != earlier and "Violin 2" in saved_tracks(tmp_path / "a_sep.mid")
+    assert "result of this program" in err and "not written over" not in err
+
+
+def test_a_render_whose_write_fails_leaves_the_earlier_result_whole(tmp_path, run, monkeypatch):
+    # A disk that fills up half-way through the write: the result that was there stays as it was.
+    source = write(tmp_path, "song.mid", four_part_piece())
+    assert run("render", str(source), "--targets", "vn1")[0] == 0
+    earlier = (tmp_path / "song_sep.mid").read_bytes()
+
+    def half_then_full(path, data):
+        with open(path, "wb") as file:
+            file.write(data[:len(data) // 2])
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(Path, "write_bytes", half_then_full)
+    code, out, err = run("render", str(source), "--targets", "vn1,vn2")
+    assert (tmp_path / "song_sep.mid").read_bytes() == earlier
+    assert code == 1 and out == "" and "No space left on device" in err and str(tmp_path / "song_sep.mid") in err
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["song.mid", "song_sep.mid"]  # nothing left beside it
+
+
+def unlink_as_under_a_file(path, missing_ok=False):
+    """Path.unlink as macOS and Linux answer it for a path under a file: NotADirectoryError, which missing_ok
+    does not take."""
+    raise NotADirectoryError(20, "Not a directory", str(path))
+
+
+def test_an_out_dir_that_is_a_file_is_a_refusal_on_every_system(tmp_path, run, monkeypatch):
+    source = write(tmp_path, "piece.mid", four_part_piece())
+    taken = write(tmp_path, "taken", b"a file, not a folder")
+    monkeypatch.setattr(Path, "unlink", unlink_as_under_a_file)
+    code, out, err = run("render", str(source), "--targets", "vn1", "--out-dir", str(taken))
+    assert code == 1 and out == "" and f"{taken / 'piece_sep.mid'} cannot be written" in err
+    assert taken.read_bytes() == b"a file, not a folder"
+
+
+def test_a_write_that_fails_is_a_refusal_also_when_what_it_left_cannot_be_removed(tmp_path, run, monkeypatch):
+    source = write(tmp_path, "song.mid", four_part_piece())
+
+    def full(path, data):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(Path, "write_bytes", full)
+    monkeypatch.setattr(Path, "unlink", unlink_as_under_a_file)
+    code, out, err = run("render", str(source), "--targets", "vn1")
+    assert code == 1 and out == "" and "No space left on device" in err
+
+
 def test_several_files_and_one_bad(tmp_path, run):
     one = write(tmp_path, "one.mid", four_part_piece())
     bad = write(tmp_path, "bad.mid", b"rubbish")
@@ -492,6 +585,26 @@ def test_a_file_with_nothing_to_compute_fails(tmp_path, run):
     code, _, err = run("render", str(write(tmp_path, "drums.mid", only_drums)))
     assert code == 1 and "nothing to compute" in err
     assert not (tmp_path / "drums_sep.mid").exists()
+
+
+def test_a_device_or_a_folder_given_as_a_file_is_refused_not_read(tmp_path, run):
+    code, _, err = run("render", os.devnull)
+    assert code == 1 and "is not a file" in err
+    code, _, err = run("render", str(tmp_path))
+    assert code == 1 and "is not a file" in err
+    code, _, err = run("list", str(tmp_path))
+    assert code == 1 and f"{tmp_path}: is not a file (it is a device or a folder)" in err
+    code, _, err = run("serve", os.devnull, "--no-open")
+    assert code == 2 and "is not a file" in err
+    assert list(tmp_path.iterdir()) == []  # nothing written
+
+
+def test_a_file_that_is_not_there_is_said_in_english_whatever_the_systems_language(tmp_path, run):
+    missing = str(tmp_path / "none.mid")
+    for command in (("list", missing), ("render", missing), ("serve", missing, "--no-open")):
+        code, _, err = run(*command)
+        assert code == (2 if command[0] == "serve" else 1), command
+        assert f"{missing}: cannot be read (No such file or directory)" in err, command
 
 
 def test_a_track_number_that_is_not_there(tmp_path, run):
@@ -860,6 +973,44 @@ def test_a_model_that_fails_while_scoring_a_file_is_said_once_when_it_does(tmp_p
     assert code == 0 and [json.loads(line)["engine"] for line in out.splitlines()] == ["rules", "rules"]
     assert err == ("strings-separator: the trained model cannot be used (ONNX Runtime could not run it), so the rules "
                    "engine renders instead\n")
+
+
+@needs_runtime
+def test_a_refusal_of_safe_after_the_model_failed_says_the_model_first(tmp_path, run, monkeypatch, fresh_model):
+    failing = replace(model.load(copy_of_tiny(tmp_path / "good")), session=Failing())
+    monkeypatch.setattr(model, "usable", lambda: failing)
+    refused = write(tmp_path, "lines.mid", three_lines())
+    code, out, err = run("render", str(refused), "--safe", "--engine", "model")
+    _, _, by_rules = run("render", str(refused), "--safe")
+    # (exactly so because pytest's logging plugin takes model.said_failed's warnings: on a real terminal a line of the
+    # model's own failure comes too, one for each render auto-arrange tried and one for the hint)
+    assert code == 1 and out == "" and err == ("strings-separator: the trained model cannot be used (ONNX Runtime could not "
+                                              "run it), so the rules engine renders instead\n") + by_rules
+    # once a run: a second refused file, and a file rendered after them, say it no more
+    again = write(tmp_path, "again.mid", three_lines())
+    fine = write(tmp_path, "one.mid", four_part_piece())
+    code, out, err = run("render", str(refused), str(again), str(fine), "--safe", "--engine", "model", "--json")
+    assert code == 1 and err.count("the trained model cannot be used") == 1 and err.startswith("strings-separator: the trained")
+    assert [json.loads(line)["ok"] for line in out.splitlines()] == [False, False, True]
+
+
+def test_why_the_model_cannot_be_used_reaches_the_terminal(tmp_path):
+    # as a person runs it (no test's log handler): a subprocess, its model a copy with a field less
+    path = copy_of_tiny(tmp_path / "a field less")
+    description = json.loads(path.with_suffix(".json").read_text("utf-8"))
+    del description["candidates"]
+    path.with_suffix(".json").write_text(json.dumps(description), encoding="utf-8")
+    source = write(tmp_path, "piece.mid", four_part_piece())
+    done = subprocess.run(
+        [sys.executable, "-c", "import sys; from strings_separator.cli import main; sys.exit(main())", "render", str(source),
+         "--targets", "vn1,vn2,va,vc", "--engine", "model", "--out-dir", str(tmp_path / "out")],
+        capture_output=True, encoding="utf-8", env={**os.environ, model.MODEL_ENV: str(path)}, timeout=120, check=False)
+    assert done.returncode == 0
+    lines = done.stderr.splitlines()
+    assert "candidates" in lines[0] and lines[1].startswith("strings-separator: the trained model cannot be used (")
+    assert len(lines) == 2 and lines[0] == (f"strings-separator: the trained model {path.resolve()} is not used (broken): "
+                                            f"its description lacks candidates")
+    assert (tmp_path / "out" / "piece_sep.mid").is_file()
 
 
 class Served:

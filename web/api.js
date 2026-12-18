@@ -4,9 +4,10 @@
 // stopLeaving) and it is answered {stopped: true}): every request carries the MIDI file's bytes
 // (base64) and the state; what it keeps on the disk is the work on a file (session). Every request
 // says the page's language (X-Language), and the server answers in it; a refusal comes back as an
-// Error whose message is the server's sentence and whose `status` is the answer's (409: a save of
-// the work that would replace what the page did not build on); a request that did not reach the
-// server has no status.
+// Error whose message is the server's sentence, whose `status` is the answer's (409: a save of
+// the work that would replace what the page did not build on) and whose `modelProblem` is why the
+// model did not run when the refusal says it (auto-arrange's safe, after a render the model could not
+// make), else null; a request that did not reach the server has no status.
 
 import { getLanguage, t } from './i18n.js';
 
@@ -25,7 +26,10 @@ async function call(path, body) {
   }
   const said = await answer.json().catch(() => null);
   if (api.answerDelay > 0) await new Promise((resolve) => setTimeout(resolve, api.answerDelay));
-  if (!answer.ok) throw Object.assign(new Error((said && said.error) || t('net.status', { status: answer.status })), { status: answer.status });
+  if (!answer.ok) {
+    throw Object.assign(new Error((said && said.error) || t('net.status', { status: answer.status })),
+      { status: answer.status, modelProblem: said?.modelProblem ?? null });
+  }
   if (said === null) throw new Error(t('net.unreadable')); // (never taken for an empty answer)
   return said;
 }
@@ -36,7 +40,7 @@ export const api = {
   session: (body) => call('/api/session', body), // {key, name, state, page, count} (or that as JSON) -> {saved, count}
   aside: (body) => call('/api/aside', body), // {midi, state} -> {aside}
   render: (body) => call('/api/render', body), // {midi, state, engine?, job?} -> {targets, placement, overflow, engine, modelProblem, aside}, or {stopped: true}
-  auto: (body) => call('/api/auto', body), // {midi, state, engine?, safe, divisi_to, tracks_to, job?}: the same, with the targets chosen first (refused: why)
+  auto: (body) => call('/api/auto', body), // {midi, state, engine?, safe, divisi_to, tracks_to, job?}: the same, with the targets chosen first (refused: why, and modelProblem)
   // How far the render or auto-arrange that carries the name `job` is (web/progress.js says what the answer
   // holds); the answer is held back progressDelay milliseconds more.
   progress: async (job) => {

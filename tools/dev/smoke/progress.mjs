@@ -493,6 +493,56 @@ step('while a render runs the message row holds together in both themes and in t
   if (ended === null) throw new Error(`the render did not end once its answer was let go: ${JSON.stringify(await page.evaluate(ROW))}`);
 });
 
+const BUSY = "document.getElementById('message').getAttribute('aria-busy')";
+step('while a render is watched the message line is busy for screen readers, and after its answer, its cancel or its failure it is not', async (page) => {
+  await longSample(page);
+  // its answer held back: the render still runs for the page while the line is looked at
+  await page.evaluate(holding('separator.api.render', 'render', { when: 'after' }));
+  try {
+    await searching(page);
+    if ((await page.evaluate(BUSY)) !== 'true') throw new Error(`while the render runs #message has aria-busy ${await page.evaluate(BUSY)}`);
+  } finally {
+    await page.evaluate('window.letGo.render()');
+  }
+  if ((await page.evaluate(clockWhen('separator.S.busy === null', 30))) === null) throw new Error('the render did not end once its answer was let go');
+  await page.evaluate('window.unheld.render()');
+  if ((await page.evaluate(BUSY)) !== null) throw new Error(`after the answer #message has aria-busy ${await page.evaluate(BUSY)}`);
+});
+
+step('while a render is watched and then cancelled or failed, the message line is busy for screen readers, and afterwards it is not', async (page) => {
+  await longSample(page);
+  await searching(page);
+  if ((await page.evaluate(BUSY)) !== 'true') throw new Error('while the second render runs #message is not busy');
+  await cancelled(page);
+  if ((await page.evaluate(BUSY)) !== null) throw new Error(`after Cancel #message has aria-busy ${await page.evaluate(BUSY)}`);
+  // a render that fails (the server answers 500; how often it was asked counted), its request held until the line has
+  // been seen while it runs (Render is still due: the cancel left the state as it was)
+  if (!(await page.evaluate(ROW)).on.includes('render')) throw new Error('after Cancel Render is not on, so no failing render can be asked');
+  await page.evaluate(`(() => {
+    window.realFetch = window.fetch;
+    window.failedRenders = 0;
+    window.fetch = (address, ...rest) => {
+      if (String(address) !== '/api/render') return window.realFetch(address, ...rest);
+      window.failedRenders += 1;
+      return Promise.resolve(new Response('{}', { status: 500, headers: { 'Content-Type': 'application/json' } }));
+    };
+  })()`);
+  await page.evaluate(holding('window.fetch', 'failing', { only: "String(args[0]) === '/api/render'" }));
+  try {
+    await page.click('#render');
+    if ((await page.evaluate(clockWhen("separator.S.busy === 'render'", 2))) === null) throw new Error(`2 seconds after Render the page is not rendering: ${JSON.stringify(await page.evaluate(ROW))}`);
+    if ((await page.evaluate(BUSY)) !== 'true') throw new Error(`while the failing render runs #message has aria-busy ${await page.evaluate(BUSY)}`);
+    await page.evaluate('window.letGo.failing()');
+    if ((await page.evaluate(clockWhen('separator.S.busy === null', 30))) === null) throw new Error('the failing render did not end');
+  } finally {
+    await page.evaluate('window.letGo.failing()');
+    await page.evaluate('(() => { window.unheld.failing(); window.fetch = window.realFetch; })()');
+  }
+  const failed = await page.evaluate('window.failedRenders'), row = await page.evaluate(ROW);
+  if (failed !== 1 || row.kind !== 'bad') throw new Error(`the failing render was asked ${failed} times (not once), the line says "${row.message}" (${row.kind || 'plain'})`);
+  if ((await page.evaluate(BUSY)) !== null) throw new Error(`after a failed render #message has aria-busy ${await page.evaluate(BUSY)}`);
+});
+
 // The server answers HTTP/1.1 and keeps the browser's connections: a server that closes each one itself leaves its side
 // of every loopback connection waiting two minutes, and now and then the browser's next connect lands there and is
 // dropped (net::ERR_CONNECTION_TIMED_OUT). Resource Timing tells a request sent over a connection used before: it has

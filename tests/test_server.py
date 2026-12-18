@@ -1,6 +1,9 @@
 import base64
 import errno
+import http.client
 import json
+import os
+import select
 import socket
 import struct
 import sys
@@ -18,6 +21,7 @@ from helpers import Failing, a_model_that, copy_of_tiny, make_midi, needs_runtim
 from strings_separator import __version__
 from strings_separator.instruments import DEFAULT_RANGES
 from strings_separator.messages import say
+from strings_separator import midi_io
 from strings_separator import server as server_module
 from strings_separator.midi_io import parse_midi
 from strings_separator.project import state_from_json, state_to_json
@@ -104,6 +108,32 @@ def test_status_says_the_file_it_was_started_with(tmp_path):
 def test_every_answer_names_the_server(served, ask):
     base, _ = served
     assert ask(base)[2]["Server"].startswith(f"strings-separator/{__version__}")
+
+
+@pytest.mark.parametrize("path", ["/api/status", "/", "/api/soundfont", "/no-such-file", "/api/progress?job=x"])
+def test_every_answer_says_it_is_not_to_be_kept_nor_framed(served, path):
+    # Nothing the server answers is kept by the browser (the page and its files change with the program), and no page
+    # may show it in a frame: a page of another site that framed the program's page could have the person press its
+    # buttons unawares.
+    _, _, headers = call(served[0], path)
+    assert headers["Cache-Control"] == "no-store"
+    assert headers["X-Frame-Options"] == "DENY"
+    assert headers["Content-Security-Policy"] == "frame-ancestors 'none'"
+
+
+def test_the_standard_librarys_own_refusals_say_it_too(served):
+    # A method the server does not answer is refused by the standard library itself (501): its head says the same.
+    port = int(served[0].rsplit(":", 1)[1])
+    with socket.create_connection(("127.0.0.1", port), timeout=3) as connection:
+        connection.sendall(f"OPTIONS /api/status HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n\r\n".encode())
+        got = b""
+        while b"\r\n\r\n" not in got and (chunk := connection.recv(65536)):
+            got += chunk
+    head = got.split(b"\r\n\r\n", 1)[0].decode("latin-1").split("\r\n")
+    headers = dict(line.split(": ", 1) for line in head[1:])
+    assert head[0].split(" ", 2)[1] == "501"
+    assert (headers["Cache-Control"], headers["X-Frame-Options"], headers["Content-Security-Policy"]) == (
+        "no-store", "DENY", "frame-ancestors 'none'")
 
 
 def test_open_a_dropped_file(served):
@@ -241,6 +271,41 @@ def test_status_says_the_largest_file_the_page_may_send(served):
     assert status == 400 and said["error"] == say("midi.unreadable", "ko", name=name)
 
 
+def test_the_largest_file_is_the_one_the_page_may_send():
+    assert midi_io.LARGEST_FILE == server_module._LARGEST_FILE == (64 * 1024 * 1024 - 64 * 1024) // 4 * 3 == 50_282_496
+
+
+@pytest.mark.parametrize("kind", ["not_a_file", "too_large"])
+def test_open_by_path_refuses_what_is_no_file_or_too_large(served, monkeypatch, kind):
+    base, folder = served
+    if kind == "not_a_file":
+        paths = [Path(os.devnull), folder]  # a device (NUL on Windows, /dev/null elsewhere) and a folder
+    else:
+        paths = [folder / "q.mid"]
+        paths[0].write_bytes(quartet())
+        monkeypatch.setattr(midi_io, "LARGEST_FILE", len(quartet()) - 1)
+    for path in paths:
+        status, said, _ = call(base, "/api/open", {"path": str(path)}, headers={"X-Language": "en"})
+        assert status == 400 and said["error"] == say(f"midi.{kind}", "en", name=path.name), path
+
+
+@pytest.mark.parametrize("language", ["en", "ja"])
+def test_a_path_that_is_not_there_is_said_in_the_c_runtimes_words_whatever_the_systems_language(served, language):
+    base, folder = served
+    status, said, _ = call(base, "/api/open", {"path": str(folder / "none.mid")}, headers={"X-Language": language})
+    assert status == 400 and said["error"] == say("file.cannot_read", language, name="none.mid", why="No such file or directory")
+
+
+@pytest.mark.parametrize("odd", [mido.MetaMessage("time_signature", numerator=0, denominator=4),
+                                 mido.UnknownMetaMessage(0x58, data=(3, 255, 24, 8))], ids=["0/4", "3/2**255"])
+def test_the_page_gets_the_time_signatures_the_server_reads(served, odd):
+    # 3/4 at 0, the odd one at beat 3, 2/4 at beat 6: the page's bars (barLines, barsOf) are worked out from this list
+    base, _ = served
+    data = make_midi([{"notes": [(0, 8.5, 60, 80)]}], time_sigs=[(0, 3, 4), (6, 2, 4)], extra_meta=[(3, odd)])
+    status, opened, _ = call(base, "/api/open", {"name": "odd.mid", "midi": b64(data)})
+    assert status == 200 and opened["doc"]["timeSigs"] == [[0, 3, 4], [2880, 2, 4]]
+
+
 @pytest.mark.parametrize("path, status", [
     ("/", 200), ("/index.html", 200),
     ("/..%2Fpyproject.toml", 404), ("/../pyproject.toml", 404), ("//host/share", 404), ("/a\\b", 404), ("/no-such.js", 404),
@@ -338,6 +403,32 @@ def test_a_port_that_is_taken_is_refused():
             make_server(server.server_address[1])
     finally:
         stop(server)
+
+
+@pytest.mark.parametrize("platform, reused", [("win32", False), ("darwin", True), ("linux", True)])
+def test_a_port_is_shared_on_windows_by_no_one_and_taken_again_at_once_elsewhere(platform, reused):
+    # SO_REUSEADDR: on Windows it would let a second server share a port that is taken, so it is off there. On macOS
+    # and Linux it lets a server take again at once a port whose old connections wait out their TIME_WAIT (half a
+    # minute or more), and a second server on 127.0.0.1 and a port another one listens on is still refused (on macOS
+    # it may also bind 127.0.0.1 beside another program that listens on that port of every address).
+    assert server_module._reuse_address(platform) is reused
+    assert server_module._Server.allow_reuse_address is server_module._reuse_address(sys.platform)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="on Windows the port is never reused (SO_REUSEADDR would share it)")
+def test_a_server_started_again_at_once_takes_the_port_its_last_one_had_connections_on():
+    server = serve()
+    port = server.server_address[1]
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=5) as client:
+            # the server closes the connection after its answer: its side of it waits in TIME_WAIT on the port
+            client.sendall(f"GET /api/status HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n".encode())
+            while client.recv(65536):
+                pass
+    finally:
+        stop(server)
+    again = make_server(port)
+    again.server_close()
 
 
 # ---------------------------------------------------------------------------------------------
@@ -460,6 +551,22 @@ def test_a_server_asked_for_a_model_it_cannot_use_says_why_and_renders_with_the_
     assert {**rendered, "modelProblem": None} == by_rules[1] and {**arranged_now, "modelProblem": None} == by_rules[2]
 
 
+def test_the_status_says_why_not_the_model_when_its_description_is_not_utf_8(tmp_path, monkeypatch, fresh_model):
+    # a description of the program's model that cannot be decoded: the page still starts, with the rules, and says why
+    undecodable = copy_of_tiny(tmp_path / "not utf-8")
+    undecodable.with_suffix(".json").write_bytes(b'{"features_version": 1, "name": "\xff\xfe"}')
+    monkeypatch.setenv(model.MODEL_ENV, str(undecodable))
+    offered = [{"name": "rules", "problem": None}, {"name": "model", "problem": "broken"}]
+    for engine, problem in (("rules", None), ("model", "broken")):
+        server = serve(engine=engine)
+        try:
+            status, said, _ = call(f"http://127.0.0.1:{server.server_address[1]}", "/api/status")
+        finally:
+            stop(server)
+        assert status == 200 and said["engine"] == "rules" and said["modelProblem"] == problem, (engine, said)
+        assert said["engines"] == offered, engine
+
+
 @needs_runtime
 def test_a_render_the_model_fails_while_scoring_answers_with_the_rules_and_says_so(tmp_path, monkeypatch, fresh_model):
     failing = replace(model.load(copy_of_tiny(tmp_path / "good")), session=Failing())
@@ -473,6 +580,44 @@ def test_a_render_the_model_fails_while_scoring_answers_with_the_rules_and_says_
     assert said["engine"] == "model" and said["modelProblem"] is None
     assert rendered["engine"] == arranged_now["engine"] == "rules"
     assert rendered["modelProblem"] == arranged_now["modelProblem"] == "runtime"
+
+
+@needs_runtime
+def test_a_refusal_of_safe_says_why_not_the_model_when_the_model_failed(tmp_path, monkeypatch, fresh_model):
+    # a server whose model fails while it scores; auto-arrange with safe on three_lines() is refused
+    good = model.load(copy_of_tiny(tmp_path / "good"))
+    failing = replace(good, session=Failing())
+    monkeypatch.setattr(model, "usable", lambda: failing)
+    server = serve()
+    try:
+        base = f"http://127.0.0.1:{server.server_address[1]}"
+        state = opened_state(base, three_lines())
+        status, said, _ = call(base, "/api/auto", {"midi": b64(three_lines()), "state": state, "engine": "model", "safe": True})
+        assert status == 400 and said["modelProblem"] == "runtime"
+        status, by_rules, _ = call(base, "/api/auto", {"midi": b64(three_lines()), "state": state, "engine": "rules", "safe": True})
+        assert status == 400 and by_rules["modelProblem"] is None and said["error"] == by_rules["error"]
+        # the model that ran: refused as the rules are (its search weighed as theirs), and nothing said of the model
+        monkeypatch.setattr(model, "usable", lambda: good)
+        status, by_model, _ = call(base, "/api/auto", {"midi": b64(three_lines()), "state": state, "engine": "model", "safe": True})
+        assert status == 400 and by_model == by_rules
+    finally:
+        stop(server)
+
+
+@pytest.mark.parametrize("problem", runtime_marked(["missing", "broken", "version", "runtime"], "broken"))
+def test_a_refusal_of_safe_says_why_not_the_model_when_the_model_cannot_be_used(tmp_path, monkeypatch, fresh_model,
+                                                                                problem):
+    a_model_that(problem, tmp_path, monkeypatch)
+    server = serve(engine="model")
+    try:
+        base = f"http://127.0.0.1:{server.server_address[1]}"
+        state = opened_state(base, three_lines())
+        status, said, _ = call(base, "/api/auto", {"midi": b64(three_lines()), "state": state, "safe": True})
+        assert status == 400 and said["modelProblem"] == problem
+        status, by_rules, _ = call(base, "/api/auto", {"midi": b64(three_lines()), "state": state, "engine": "rules", "safe": True})
+        assert status == 400 and by_rules == {**said, "modelProblem": None}
+    finally:
+        stop(server)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -714,7 +859,7 @@ def test_auto_with_safe_is_refused_with_its_reasons_when_the_engine_sends_a_note
     # 400, the sentence counts the notes by reason in the page's language; nothing about the state changes (the answer holds no state)
     base, _ = served
     status, said = arranged(base, three_lines(), headers={"X-Language": "ja"}, safe=True)
-    assert status == 400 and set(said) == {"error"}
+    assert status == 400 and set(said) == {"error", "modelProblem"} and said["modelProblem"] is None
     assert said["error"] == (say("auto.unsafe", "ja", reasons=say("auto.unsafe.short", "ja", count="2"))
                              + say("auto.unsafe.extend", "ja") + say("auto.unsafe.hint", "ja", divisi=2))
     # by every reason at once, in the order short, out of range, pinned: the three lines with a note above every
@@ -759,7 +904,8 @@ def test_the_offer_follows_whether_larger_numbers_could_try_more_not_the_reasons
     raised = {}
 
     def refused(doc, state, **settings):
-        raise server_module.NoSafeEnsemble(raised["overflow"], hopeless=raised["hopeless"], more=raised["more"], stopped=0)
+        raise server_module.NoSafeEnsemble(raised["overflow"], hopeless=raised["hopeless"], more=raised["more"], stopped=0,
+                                           engine="rules")
 
     monkeypatch.setattr(server_module, "auto_targets", refused)
     for overflow, hopeless, more, extend in ((Overflow(short=3, missing=1), 0, False, False), (Overflow(out_of_range=2), 0, True, True),
@@ -775,7 +921,8 @@ def test_a_refusal_after_the_steps_stopped_at_their_most_says_so_and_offers_no_l
     base, _ = served
 
     def refused(doc, state, **settings):
-        raise server_module.NoSafeEnsemble(Overflow(short=1234, missing=2, divisi_hint=3), hopeless=5, more=False, stopped=1200)
+        raise server_module.NoSafeEnsemble(Overflow(short=1234, missing=2, divisi_hint=3), hopeless=5, more=False, stopped=1200,
+                                           engine="rules")
 
     monkeypatch.setattr(server_module, "auto_targets", refused)
     for language in ("ko", "en", "ja"):
@@ -791,7 +938,8 @@ def test_the_refusal_names_the_divisi_that_would_seat_the_notes_when_it_is_known
     base, _ = served
 
     def refused(doc, state, **settings):
-        raise server_module.NoSafeEnsemble(Overflow(short=1234, missing=2, divisi_hint=3), hopeless=0, more=True, stopped=0)
+        raise server_module.NoSafeEnsemble(Overflow(short=1234, missing=2, divisi_hint=3), hopeless=0, more=True, stopped=0,
+                                           engine="rules")
 
     monkeypatch.setattr(server_module, "auto_targets", refused)
     status, said = arranged(base, quartet(), headers={"X-Language": "en"}, safe=True)
@@ -872,6 +1020,36 @@ def test_a_fault_inside_the_engine_is_answered_alike_when_auto_arranging_and_whe
     auto = call(base, "/api/auto", {"midi": b64(data), "state": state}, headers={"X-Language": "en"})[:2]
     render = call(base, "/api/render", {"midi": b64(data), "state": state}, headers={"X-Language": "en"})[:2]
     assert auto == render
+
+
+@pytest.mark.parametrize("fault", (ValueError, KeyError, TypeError, RuntimeError))
+def test_a_fault_inside_the_engine_is_a_fault_of_the_server_not_a_bad_request(served, monkeypatch, fault):
+    # What the engine raises is the program's own fault (its weights, the shape of its scores), never something the
+    # request got wrong: it is answered 500 with what it was, not 400 "cannot be handled".
+    base, _ = served
+    data = quartet()
+    state = opened_state(base, data, ("vn1", "vn2", "va", "vc"))
+
+    def broken(*args, **kwargs):
+        raise fault("a fault inside the engine")
+
+    monkeypatch.setattr(server_module, "auto_targets", broken)
+    monkeypatch.setattr(server_module, "separate", broken)
+    for path in ("/api/render", "/api/auto"):
+        status, said, _ = call(base, path, {"midi": b64(data), "state": state}, headers={"X-Language": "en"})
+        assert status == 500 and f"{fault.__name__}: " in said["error"] and "a fault inside the engine" in said["error"], path
+    # what the request itself got wrong is still its own: a state of another kind
+    assert call(base, "/api/render", {"midi": b64(data), "state": "no state"})[0] == 400
+
+
+@pytest.mark.parametrize("value, kind", [(float("nan"), "ValueError"), (object(), "TypeError")], ids=["NaN", "no JSON"])
+def test_an_answer_that_json_cannot_write_is_a_fault_and_is_answered(served, monkeypatch, value, kind):
+    # What a handler answers is written as JSON before anything is sent: a value JSON has no form for is the program's
+    # fault, answered 500 with what it was, so that the page can say it.
+    base, _ = served
+    monkeypatch.setitem(server_module._POST, "/api/stop", lambda body: {"value": value})
+    status, said, _ = call(base, "/api/stop", {"job": "no-such-job-1"}, headers={"X-Language": "en"})
+    assert status == 500 and said["error"].startswith(say("server.error", "en", why=f"{kind}: ")[:-1])
 
 
 def results(data):
@@ -983,6 +1161,20 @@ def test_what_cannot_be_saved(served, name, folder, key):
     assert status == 400
     expected = say(key, "ko", characters="/") if key == "save.characters" else say(key)
     assert said["error"] == expected
+
+
+def test_a_folder_pasted_with_its_quotes_is_the_folder(served):
+    # Explorer's "Copy as path" puts double quotes around the path; one pair around the folder or the name is
+    # taken off, not read as part of it.
+    base, folder = served
+    data = quartet()
+    state = rendered_state(base, data)
+    for pasted, name in ((f' "{folder}" ', "out.mid"), (str(folder), '"again.mid"')):
+        status, said, _ = call(base, "/api/save", {"midi": b64(data), "state": state, "folder": pasted, "name": name,
+                                                   "incremental": False, "source": None})
+        plain = name.strip('"')
+        assert (status, said) == (200, {"path": str(folder / plain), "name": plain, "next": plain})
+    assert (folder / "out.mid").is_file() and (folder / "again.mid").is_file()
 
 
 def test_a_name_that_is_a_folder_cannot_be_written(served):
@@ -1597,6 +1789,32 @@ def test_a_refused_request_whose_body_was_not_read_closes_its_connection(served)
     assert (answer[1].get("connection"), closed, after and after[0]) == ("close", True, None)  # (what follows: no answer)
 
 
+def test_a_refused_request_that_sends_slowly_is_answered_without_waiting_for_all_it_claims(served):
+    # A refusal reads and throws away what the request sends before it answers (a connection closed with bytes unread
+    # is reset on Windows, and the client can lose the answer), but only for a while: a client that claims a large
+    # body and sends it slowly is answered all the same. The old reading waited for the whole MiB (about 40 minutes at
+    # this pace). (Each piece goes at its own time by the clock, half a period after a whole one, rather than after a
+    # wait, whose overruns add up: a piece that came just as the server stops reading and closes could reset the
+    # connection before the answer is read.)
+    base, _ = served
+    port = int(base.rsplit(":", 1)[1])
+    connection, reader = kept(port)
+    with connection:
+        assert sent(connection, f"POST /api/aside HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: text/plain\r\n"
+                                "Content-Length: 1000000\r\n\r\n".encode())
+        began, sends = time.monotonic(), 0
+        while sends < 40:
+            if select.select([connection], [], [], max(0, began + 0.125 + 0.25 * sends - time.monotonic()))[0]:
+                break  # (the answer came)
+            if not sent(connection, b"a" * 100):
+                break
+            sends += 1
+        answer = answer_on(reader)
+    status = answer and answer[0]
+    assert status == 400 and sends < 40
+    assert json.loads(answer[2])["error"] == say("request.not_json")
+
+
 def test_a_get_that_carries_a_body_closes_its_connection(served):
     # The server reads no body of a GET: one that says it carries one has its connection closed after the answer,
     # and nothing of the body is answered as a request.
@@ -2006,6 +2224,60 @@ def test_a_stop_ends_that_job_only_and_another_runs_to_its_end(running, monkeypa
     assert server.jobs == {}
 
 
+# the end kill.bat asks for
+
+def test_a_quit_from_here_is_answered_and_then_the_server_ends():
+    # (asked as kill.bat's curl asks it, on a connection the request does not close: the answer says it closes; urllib
+    # would say `Connection: close` itself, and the server only echo it)
+    server = make_server(free_port())
+    serving = threading.Thread(target=server.serve_forever, daemon=True)
+    serving.start()
+    connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=30)
+    try:
+        connection.request("POST", "/api/quit", body=b"{}", headers={"Content-Type": "application/json"})
+        answer = connection.getresponse()
+        status, said, closes = answer.status, json.loads(answer.read()), answer.getheader("Connection")
+        assert (status, said, closes) == (200, {"ending": True}, "close")
+        serving.join(10)  # (a wait that only ends a test that would otherwise hang)
+        assert not serving.is_alive()
+    finally:
+        connection.close()
+        stop(server)
+
+
+@pytest.mark.parametrize("headers, raw, content_type, status", [
+    ({"Host": "evil.example"}, None, "application/json", 403),
+    ({"Origin": "http://example.com"}, None, "application/json", 403),
+    ({"Sec-Fetch-Site": "cross-site"}, None, "application/json", 403),
+    ({}, b"{}", "text/plain", 400),
+], ids=["another host", "another origin", "another site", "not json"])
+def test_a_quit_from_elsewhere_or_not_json_is_refused_and_the_server_goes_on(running, headers, raw, content_type, status):
+    server, base, _, _ = running
+    assert call(base, "/api/quit", {} if raw is None else None, headers=headers, raw=raw, content_type=content_type)[0] == status
+    assert server.quitting is False  # (checked first: a server that ended would leave the next call waiting)
+    assert call(base, "/api/status")[0] == 200
+
+
+def test_a_quit_while_a_render_runs_ends_the_server_all_the_same(running, monkeypatch):
+    # a render held inside the engine (waits_for), then a quit on another connection: answered, and the loop ends
+    server, base, started, release = running
+    request = a_request(base)
+    monkeypatch.setattr(server_module, "separate", waits_for(started, release, server_module.separate))
+    ended, real_shutdown = threading.Event(), server.shutdown
+
+    def shutdown():  # (returns once serve_forever has returned)
+        real_shutdown()
+        ended.set()
+
+    monkeypatch.setattr(server, "shutdown", shutdown)
+    with Slow(base, "/api/render", request, release):
+        assert started.wait(30)
+        assert call(base, "/api/quit", {})[:2] == (200, {"ending": True})
+        assert ended.wait(10)  # (a wait that only ends a test that would otherwise hang)
+        assert set(server.jobs) == {JOB}  # (the render was still held when the loop ended: it does not hold up the end)
+        release.set()
+
+
 def leaving(server, leaver_port):
     """What the server's window would show of the connections it ends, and when the one from `leaver_port` is over
     (failures: what handle_error was given, which it prints as a traceback; ended: set when that connection is shut,
@@ -2154,6 +2426,101 @@ def test_a_connection_whose_other_side_went_ends_quietly_by_any_name_the_system_
     finally:
         leaver.close()
     assert failures == ([] if quiet else [repr(error)])
+    assert call(base, "/api/status")[0] == 200
+
+
+class Unread:
+    """A connection's reader as the server holds it, failing while a request is read: its `line`-th readline (counted
+    from 0: the request line, then the headers) raises the error given. The wait for a request (peek) and everything
+    else are the real one's."""
+
+    def __init__(self, real, error, line):
+        self.real, self.error, self.line, self.lines = real, error, line, 0
+
+    def readline(self, *args):
+        this, self.lines = self.lines, self.lines + 1
+        if this == self.line:
+            raise self.error
+        return self.real.readline(*args)
+
+    def __getattr__(self, name):
+        return getattr(self.real, name)
+
+
+def a_leaver(server, monkeypatch, fitted):
+    """A client's socket bound to a port of its own (its reads give up after 30 s, so that a server that never ends
+    the connection fails the test rather than hang it), what the server's window would show of the connections it ends
+    (leaving), and the server's handler of that connection only fitted as `fitted` says (the requests after it are
+    served as ever)."""
+    leaver = socket.socket()
+    leaver.bind(("127.0.0.1", 0))
+    leaver.settimeout(30)
+    leaver_port = leaver.getsockname()[1]
+    failures, ended = leaving(server, leaver_port)
+    real_setup = server_module._Handler.setup
+
+    def setup(handler):
+        real_setup(handler)
+        if handler.client_address[1] == leaver_port:
+            fitted(handler)
+
+    monkeypatch.setattr(server_module._Handler, "setup", setup)
+    return leaver, failures, ended
+
+
+@pytest.mark.parametrize("line", [0, 1], ids=["the request line", "a header"])
+@pytest.mark.parametrize("number, quiet", [(errno.ECONNRESET, True), (errno.ENOSPC, False)], ids=["reset", "ENOSPC"])
+def test_a_connection_that_breaks_while_its_request_is_read_ends_quietly(running, monkeypatch, line, number, quiet):
+    # The other side may go while the server reads a request's line or its headers (a browser resets a connection as
+    # it likes): nothing was asked yet and nobody is left to answer, so the connection ends quietly there too. Any
+    # other error there (a full disk, say) is a fault: it reaches the server's error handler, which prints it.
+    server, base, _, _ = running
+    error = OSError(number, "made up by the test")
+    assert isinstance(error, ConnectionResetError) == quiet  # (the system's name for a reset is a ConnectionError)
+
+    def fitted(handler):
+        handler.rfile = Unread(handler.rfile, error, line)
+
+    leaver, failures, ended = a_leaver(server, monkeypatch, fitted)
+    port = server.server_address[1]
+    try:
+        leaver.connect(("127.0.0.1", port))
+        assert sent(leaver, f"GET /api/status HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n\r\n".encode())
+        assert ended.wait(30) and failures == ([] if quiet else [repr(error)])
+    finally:
+        leaver.close()
+    assert call(base, "/api/status")[0] == 200
+
+
+def test_a_post_whose_answer_fails_after_its_head_went_is_not_answered_twice(running, monkeypatch):
+    # An answer whose head went and whose body could not be written for another reason than the other side's going (a
+    # full disk, say) is a fault, which the server's error handler prints; it is not answered again, with a 500 whose
+    # head would follow the first answer's head on the connection.
+    server, base, _, _ = running
+    error = OSError(errno.ENOSPC, "made up by the test")
+
+    def fitted(handler):  # (the head of the answer is written; what follows it fails)
+        handler.wfile = Torn(handler.wfile, error, after=1)
+
+    leaver, failures, ended = a_leaver(server, monkeypatch, fitted)
+    leaver_port, statuses = leaver.getsockname()[1], []
+    real_send = server_module._Handler.send_response
+
+    def send_response(handler, code, message=None):  # (the statuses sent on the leaver's connection)
+        if handler.client_address[1] == leaver_port:
+            statuses.append(code)
+        real_send(handler, code, message)
+
+    monkeypatch.setattr(server_module._Handler, "send_response", send_response)
+    port = server.server_address[1]
+    body = json.dumps({"job": "no-such-job-1"}).encode()
+    try:
+        leaver.connect(("127.0.0.1", port))
+        assert sent(leaver, f"POST /api/stop HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: application/json\r\n"
+                            f"Content-Length: {len(body)}\r\n\r\n".encode() + body)
+        assert ended.wait(30) and statuses == [200] and failures == [repr(error)]
+    finally:
+        leaver.close()
     assert call(base, "/api/status")[0] == 200
 
 

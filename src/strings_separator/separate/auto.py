@@ -21,7 +21,8 @@ is chosen, by the engine's own trials:
   network's probabilities hang on the instruments it is told, so one candidate's cost under it does not
   compare with another's, while the rules' does. What follows the choice is the model's: the renders of
   the extends and of safe, and the refused targets' hint. (When the program cannot use its model, it is
-  "rules" throughout; and for a piece the model fails while it scores, `model.Failed`, those are the rules'.)
+  "rules" throughout; and for a piece the model fails while it scores, `model.Failed`, those are the rules', and
+  NoSafeEnsemble names the engine of the render it rests on.)
 
 After the choice, when asked (alike for every engine), the targets are rendered with the piece's real
 settings, and while the engine sends notes to other the two extends try steps that may seat them, each
@@ -67,14 +68,17 @@ class NoSafeEnsemble(Exception):
     instrument whose range does not hold it), so no setting seats them; `more` says whether larger
     numbers would let the extends try a further step (`_more`); `stopped` is how many steps the extends
     tried before they stopped at MOST_STEPS with a step still to try, and 0 when they did not stop so
-    (when they did, larger numbers would let them try nothing more, and `more` is false)."""
+    (when they did, larger numbers would let them try nothing more, and `more` is false). `engine` is the
+    engine the last render ran with, the one the refusal rests on (a name of ENGINES: "rules" when the model
+    was asked for and failed while it scored the piece), so that its caller can say why not the model."""
 
-    def __init__(self, overflow: Overflow, *, hopeless: int, more: bool, stopped: int):
+    def __init__(self, overflow: Overflow, *, hopeless: int, more: bool, stopped: int, engine: str):
         super().__init__(f"{_lost(overflow)} notes still go to other")
         self.overflow = overflow
         self.hopeless = hopeless
         self.more = more
         self.stopped = stopped
+        self.engine = engine
 
 
 def _subsets(required: set[str]):
@@ -273,15 +277,15 @@ def _extended(doc, state, targets, engine, safe, divisi_to, tracks_to, trained=N
 
     def render(targets):
         """What the engine sends to other with these targets: the count, and the pitch and source of
-        each such note (a note fixed there by hand is not one). Without the divisi hint: only the last
-        render's count is ever shown, and the hint costs searches of its own."""
+        each such note (a note fixed there by hand is not one); and the engine that ran. Without the
+        divisi hint: only the last render's count is ever shown, and the hint costs searches of its own."""
         result = separate(doc, replace(state, targets=targets), engine=engine, hint=False)
         other = next((t.id for t in result.targets if t.instrument == "other"), None)
         sent = [id for id, where in result.placement.items() if where == (other,) and id not in state.manual]
-        return result.overflow, [played[id] for id in sent]
+        return result.overflow, [played[id] for id in sent], result.engine
 
     progress.part("extend", 0, MOST_STEPS)
-    overflow, left = render(targets)
+    overflow, left, ran = render(targets)
     tried, stopped = 0, False
     while left and not stopped:
         for step in _steps(targets, left, state, divisi_to, tracks_to):
@@ -290,9 +294,9 @@ def _extended(doc, state, targets, engine, safe, divisi_to, tracks_to, trained=N
                 break
             tried += 1
             progress.part("extend", tried, MOST_STEPS)
-            found, still = render(step)
+            found, still, its = render(step)
             if len(still) < len(left):
-                targets, overflow, left = step, found, still
+                targets, overflow, left, ran = step, found, still, its
                 break
         else:  # no step seats another note
             break
@@ -302,12 +306,13 @@ def _extended(doc, state, targets, engine, safe, divisi_to, tracks_to, trained=N
             prep = prepared(doc, final)
             try:
                 terms = terms_of(trained, prep, final)
-            except model.Failed:  # (the model failed while it scored the piece: its renders above were the rules')
+            except model.Failed as failed:  # (the model failed while it scored: its renders above were the rules')
+                model.said_failed(failed)
                 terms = {}
             overflow = replace(overflow, divisi_hint=divisi_hint(prep, final, **terms))
         hopeless = sum(1 for pitch, source in left if not any(_may_take(i, pitch, source, state) for i in STRINGS))
         more = not stopped and _more(targets, left, state, divisi_to, tracks_to)
-        raise NoSafeEnsemble(overflow, hopeless=hopeless, more=more, stopped=tried if stopped else 0)
+        raise NoSafeEnsemble(overflow, hopeless=hopeless, more=more, stopped=tried if stopped else 0, engine=ran)
     return targets
 
 

@@ -54,6 +54,22 @@ def test_a_result_track_of_an_earlier_save_begins_removed():
     assert [state.sources[t.id].removed for t in doc.tracks] == [False, True]
 
 
+def test_tracks_named_in_shift_jis_open_as_the_instruments_they_name():
+    names = ["バイオリン1", "第2ヴァイオリン", "ヴィオラ", "チェロ", "コントラバス"]
+    doc = doc_of(*({"name": name, "name_encoding": "shift_jis", "notes": [(0, 1, pitch, 80)]}
+                   for name, pitch in zip(names, (76, 72, 62, 50, 40))))
+    state = default_state(doc)
+    assert [track.name for track in doc.tracks] == names
+    assert [(state.sources[t.id].instrument, state.sources[t.id].named) for t in doc.tracks] == [
+        ("vn1", True), ("vn2", True), ("va", True), ("vc", True), ("cb", True)]
+
+
+def test_a_track_named_in_latin_1_opens_as_the_instrument_it_names():
+    doc = doc_of({"name": "Kontrabässe", "name_encoding": "cp1252", "notes": [(0, 1, 40, 80)]})
+    source = default_state(doc).sources[doc.tracks[0].id]
+    assert (doc.tracks[0].name, source.instrument, source.named) == ("Kontrabässe", "cb", True)
+
+
 def test_the_channels_of_a_format_0_file_are_not_named():
     doc = doc_of({"name": "Violin", "notes": [(0, 1, 70, 80)]}, {"name": "Violin", "notes": [(0, 1, 72, 80)]}, format=0)
     state = default_state(doc)
